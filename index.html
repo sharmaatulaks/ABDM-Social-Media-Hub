@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ABDM – Social Media Post Hub | DNH &amp; DD</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0f3c6e;
+      --blue: #1d4ed8;
+      --sky: #0284c7;
+      --green: #059669;
+      --red: #dc2626;
+      --amber: #d97706;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --radius-lg: 14px;
+      --ig-grad: linear-gradient(90deg, #f58529 0%, #dd2a7b 55%, #8134af 100%);
+      --x-color: #0f172a;
+      --fb-color: #1877f2;
+      --li-color: #0a66c2;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+    @media (min-width: 640px) {
+      .container { padding: 0 22px; }
+    }
+
+    .hidden { display: none !important; }
+
+    /* ─── HEADER ─── */
+    .site-header {
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .tricolor-bar {
+      height: 4px;
+      background: linear-gradient(90deg, #f97316 0%, #0284c7 50%, #059669 100%);
+    }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+    .header-logo {
+      height: 40px;
+      width: 40px;
+      object-fit: contain;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .header-logo { height: 46px; width: 46px; }
+    }
+    .header-title {
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 15.5px;
+      line-height: 1.2;
+      margin: 0;
+    }
+    @media (min-width: 640px) {
+      .header-title { font-size: 19px; }
+    }
+    .header-subtitle {
+      color: #475569;
+      font-weight: 600;
+      font-size: 11.5px;
+      margin: 2px 0 0 0;
+    }
+    @media (min-width: 640px) {
+      .header-subtitle { font-size: 12.5px; }
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ─── HERO BANNER ─── */
+    .hero-banner {
+      background: linear-gradient(135deg, #0f3c6e 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(15, 60, 110, 0.16);
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+    @media (min-width: 640px) {
+      .hero-title { font-size: 20px; }
+    }
+    .hero-sub {
+      margin: 5px 0 0 0;
+      font-size: 12px;
+      color: #dbeafe;
+      font-weight: 500;
+    }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      min-height: 38px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-sm {
+      min-height: 33px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .btn-primary { background: var(--blue); color: #ffffff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-navy { background: var(--navy); color: #ffffff; }
+    .btn-navy:hover { background: #0a2a4e; }
+    .btn-success { background: var(--green); color: #ffffff; }
+    .btn-success:hover { background: #047857; }
+    .btn-outline { background: #ffffff; color: #334155; border-color: #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; color: var(--text); }
+    .btn-danger-soft { background: #fef2f2; color: var(--red); border-color: #fecaca; }
+    .btn-danger-soft:hover { background: #fee2e2; }
+    @media (max-width: 639px) {
+      .hide-xs { display: none !important; }
+    }
+
+    /* ─── LAYOUT ─── */
+    .main-stack {
+      padding-top: 14px;
+      padding-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .card-pad { padding: 14px; }
+    @media (min-width: 640px) {
+      .card-pad { padding: 16px 18px; }
+    }
+
+    /* ─── OFFICIAL CHANNELS + KPI STRIP ─── */
+    .channels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 900px) {
+      .channels-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+    .channel-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .channel-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+    .channel-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3.5px;
+    }
+    .ch-ig::before { background: var(--ig-grad); }
+    .ch-x::before  { background: var(--x-color); }
+    .ch-fb::before { background: var(--fb-color); }
+    .ch-li::before { background: var(--li-color); }
+
+    .channel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .channel-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .ico-ig { background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af); }
+    .ico-x  { background: #0f172a; }
+    .ico-fb { background: #1877f2; }
+    .ico-li { background: #0a66c2; }
+
+    .channel-count {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1;
+    }
+    .channel-count-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .channel-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+    }
+    .channel-handle {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 1px 0 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .channel-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    /* ─── FILTER BAR ─── */
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .slicer-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .slicer-chip:hover { border-color: #93c5fd; background: #eff6ff; color: var(--blue); }
+    .slicer-chip.selected {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .search-box {
+      position: relative;
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .search-box i {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 13px;
+      pointer-events: none;
+    }
+    .search-box input,
+    .select-input,
+    .text-input,
+    .textarea-input {
+      width: 100%;
+      min-height: 40px;
+      font-size: 16px;
+      color: var(--text);
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    @media (min-width: 640px) {
+      .search-box input,
+      .select-input,
+      .text-input,
+      .textarea-input { font-size: 13.5px; }
+    }
+    .search-box input { padding: 8px 11px 8px 33px; }
+    .select-input { padding: 7px 10px; width: auto; min-width: 135px; font-weight: 600; flex: 1 1 135px; }
+    .text-input { padding: 8px 11px; }
+    .textarea-input { padding: 9px 11px; min-height: 76px; resize: vertical; }
+    .search-box input:focus,
+    .select-input:focus,
+    .text-input:focus,
+    .textarea-input:focus { border-color: var(--blue); }
+
+    /* ─── UNIFORM OPTION 1 POSTS GRID ─── */
+    .posts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .posts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 1024px) {
+      .posts-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .post-card {
+      background: #ffffff;
+      border: 1px solid #dbe2ea;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .post-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 60, 110, 0.10);
+    }
+    .post-strip { height: 4px; width: 100%; }
+    .strip-ig { background: var(--ig-grad); }
+    .strip-x  { background: var(--x-color); }
+    .strip-fb { background: var(--fb-color); }
+    .strip-li { background: var(--li-color); }
+
+    .post-card-head {
+      padding: 12px 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .plat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .badge-ig { background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8; }
+    .badge-x  { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
+    .badge-fb { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-li { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
+
+    .post-date {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .post-thumb-wrap {
+      margin: 2px 14px 8px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      aspect-ratio: 16 / 9;
+    }
+    .post-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .post-visual-banner {
+      margin: 2px 14px 8px;
+      border-radius: 10px;
+      padding: 14px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border: 1px solid #e2e8f0;
+    }
+    .vb-ig { background: linear-gradient(135deg, #fff1f2, #fdf4ff); border-color: #fbcfe8; }
+    .vb-x  { background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-color: #cbd5e1; }
+    .vb-fb { background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #bfdbfe; }
+    .vb-li { background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border-color: #bae6fd; }
+
+    .post-body {
+      padding: 2px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .topic-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #047857;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .post-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+    .post-caption {
+      margin: 0;
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .post-foot {
+      padding: 10px 14px 12px;
+      border-top: 1px solid #f1f5f9;
+      background: #fafcff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .post-foot .btn { flex: 1 1 0; }
+
+    /* ─── ADMIN PANEL ─── */
+    .admin-panel {
+      border: 1.5px solid #93c5fd;
+      background: #eff6ff;
+    }
+    .admin-form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 768px) {
+      .admin-form-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .admin-subbox {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 13px;
+      margin-top: 12px;
+    }
+
+    /* ─── MODALS ─── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 400px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-box.modal-wide {
+      max-width: 580px;
+    }
+    .modal-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-body {
+      padding: 15px 16px;
+      overflow-y: auto;
+    }
+    .embed-frame-wrap {
+      width: 100%;
+      min-height: 430px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .embed-frame-wrap iframe {
+      width: 100%;
+      height: 450px;
+      border: none;
+      background: #ffffff;
+    }
+
+    .err-banner {
+      background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+      border-radius: 9px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; margin-top: 8px;
+    }
+    .ok-banner {
+      background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
+      border-radius: 9px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; margin-top: 8px;
+    }
+    .link-btn {
+      background: none; border: none; padding: 0; color: var(--blue);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* ─── FOOTER ─── */
+    .site-footer {
+      background: #ffffff;
+      border-top: 2px solid #cbd5e1;
+      padding: 14px 16px;
+      margin-top: auto;
+      text-align: center;
+    }
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+    }
+    .footer-logo {
+      height: 24px;
+      width: 24px;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════ HEADER -->
+<header class="site-header">
+  <div class="tricolor-bar"></div>
+  <div class="container">
+    <div class="header-inner">
+      <div class="brand-group">
+        <img src="./abdm-logo.jpg" alt="ABDM Logo" class="header-logo" onerror="this.style.display='none'">
+        <div style="min-width:0;">
+          <h1 class="header-title">Ayushman Bharat Digital Mission</h1>
+          <p class="header-subtitle">U.T. of Dadra and Nagar Haveli and Daman and Diu</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="toggleAdminPanelBtn" type="button" onclick="toggleAdminPanel()" class="btn btn-outline btn-sm hidden">
+          <i class="fa-solid fa-plus-circle" style="color:var(--blue);"></i>
+          <span>Manage Posts</span>
+        </button>
+        <button type="button" onclick="exportPostsExcel()" class="btn btn-success btn-sm">
+          <i class="fa-solid fa-file-excel"></i>
+          <span class="hide-xs">Export Excel</span>
+        </button>
+        <button id="adminLoginBtn" type="button" onclick="openAdminModal()" class="btn btn-outline btn-sm">
+          <i class="fa-solid fa-lock" style="color:var(--navy);"></i>
+          <span class="hide-xs">Admin Login</span>
+        </button>
+        <button id="adminLogoutBtn" type="button" onclick="adminLogout()" class="btn btn-danger-soft btn-sm hidden">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span class="hide-xs">Logout</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════ MAIN -->
+<main>
+  <div class="container main-stack">
+
+    <!-- Hero Title Banner -->
+    <section class="hero-banner">
+      <h2 class="hero-title">
+        <i class="fa-solid fa-share-nodes"></i>
+        <span>ABDM Social Media Post Hub</span>
+      </h2>
+      <p class="hero-sub">Official IEC &amp; Awareness Posts across Instagram, X, Facebook &amp; LinkedIn</p>
+    </section>
+
+    <!-- Admin Management Panel (Visible only when Admin is signed in) -->
+    <section id="adminPanel" class="panel-card card-pad admin-panel hidden">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0; font-size:15px; font-weight:800; color:var(--navy); display:flex; align-items:center; gap:7px;">
+            <i class="fa-solid fa-shield-halved" style="color:var(--blue);"></i>
+            <span>Admin Post Manager</span>
+          </h3>
+          <p style="margin:2px 0 0; font-size:12px; color:#475569;">
+            Add day-to-day post links or upload/export <strong>data/social_posts.xlsx</strong> to publish on GitHub.
+          </p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <input id="adminExcelInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleAdminExcelUpload(this.files[0])">
+          <button type="button" onclick="document.getElementById('adminExcelInput').click()" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-upload" style="color:var(--blue);"></i> Import Excel
+          </button>
+          <button type="button" onclick="exportPostsExcel()" class="btn btn-success btn-sm">
+            <i class="fa-solid fa-download"></i> Download Excel for GitHub
+          </button>
+          <button type="button" onclick="openAdminModal('reset')" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-key"></i> Password
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Add Post Form -->
+      <form id="addPostForm" class="admin-subbox" onsubmit="handleAddPost(event)">
+        <h4 style="margin:0 0 10px; font-size:13px; font-weight:800; color:var(--navy);">
+          <i class="fa-solid fa-plus" style="color:var(--green);"></i> Quick Add Social Media Post
+        </h4>
+        <div class="admin-form-grid">
+          <div style="grid-column: span 2;">
+            <label class="field-label" for="addPostUrl">Post Link / URL * <span style="font-weight:500; color:var(--muted);">(Auto-detects platform)</span></label>
+            <input id="addPostUrl" class="text-input" type="url" placeholder="Paste Instagram, X, Facebook, or LinkedIn post link..." oninput="autoDetectPlatform(this.value)" required>
+          </div>
+          <div>
+            <label class="field-label" for="addPlatform">Platform *</label>
+            <select id="addPlatform" class="select-input" style="width:100%;" required>
+              <option value="Instagram">Instagram</option>
+              <option value="X">X (Twitter)</option>
+              <option value="Facebook">Facebook</option>
+              <option value="LinkedIn">LinkedIn</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="addDate">Post Date *</label>
+            <input id="addDate" class="text-input" type="date" required>
+          </div>
+          <div>
+            <label class="field-label" for="addTitle">Title / Short Heading *</label>
+            <input id="addTitle" class="text-input" type="text" placeholder="e.g. Scan & Share OPD Drive" required>
+          </div>
+          <div>
+            <label class="field-label" for="addCampaign">Campaign / Tag</label>
+            <input id="addCampaign" class="text-input" type="text" placeholder="e.g. ABHA, Scan & Share, IEC">
+          </div>
+          <div style="grid-column: span 2;">
+            <label class="field-label" for="addCaption">Caption / Summary</label>
+            <textarea id="addCaption" class="textarea-input" placeholder="Short description of the post (always shown on card even if browser blocks embed)..."></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="addImageUrl">Thumbnail Image URL <span style="font-weight:500; color:var(--muted);">(Optional)</span></label>
+            <input id="addImageUrl" class="text-input" type="text" placeholder="Optional image URL or assets/pic.jpg">
+            <label class="field-label" for="addEmbedUrl" style="margin-top:8px;">Custom Embed URL / Code <span style="font-weight:500; color:var(--muted);">(Optional)</span></label>
+            <input id="addEmbedUrl" class="text-input" type="text" placeholder="Optional iframe src or LinkedIn URN">
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-sm">
+              <i class="fa-solid fa-plus"></i> Add Post to Feed
+            </button>
+            <button type="button" onclick="resetAdminDraft()" class="btn btn-danger-soft btn-sm" title="Discard local browser edits and reload saved data/social_posts.xlsx">
+              <i class="fa-solid fa-rotate-left"></i> Reload Saved Data
+            </button>
+          </div>
+          <span style="font-size:11.5px; color:#475569; font-weight:600;">Changes save in browser draft until you Export Excel to GitHub.</span>
+        </div>
+        <div id="adminPostMsg" class="ok-banner hidden"></div>
+      </form>
+
+      <!-- Official Channel URLs Editor -->
+      <div class="admin-subbox">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <h4 style="margin:0; font-size:13px; font-weight:800; color:var(--navy);">
+            <i class="fa-solid fa-link" style="color:var(--blue);"></i> Official Channel Page Links (Top Cards)
+          </h4>
+          <button type="button" onclick="saveChannelLinks()" class="btn btn-navy btn-sm">
+            <i class="fa-solid fa-floppy-disk"></i> Save Channel Links
+          </button>
+        </div>
+        <div class="admin-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+          <div>
+            <label class="field-label" for="chUrlInstagram">Instagram Profile URL</label>
+            <input id="chUrlInstagram" class="text-input" type="url" placeholder="https://www.instagram.com/...">
+          </div>
+          <div>
+            <label class="field-label" for="chUrlX">X (Twitter) Profile URL</label>
+            <input id="chUrlX" class="text-input" type="url" placeholder="https://x.com/abdm_dnhdd">
+          </div>
+          <div>
+            <label class="field-label" for="chUrlFacebook">Facebook Page URL</label>
+            <input id="chUrlFacebook" class="text-input" type="url" placeholder="https://www.facebook.com/...">
+          </div>
+          <div>
+            <label class="field-label" for="chUrlLinkedIn">LinkedIn Company Page URL</label>
+            <input id="chUrlLinkedIn" class="text-input" type="url" placeholder="https://www.linkedin.com/company/...">
+          </div>
+        </div>
+        <div id="adminChMsg" class="ok-banner hidden"></div>
+      </div>
+    </section>
+
+    <!-- Official Channels + Post Counts -->
+    <section class="channels-grid" aria-label="Official Social Channels">
+      <div class="channel-card ch-ig">
+        <div class="channel-top">
+          <div class="channel-icon ico-ig"><i class="fa-brands fa-instagram"></i></div>
+          <div style="text-align:right;">
+            <div id="cntIg" class="channel-count">0</div>
+            <div class="channel-count-lbl">Posts</div>
+          </div>
+        </div>
+        <div>
+          <p class="channel-name">Instagram</p>
+          <p id="handleIg" class="channel-handle">@abdm_dnhdd</p>
+        </div>
+        <div class="channel-actions">
+          <button type="button" onclick="selectPlatformFilter('Instagram')" class="btn btn-outline btn-sm" style="flex:1;">Filter</button>
+          <a id="visitIg" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hidden" style="flex:1;">Visit ↗</a>
+        </div>
+      </div>
+
+      <div class="channel-card ch-x">
+        <div class="channel-top">
+          <div class="channel-icon ico-x"><i class="fa-brands fa-x-twitter"></i></div>
+          <div style="text-align:right;">
+            <div id="cntX" class="channel-count">0</div>
+            <div class="channel-count-lbl">Posts</div>
+          </div>
+        </div>
+        <div>
+          <p class="channel-name">X (Twitter)</p>
+          <p id="handleX" class="channel-handle">@abdm_dnhdd</p>
+        </div>
+        <div class="channel-actions">
+          <button type="button" onclick="selectPlatformFilter('X')" class="btn btn-outline btn-sm" style="flex:1;">Filter</button>
+          <a id="visitX" href="https://x.com/abdm_dnhdd" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm" style="flex:1;">Visit ↗</a>
+        </div>
+      </div>
+
+      <div class="channel-card ch-fb">
+        <div class="channel-top">
+          <div class="channel-icon ico-fb"><i class="fa-brands fa-facebook-f"></i></div>
+          <div style="text-align:right;">
+            <div id="cntFb" class="channel-count">0</div>
+            <div class="channel-count-lbl">Posts</div>
+          </div>
+        </div>
+        <div>
+          <p class="channel-name">Facebook</p>
+          <p id="handleFb" class="channel-handle">ABDM DNH &amp; DD</p>
+        </div>
+        <div class="channel-actions">
+          <button type="button" onclick="selectPlatformFilter('Facebook')" class="btn btn-outline btn-sm" style="flex:1;">Filter</button>
+          <a id="visitFb" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hidden" style="flex:1;">Visit ↗</a>
+        </div>
+      </div>
+
+      <div class="channel-card ch-li">
+        <div class="channel-top">
+          <div class="channel-icon ico-li"><i class="fa-brands fa-linkedin-in"></i></div>
+          <div style="text-align:right;">
+            <div id="cntLi" class="channel-count">0</div>
+            <div class="channel-count-lbl">Posts</div>
+          </div>
+        </div>
+        <div>
+          <p class="channel-name">LinkedIn Page</p>
+          <p id="handleLi" class="channel-handle">PMU ABDM DNH &amp; DD</p>
+        </div>
+        <div class="channel-actions">
+          <button type="button" onclick="selectPlatformFilter('LinkedIn')" class="btn btn-outline btn-sm" style="flex:1;">Filter</button>
+          <a id="visitLi" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hidden" style="flex:1;">Visit ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Search Toolbar -->
+    <section class="panel-card card-pad filter-bar">
+      <div class="filter-row">
+        <div id="platformChips" class="chip-group">
+          <button type="button" class="slicer-chip selected" onclick="selectPlatformFilter('All')">All (<span id="chipCntAll">0</span>)</button>
+          <button type="button" class="slicer-chip" onclick="selectPlatformFilter('Instagram')"><i class="fa-brands fa-instagram"></i> Instagram</button>
+          <button type="button" class="slicer-chip" onclick="selectPlatformFilter('X')"><i class="fa-brands fa-x-twitter"></i> X</button>
+          <button type="button" class="slicer-chip" onclick="selectPlatformFilter('Facebook')"><i class="fa-brands fa-facebook-f"></i> Facebook</button>
+          <button type="button" class="slicer-chip" onclick="selectPlatformFilter('LinkedIn')"><i class="fa-brands fa-linkedin-in"></i> LinkedIn</button>
+        </div>
+        <span id="feedSummaryTxt" style="font-size:12px; font-weight:700; color:var(--navy);">Showing 0 posts</span>
+      </div>
+
+      <div class="filter-controls">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input id="searchInput" type="search" placeholder="Search title, caption, campaign or URL..." oninput="resetAndRenderFeed()">
+        </div>
+        <select id="monthFilter" class="select-input" onchange="resetAndRenderFeed()">
+          <option value="All">All Months</option>
+        </select>
+        <select id="campaignFilter" class="select-input" onchange="resetAndRenderFeed()">
+          <option value="All">All Campaigns</option>
+        </select>
+        <select id="sortFilter" class="select-input" onchange="resetAndRenderFeed()">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Posts Grid (Option 1 Uniform Cards) -->
+    <section>
+      <div id="postsGrid" class="posts-grid"></div>
+
+      <div id="emptyPostsBox" class="panel-card card-pad hidden" style="text-align:center; padding:34px 16px; color:var(--muted);">
+        <div style="font-size:32px; color:#94a3b8; margin-bottom:8px;"><i class="fa-solid fa-share-nodes"></i></div>
+        <p style="margin:0 0 4px; font-size:14.5px; font-weight:700; color:#334155;">No matching posts found</p>
+        <p style="margin:0; font-size:12.5px;">Try clearing your search/filters or sign in as Admin to add new posts.</p>
+      </div>
+
+      <div id="loadMoreWrap" class="hidden" style="text-align:center; margin-top:14px;">
+        <button type="button" onclick="loadMorePosts()" class="btn btn-outline">
+          <i class="fa-solid fa-angles-down"></i> Load More Posts (<span id="remainingCount">0</span> remaining)
+        </button>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ══════════════════════════════════════════════════════ FOOTER -->
+<footer class="site-footer">
+  <p class="footer-brand">
+    <img src="./abdm-logo.jpg" alt="ABDM Logo" class="footer-logo" onerror="this.style.display='none'">
+    <span>Developed by: PMU ABDM, DNH and DD</span>
+  </p>
+</footer>
+
+<!-- ══════════════════════════════════════════════════════ LIVE EMBED PREVIEW MODAL -->
+<div id="previewModal" class="modal-backdrop hidden" onclick="if(event.target===this) closePreviewModal()">
+  <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="prevModalTitle">
+    <div class="modal-head">
+      <h3 id="prevModalTitle" class="modal-title">
+        <span id="prevModalBadge" class="plat-badge badge-x">Post</span>
+        <span id="prevModalHeading" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Live Post Preview</span>
+      </h3>
+      <button type="button" onclick="closePreviewModal()" class="btn btn-outline btn-sm" style="min-height:30px; padding:4px 9px;">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="prevModalCaption" style="margin:0 0 10px; font-size:13px; color:#334155; line-height:1.5;"></p>
+      <div id="embedContainer" class="embed-frame-wrap"></div>
+      <p style="margin:8px 0 0; font-size:11.5px; color:#64748b;">
+        <i class="fa-solid fa-circle-info"></i> If a browser blocks third-party embeds or a Facebook <code>/share/</code> short link does not load inside the frame, tap <strong>Open Original Post ↗</strong> below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+        <a id="prevModalExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1 1 180px;">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Original Post ↗
+        </a>
+        <button type="button" onclick="closePreviewModal()" class="btn btn-outline">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ ADMIN LOGIN MODAL -->
+<div id="adminModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeAdminModal()">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-head">
+      <h3 id="adminModalTitle" class="modal-title">
+        <i class="fa-solid fa-shield-halved" style="color:var(--blue);"></i>
+        <span id="adminModalTitleTxt">Admin Login</span>
+      </h3>
+      <button type="button" onclick="closeAdminModal()" class="btn btn-outline btn-sm" style="min-height:30px; padding:4px 9px;">✕</button>
+    </div>
+
+    <form id="adminLoginForm" class="modal-body" onsubmit="handleAdminLogin(event)">
+      <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">Sign in to add posts, edit official social channel links, or export <code>social_posts.xlsx</code>.</p>
+      <div id="adminLoginErr" class="err-banner hidden" style="margin-top:0; margin-bottom:10px;"></div>
+      <div id="adminLoginMsg" class="ok-banner hidden" style="margin-top:0; margin-bottom:10px;"></div>
+      <div style="margin-bottom:12px;">
+        <label class="field-label" for="adminUser">Username</label>
+        <input id="adminUser" class="text-input" type="text" autocomplete="username" placeholder="Enter admin username" required>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="field-label" for="adminPass">Password</label>
+        <input id="adminPass" class="text-input" type="password" autocomplete="current-password" placeholder="Enter password" required>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <button type="button" onclick="setAdminModalMode('reset')" class="link-btn">Forgot / Reset Password?</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="closeAdminModal()" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-right-to-bracket"></i> Sign In</button>
+        </div>
+      </div>
+    </form>
+
+    <form id="adminResetForm" class="modal-body hidden" onsubmit="handlePasswordReset(event)">
+      <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">Enter your username and current password or Recovery Key to update password in this browser.</p>
+      <div id="adminResetErr" class="err-banner hidden" style="margin-top:0; margin-bottom:10px;"></div>
+      <div id="adminResetMsg" class="ok-banner hidden" style="margin-top:0; margin-bottom:10px;"></div>
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="resetUser">Username</label>
+        <input id="resetUser" class="text-input" type="text" autocomplete="username" required>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="resetSecret">Current Password or Recovery Key</label>
+        <input id="resetSecret" class="text-input" type="password" required>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="resetNewPass">New Password</label>
+        <input id="resetNewPass" class="text-input" type="password" autocomplete="new-password" required>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="field-label" for="resetConfirmPass">Confirm New Password</label>
+        <input id="resetConfirmPass" class="text-input" type="password" autocomplete="new-password" required>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; gap:10px;">
+          <button id="backToLoginBtn" type="button" onclick="setAdminModalMode('login')" class="link-btn">← Back</button>
+          <button type="button" onclick="restoreDefaultPassword()" class="link-btn" style="color:#64748b;">Restore Default</button>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-key"></i> Update</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// AUTH & STORAGE CONSTANTS (Same Admin credentials as HMIS Dashboard)
+// =====================================================================
+const ADMIN_USER_HASH         = 'e9e32339fb2814e981093d286968f9b959ec997be00d26d7466eee41dcc6e263';
+const ADMIN_DEFAULT_PASS_HASH = '8fdfcb9510a2f7b5e01b2192fe405a47f19e57a6a04e5fdd13fa73b6ec8af466';
+const ADMIN_RECOVERY_HASH     = 'd9a548bf6f2123fafcfe0bf7b59a202c5e064eae9c6413ef70b7c4c4a716b753';
+
+const ADMIN_SESSION_KEY       = 'abdm_social_admin_session_v1';
+const ADMIN_PASS_STORE_KEY    = 'abdm_social_admin_pass_v1';
+const DRAFT_STORE_KEY         = 'abdm_social_draft_data_v1';
+
+const DEFAULT_FALLBACK_POSTS = [
+  {
+    dateIso: '2026-12-04',
+    platform: 'X',
+    postUrl: 'https://x.com/abdm_dnhdd/status/2125479298358538452?a=TeXaCHsScHnXptzoO2Q&s=20',
+    title: 'ABDM DNH & DD Update on X',
+    campaign: 'ABDM',
+    caption: 'Official post from @abdm_dnhdd on X. Update title & caption anytime in Excel or Admin panel.',
+    imageUrl: '',
+    embedUrl: ''
+  },
+  {
+    dateIso: '2026-12-04',
+    platform: 'Instagram',
+    postUrl: 'https://www.instagram.com/reel/DgJ5wifRSyh/?utm_source=ig_web_copy_link&lqvp=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==',
+    title: 'ABDM DNH & DD Instagram Reel',
+    campaign: 'IEC',
+    caption: 'Featured Instagram Reel from ABDM DNH & DD. Add caption & thumbnail anytime in Excel or Admin panel.',
+    imageUrl: '',
+    embedUrl: ''
+  },
+  {
+    dateIso: '2026-12-04',
+    platform: 'Facebook',
+    postUrl: 'https://www.facebook.com/share/v/1JWJjHLZsR/',
+    title: 'ABDM DNH & DD Facebook Video',
+    campaign: 'IEC',
+    caption: 'Featured Facebook video post from ABDM DNH & DD. Add caption & thumbnail anytime in Excel or Admin panel.',
+    imageUrl: '',
+    embedUrl: ''
+  }
+];
+
+const DEFAULT_CHANNELS = {
+  Instagram: { handle: '@abdm_dnhdd', profileUrl: '' },
+  X:         { handle: '@abdm_dnhdd', profileUrl: 'https://x.com/abdm_dnhdd' },
+  Facebook:  { handle: 'ABDM DNH & DD', profileUrl: '' },
+  LinkedIn:  { handle: 'PMU ABDM DNH & DD', profileUrl: '' }
+};
+
+let isAdminLoggedIn = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+let allPosts = [];
+let channels = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
+let selectedPlatform = 'All';
+let visibleLimit = 12;
+
+function getActiveAdminPassHash() {
+  return localStorage.getItem(ADMIN_PASS_STORE_KEY) || ADMIN_DEFAULT_PASS_HASH;
+}
+
+function sha256Hex(ascii) {
+  const bytes = new TextEncoder().encode(String(ascii));
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bitLen = bytes.length * 8;
+  const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+  const buf = new Uint8Array(paddedLen);
+  buf.set(bytes);
+  buf[bytes.length] = 0x80;
+  const view = new DataView(buf.buffer);
+  view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+  view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+  const rrot = (v, n) => (v >>> n) | (v << (32 - n));
+  const W = new Int32Array(64);
+  for (let i = 0; i < paddedLen; i += 64) {
+    for (let t = 0; t < 16; t++) W[t] = view.getInt32(i + t * 4, false);
+    for (let t = 16; t < 64; t++) {
+      const s0 = rrot(W[t-15], 7) ^ rrot(W[t-15], 18) ^ (W[t-15] >>> 3);
+      const s1 = rrot(W[t-2], 17) ^ rrot(W[t-2], 19) ^ (W[t-2] >>> 10);
+      W[t] = (W[t-16] + s0 + W[t-7] + s1) | 0;
+    }
+    let [a,b,c,d,e,f,g,h] = H;
+    for (let t = 0; t < 64; t++) {
+      const S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const temp1 = (h + S1 + ch + K[t] + W[t]) | 0;
+      const S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const temp2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + temp1) | 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+    }
+    H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+// =====================================================================
+// PLATFORM & EMBED URL PARSING
+// =====================================================================
+function detectPlatformFromUrl(url) {
+  const u = String(url || '').toLowerCase();
+  if (u.includes('instagram.com') || u.includes('instagr.am')) return 'Instagram';
+  if (u.includes('x.com/') || u.includes('twitter.com/')) return 'X';
+  if (u.includes('facebook.com') || u.includes('fb.watch') || u.includes('fb.com')) return 'Facebook';
+  if (u.includes('linkedin.com')) return 'LinkedIn';
+  return '';
+}
+
+function normalizePlatform(raw, postUrl) {
+  const s = String(raw || '').trim().toLowerCase();
+  if (s === 'ig' || s.includes('insta')) return 'Instagram';
+  if (s === 'x' || s.includes('twitter')) return 'X';
+  if (s === 'fb' || s.includes('face')) return 'Facebook';
+  if (s === 'li' || s.includes('linked')) return 'LinkedIn';
+  return detectPlatformFromUrl(postUrl) || 'X';
+}
+
+function parsePostDateIso(val) {
+  if (val === null || val === undefined || val === '') return '';
+  if (typeof val === 'number' && val > 20000 && val < 90000) {
+    const dt = new Date(Math.round((val - 25569) * 86400 * 1000));
+    if (!isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
+  }
+  const s = String(val).trim();
+  const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (ymd) return `${ymd[1]}-${ymd[2].padStart(2,'0')}-${ymd[3].padStart(2,'0')}`;
+  const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  if (dmy) return `${dmy[3]}-${dmy[2].padStart(2,'0')}-${dmy[1].padStart(2,'0')}`;
+  return '';
+}
+
+function formatDisplayDate(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '—';
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function extractCustomEmbedSrc(rawEmbed) {
+  const s = String(rawEmbed || '').trim();
+  if (!s) return '';
+  const m = s.match(/src=["']([^"']+)["']/i);
+  if (m) return m[1];
+  if (s.startsWith('urn:li:')) return `https://www.linkedin.com/embed/feed/update/${s}`;
+  if (/^https?:\/\//i.test(s)) return s;
+  return '';
+}
+
+function resolveEmbedIframeUrl(platform, postUrl, customEmbed) {
+  const direct = extractCustomEmbedSrc(customEmbed);
+  if (direct) return direct;
+
+  const url = String(postUrl || '').trim();
+  if (!url) return '';
+
+  if (platform === 'Instagram') {
+    const m = url.match(/instagram\.com\/(?:p|reel|tv)\/([A-Za-z0-9_-]+)/i);
+    if (m) return `https://www.instagram.com/p/${m[1]}/embed/`;
+  }
+
+  if (platform === 'X') {
+    const m = url.match(/(?:x\.com|twitter\.com)\/[^\/?#]+\/status\/(\d+)/i);
+    if (m) return `https://platform.twitter.com/embed/Tweet.html?id=${m[1]}&theme=light`;
+  }
+
+  if (platform === 'LinkedIn') {
+    const urnMatch = url.match(/urn:li:(?:activity|share|ugcPost):\d+/i);
+    if (urnMatch) return `https://www.linkedin.com/embed/feed/update/${urnMatch[0]}`;
+    const slugMatch = url.match(/linkedin\.com\/posts\/[^?#]*-(activity|ugcPost|share)-(\d+)/i);
+    if (slugMatch) return `https://www.linkedin.com/embed/feed/update/urn:li:${slugMatch[1]}:${slugMatch[2]}`;
+  }
+
+  if (platform === 'Facebook') {
+    const lower = url.toLowerCase();
+    const isVideo = lower.includes('/videos/') || lower.includes('/watch') || lower.includes('/reel/') || lower.includes('/share/v/') || lower.includes('/share/r/');
+    if (isVideo) {
+      return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=true&width=500`;
+    }
+    return `https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(url)}&show_text=true&width=500`;
+  }
+
+  return '';
+}
+
+// =====================================================================
+// EXCEL PARSING & LOADING
+// =====================================================================
+function normKey(k) {
+  return String(k || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function getCol(row, aliases) {
+  const keys = Object.keys(row || {});
+  for (const a of aliases) {
+    const target = normKey(a);
+    const match = keys.find(k => normKey(k) === target);
+    if (match !== undefined && String(row[match] ?? '').trim() !== '') {
+      return row[match];
+    }
+  }
+  return '';
+}
+
+function parseWorkbookData(arrayBuffer) {
+  if (typeof XLSX === 'undefined') throw new Error('Excel library failed to load.');
+  const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
+
+  const postsSheet = wb.Sheets['Posts'] || wb.Sheets[wb.SheetNames[0]];
+  const rawPosts = XLSX.utils.sheet_to_json(postsSheet, { defval: '' });
+  const parsedPosts = [];
+
+  for (const r of rawPosts) {
+    const postUrl = String(getCol(r, ['Post URL', 'URL', 'Link', 'Post Link'])).trim();
+    if (!postUrl) continue;
+    const platform = normalizePlatform(getCol(r, ['Platform', 'Social Media', 'Channel']), postUrl);
+    const dateIso = parsePostDateIso(getCol(r, ['Date', 'Post Date', 'Published Date'])) || new Date().toISOString().slice(0, 10);
+    const title = String(getCol(r, ['Title', 'Heading', 'Topic']) || `${platform} Post`).trim();
+    const campaign = String(getCol(r, ['Campaign', 'Tag', 'Category'])).trim();
+    const caption = String(getCol(r, ['Caption', 'Summary', 'Description'])).trim();
+    const imageUrl = String(getCol(r, ['Image URL', 'Image', 'Thumbnail'])).trim();
+    const embedUrl = String(getCol(r, ['Embed URL', 'Embed Code', 'Embed'])).trim();
+    parsedPosts.push({ dateIso, platform, postUrl, title, campaign, caption, imageUrl, embedUrl });
+  }
+
+  const parsedChannels = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
+  if (wb.Sheets['Channels']) {
+    const chRows = XLSX.utils.sheet_to_json(wb.Sheets['Channels'], { defval: '' });
+    for (const r of chRows) {
+      const plat = normalizePlatform(getCol(r, ['Platform', 'Channel']), '');
+      const handle = String(getCol(r, ['Handle', 'Name'])).trim();
+      const profileUrl = String(getCol(r, ['Profile URL', 'URL', 'Link'])).trim();
+      if (parsedChannels[plat]) {
+        if (handle) parsedChannels[plat].handle = handle;
+        if (profileUrl) parsedChannels[plat].profileUrl = profileUrl;
+      }
+    }
+  }
+
+  return { posts: parsedPosts, channels: parsedChannels };
+}
+
+async function initData() {
+  // 1. Check browser draft first (if admin added/imported posts locally)
+  try {
+    const rawDraft = localStorage.getItem(DRAFT_STORE_KEY);
+    if (rawDraft) {
+      const parsed = JSON.parse(rawDraft);
+      if (Array.isArray(parsed.posts) && parsed.posts.length) {
+        allPosts = parsed.posts;
+        channels = { ...JSON.parse(JSON.stringify(DEFAULT_CHANNELS)), ...(parsed.channels || {}) };
+        refreshAllUI();
+        return;
+      }
+    }
+  } catch (e) {}
+
+  // 2. Try loading ./data/social_posts.xlsx (works on GitHub Pages & local server)
+  if (window.location.protocol.startsWith('http')) {
+    try {
+      const resp = await fetch('./data/social_posts.xlsx', { cache: 'no-store' });
+      if (resp.ok) {
+        const buf = await resp.arrayBuffer();
+        const data = parseWorkbookData(buf);
+        if (data.posts.length) {
+          allPosts = data.posts;
+          channels = data.channels;
+          refreshAllUI();
+          return;
+        }
+      }
+    } catch (e) {}
+  }
+
+  // 3. Fallback built-in posts (e.g., direct file:// open)
+  allPosts = JSON.parse(JSON.stringify(DEFAULT_FALLBACK_POSTS));
+  channels = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
+  refreshAllUI();
+}
+
+// =====================================================================
+// RENDERING: CHANNELS, FILTERS, CARDS & MODAL
+// =====================================================================
+function platformStyleMeta(p) {
+  switch (p) {
+    case 'Instagram': return { cls: 'ig', icon: 'fa-brands fa-instagram', label: 'Instagram' };
+    case 'X':         return { cls: 'x',  icon: 'fa-brands fa-x-twitter', label: 'X' };
+    case 'Facebook':  return { cls: 'fb', icon: 'fa-brands fa-facebook-f', label: 'Facebook' };
+    case 'LinkedIn':  return { cls: 'li', icon: 'fa-brands fa-linkedin-in', label: 'LinkedIn' };
+    default:          return { cls: 'x',  icon: 'fa-solid fa-share-nodes', label: p };
+  }
+}
+
+function renderChannelsAndCounts() {
+  const counts = { Instagram: 0, X: 0, Facebook: 0, LinkedIn: 0 };
+  for (const p of allPosts) {
+    if (counts[p.platform] !== undefined) counts[p.platform]++;
+  }
+  document.getElementById('cntIg').textContent = counts.Instagram;
+  document.getElementById('cntX').textContent  = counts.X;
+  document.getElementById('cntFb').textContent = counts.Facebook;
+  document.getElementById('cntLi').textContent = counts.LinkedIn;
+  document.getElementById('chipCntAll').textContent = allPosts.length;
+
+  const map = [
+    ['Instagram', 'handleIg', 'visitIg', 'chUrlInstagram'],
+    ['X',         'handleX',  'visitX',  'chUrlX'],
+    ['Facebook',  'handleFb', 'visitFb', 'chUrlFacebook'],
+    ['LinkedIn',  'handleLi', 'visitLi', 'chUrlLinkedIn']
+  ];
+  for (const [key, hId, vId, inpId] of map) {
+    const info = channels[key] || { handle: '', profileUrl: '' };
+    document.getElementById(hId).textContent = info.handle || key;
+    const visitEl = document.getElementById(vId);
+    if (info.profileUrl) {
+      visitEl.href = info.profileUrl;
+      visitEl.classList.remove('hidden');
+    } else {
+      visitEl.classList.add('hidden');
+    }
+    const inp = document.getElementById(inpId);
+    if (inp) inp.value = info.profileUrl || '';
+  }
+}
+
+function populateDropdownFilters() {
+  const mSel = document.getElementById('monthFilter');
+  const prevM = mSel.value;
+  const months = [...new Set(allPosts.map(p => (p.dateIso || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+  mSel.innerHTML = '<option value="All">All Months</option>';
+  for (const ym of months) {
+    const [y, m] = ym.split('-').map(Number);
+    const lbl = new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+    const opt = document.createElement('option');
+    opt.value = ym;
+    opt.textContent = lbl;
+    mSel.appendChild(opt);
+  }
+  if ([...mSel.options].some(o => o.value === prevM)) mSel.value = prevM;
+
+  const cSel = document.getElementById('campaignFilter');
+  const prevC = cSel.value;
+  const camps = [...new Set(allPosts.map(p => p.campaign).filter(Boolean))].sort();
+  cSel.innerHTML = '<option value="All">All Campaigns</option>';
+  for (const c of camps) {
+    const opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = c;
+    cSel.appendChild(opt);
+  }
+  if ([...cSel.options].some(o => o.value === prevC)) cSel.value = prevC;
+}
+
+function selectPlatformFilter(plat) {
+  selectedPlatform = plat;
+  const labels = ['All', 'Instagram', 'X', 'Facebook', 'LinkedIn'];
+  const chips = document.querySelectorAll('#platformChips .slicer-chip');
+  chips.forEach((btn, idx) => btn.classList.toggle('selected', labels[idx] === plat));
+  resetAndRenderFeed();
+}
+
+function getFilteredPosts() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const month = document.getElementById('monthFilter').value;
+  const camp = document.getElementById('campaignFilter').value;
+  const sortMode = document.getElementById('sortFilter').value;
+
+  const filtered = allPosts.filter(p => {
+    if (selectedPlatform !== 'All' && p.platform !== selectedPlatform) return false;
+    if (month !== 'All' && !(p.dateIso || '').startsWith(month)) return false;
+    if (camp !== 'All' && p.campaign !== camp) return false;
+    if (q) {
+      const hay = `${p.title} ${p.caption} ${p.campaign} ${p.platform} ${p.postUrl}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  filtered.sort((a, b) => sortMode === 'oldest'
+    ? (a.dateIso || '').localeCompare(b.dateIso || '')
+    : (b.dateIso || '').localeCompare(a.dateIso || '')
+  );
+  return filtered;
+}
+
+function resetAndRenderFeed() {
+  visibleLimit = 12;
+  renderFeed();
+}
+
+function loadMorePosts() {
+  visibleLimit += 12;
+  renderFeed();
+}
+
+function renderFeed() {
+  const list = getFilteredPosts();
+  const grid = document.getElementById('postsGrid');
+  const emptyBox = document.getElementById('emptyPostsBox');
+  const loadMoreWrap = document.getElementById('loadMoreWrap');
+
+  document.getElementById('feedSummaryTxt').textContent = `Showing ${Math.min(list.length, visibleLimit)} of ${list.length} posts`;
+
+  if (!list.length) {
+    grid.innerHTML = '';
+    emptyBox.classList.remove('hidden');
+    loadMoreWrap.classList.add('hidden');
+    return;
+  }
+
+  emptyBox.classList.add('hidden');
+  const slice = list.slice(0, visibleLimit);
+  grid.innerHTML = '';
+
+  slice.forEach(item => {
+    const meta = platformStyleMeta(item.platform);
+    const card = document.createElement('article');
+    card.className = 'post-card';
+
+    const visualHtml = item.imageUrl
+      ? `<div class="post-thumb-wrap"><img src="${escHtml(item.imageUrl)}" alt="${escHtml(item.title)}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>`
+      : `<div class="post-visual-banner vb-${meta.cls}">
+           <div class="channel-icon ico-${meta.cls}"><i class="${meta.icon}"></i></div>
+           <div style="min-width:0;">
+             <div style="font-size:12px; font-weight:800; color:var(--navy);">ABDM DNH &amp; DD on ${escHtml(meta.label)}</div>
+             <div style="font-size:11px; color:#475569; margin-top:2px;">Tap Preview Post to view live or Open ↗</div>
+           </div>
+         </div>`;
+
+    const delBtnHtml = isAdminLoggedIn
+      ? `<button type="button" class="btn btn-danger-soft btn-sm" style="flex:0 0 auto;" title="Delete Post" onclick="deletePostByUrl('${encodeURIComponent(item.postUrl)}')"><i class="fa-solid fa-trash"></i></button>`
+      : '';
+
+    card.innerHTML = `
+      <div class="post-strip strip-${meta.cls}"></div>
+      <div class="post-card-head">
+        <span class="plat-badge badge-${meta.cls}"><i class="${meta.icon}"></i> ${escHtml(meta.label)}</span>
+        <span class="post-date">${escHtml(formatDisplayDate(item.dateIso))}</span>
+      </div>
+      ${visualHtml}
+      <div class="post-body">
+        ${item.campaign ? `<span class="topic-tag">${escHtml(item.campaign)}</span>` : ''}
+        <h3 class="post-title">${escHtml(item.title)}</h3>
+        ${item.caption ? `<p class="post-caption">${escHtml(item.caption)}</p>` : ''}
+      </div>
+      <div class="post-foot">
+        <button type="button" class="btn btn-outline btn-sm" onclick="openPostPreview('${encodeURIComponent(item.postUrl)}')">
+          <i class="fa-regular fa-eye"></i> Preview Post
+        </button>
+        <a href="${escHtml(item.postUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open ↗
+        </a>
+        ${delBtnHtml}
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  const remaining = list.length - slice.length;
+  loadMoreWrap.classList.toggle('hidden', remaining <= 0);
+  if (remaining > 0) document.getElementById('remainingCount').textContent = remaining;
+}
+
+function refreshAllUI() {
+  renderChannelsAndCounts();
+  populateDropdownFilters();
+  renderFeed();
+}
+
+function openPostPreview(encodedUrl) {
+  const url = decodeURIComponent(encodedUrl);
+  const item = allPosts.find(p => p.postUrl === url);
+  if (!item) return;
+
+  const meta = platformStyleMeta(item.platform);
+  const badge = document.getElementById('prevModalBadge');
+  badge.className = `plat-badge badge-${meta.cls}`;
+  badge.innerHTML = `<i class="${meta.icon}"></i> ${escHtml(meta.label)}`;
+  document.getElementById('prevModalHeading').textContent = item.title;
+  document.getElementById('prevModalCaption').textContent = item.caption || '';
+  document.getElementById('prevModalCaption').classList.toggle('hidden', !item.caption);
+  document.getElementById('prevModalExternalBtn').href = item.postUrl;
+
+  const container = document.getElementById('embedContainer');
+  const embedSrc = resolveEmbedIframeUrl(item.platform, item.postUrl, item.embedUrl);
+
+  if (embedSrc) {
+    container.innerHTML = `<iframe src="${escHtml(embedSrc)}" loading="lazy" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" title="${escHtml(item.title)}"></iframe>`;
+  } else {
+    container.innerHTML = `
+      <div style="padding:36px 18px; text-align:center; color:#475569;">
+        <div style="font-size:32px; color:#94a3b8; margin-bottom:8px;"><i class="${meta.icon}"></i></div>
+        <p style="margin:0 0 6px; font-weight:700; color:#0f172a;">Direct embed not available for this link format</p>
+        <p style="margin:0; font-size:12.5px;">Tap <strong>Open Original Post ↗</strong> below to view it directly on ${escHtml(meta.label)}.</p>
+      </div>`;
+  }
+
+  document.getElementById('previewModal').classList.remove('hidden');
+}
+
+function closePreviewModal() {
+  document.getElementById('previewModal').classList.add('hidden');
+  document.getElementById('embedContainer').innerHTML = '';
+}
+
+// =====================================================================
+// ADMIN ACTIONS (ADD, DELETE, IMPORT/EXPORT EXCEL)
+// =====================================================================
+function autoDetectPlatform(url) {
+  const detected = detectPlatformFromUrl(url);
+  if (detected) document.getElementById('addPlatform').value = detected;
+}
+
+function saveDraftToBrowser() {
+  localStorage.setItem(DRAFT_STORE_KEY, JSON.stringify({ posts: allPosts, channels }));
+}
+
+function handleAddPost(e) {
+  e.preventDefault();
+  if (!isAdminLoggedIn) return;
+  const postUrl  = document.getElementById('addPostUrl').value.trim();
+  const platform = document.getElementById('addPlatform').value;
+  const dateIso  = document.getElementById('addDate').value || new Date().toISOString().slice(0, 10);
+  const title    = document.getElementById('addTitle').value.trim();
+  const campaign = document.getElementById('addCampaign').value.trim();
+  const caption  = document.getElementById('addCaption').value.trim();
+  const imageUrl = document.getElementById('addImageUrl').value.trim();
+  const embedUrl = document.getElementById('addEmbedUrl').value.trim();
+
+  if (!postUrl || !title) return;
+
+  allPosts.unshift({ dateIso, platform, postUrl, title, campaign, caption, imageUrl, embedUrl });
+  saveDraftToBrowser();
+  refreshAllUI();
+
+  document.getElementById('addPostUrl').value = '';
+  document.getElementById('addTitle').value = '';
+  document.getElementById('addCaption').value = '';
+  document.getElementById('addImageUrl').value = '';
+  document.getElementById('addEmbedUrl').value = '';
+
+  const msg = document.getElementById('adminPostMsg');
+  msg.textContent = 'Post added! Click "Download Excel for GitHub" when ready to publish permanently.';
+  msg.classList.remove('hidden');
+  setTimeout(() => msg.classList.add('hidden'), 4000);
+}
+
+function deletePostByUrl(encodedUrl) {
+  if (!isAdminLoggedIn) return;
+  const url = decodeURIComponent(encodedUrl);
+  if (!confirm('Remove this post from the list?')) return;
+  allPosts = allPosts.filter(p => p.postUrl !== url);
+  saveDraftToBrowser();
+  refreshAllUI();
+}
+
+function saveChannelLinks() {
+  if (!isAdminLoggedIn) return;
+  channels.Instagram.profileUrl = document.getElementById('chUrlInstagram').value.trim();
+  channels.X.profileUrl         = document.getElementById('chUrlX').value.trim();
+  channels.Facebook.profileUrl  = document.getElementById('chUrlFacebook').value.trim();
+  channels.LinkedIn.profileUrl  = document.getElementById('chUrlLinkedIn').value.trim();
+  saveDraftToBrowser();
+  renderChannelsAndCounts();
+  const msg = document.getElementById('adminChMsg');
+  msg.textContent = 'Channel links updated in browser draft (included when you Download Excel).';
+  msg.classList.remove('hidden');
+  setTimeout(() => msg.classList.add('hidden'), 3500);
+}
+
+function handleAdminExcelUpload(file) {
+  if (!file || !isAdminLoggedIn) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = parseWorkbookData(ev.target.result);
+      if (!data.posts.length) throw new Error('No valid post rows found (requires Post URL column).');
+      allPosts = data.posts;
+      channels = data.channels;
+      saveDraftToBrowser();
+      refreshAllUI();
+      const msg = document.getElementById('adminPostMsg');
+      msg.textContent = `Loaded ${allPosts.length} posts from ${file.name}.`;
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 4000);
+    } catch (err) {
+      alert(err.message || 'Could not parse Excel file.');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function exportPostsExcel() {
+  if (typeof XLSX === 'undefined') {
+    alert('Excel library failed to load.');
+    return;
+  }
+  const postRows = allPosts.map(p => ({
+    'Date': p.dateIso,
+    'Platform': p.platform,
+    'Post URL': p.postUrl,
+    'Title': p.title,
+    'Campaign': p.campaign || '',
+    'Caption': p.caption || '',
+    'Image URL': p.imageUrl || '',
+    'Embed URL': p.embedUrl || ''
+  }));
+  const wsPosts = XLSX.utils.json_to_sheet(postRows);
+  wsPosts['!cols'] = [{ wch: 13 }, { wch: 13 }, { wch: 62 }, { wch: 32 }, { wch: 16 }, { wch: 50 }, { wch: 30 }, { wch: 38 }];
+
+  const chRows = ['Instagram', 'X', 'Facebook', 'LinkedIn'].map(k => ({
+    'Platform': k,
+    'Handle': channels[k]?.handle || '',
+    'Profile URL': channels[k]?.profileUrl || ''
+  }));
+  const wsCh = XLSX.utils.json_to_sheet(chRows);
+  wsCh['!cols'] = [{ wch: 15 }, { wch: 24 }, { wch: 55 }];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, wsPosts, 'Posts');
+  XLSX.utils.book_append_sheet(wb, wsCh, 'Channels');
+  XLSX.writeFile(wb, 'social_posts.xlsx');
+}
+
+function resetAdminDraft() {
+  localStorage.removeItem(DRAFT_STORE_KEY);
+  initData();
+}
+
+// =====================================================================
+// ADMIN MODAL AUTH
+// =====================================================================
+function setAdminModalMode(mode) {
+  const isReset = mode === 'reset';
+  document.getElementById('adminLoginForm').classList.toggle('hidden', isReset);
+  document.getElementById('adminResetForm').classList.toggle('hidden', !isReset);
+  document.getElementById('adminModalTitleTxt').textContent = isReset ? 'Reset / Change Password' : 'Admin Login';
+  ['adminLoginErr', 'adminLoginMsg', 'adminResetErr', 'adminResetMsg'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+  document.getElementById('backToLoginBtn').classList.toggle('hidden', isAdminLoggedIn);
+  if (isReset) {
+    ['resetUser', 'resetSecret', 'resetNewPass', 'resetConfirmPass'].forEach(id => { document.getElementById(id).value = ''; });
+  } else {
+    document.getElementById('adminUser').value = '';
+    document.getElementById('adminPass').value = '';
+  }
+}
+
+function openAdminModal(mode = 'login') {
+  document.getElementById('adminModal').classList.remove('hidden');
+  setAdminModalMode(mode);
+}
+
+function closeAdminModal() {
+  document.getElementById('adminModal').classList.add('hidden');
+}
+
+function handleAdminLogin(e) {
+  e.preventDefault();
+  const u = document.getElementById('adminUser').value.trim();
+  const p = document.getElementById('adminPass').value;
+  if (sha256Hex(u) === ADMIN_USER_HASH && sha256Hex(p) === getActiveAdminPassHash()) {
+    isAdminLoggedIn = true;
+    sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+    closeAdminModal();
+    updateAdminUI(true);
+    renderFeed();
+  } else {
+    const err = document.getElementById('adminLoginErr');
+    err.textContent = 'Invalid username or password.';
+    err.classList.remove('hidden');
+  }
+}
+
+function handlePasswordReset(e) {
+  e.preventDefault();
+  const err = document.getElementById('adminResetErr');
+  const msg = document.getElementById('adminResetMsg');
+  err.classList.add('hidden'); msg.classList.add('hidden');
+  const u = document.getElementById('resetUser').value.trim();
+  const secret = document.getElementById('resetSecret').value;
+  const np = document.getElementById('resetNewPass').value;
+  const cp = document.getElementById('resetConfirmPass').value;
+  if (sha256Hex(u) !== ADMIN_USER_HASH) { err.textContent = 'Invalid admin username.'; err.classList.remove('hidden'); return; }
+  const secretHash = sha256Hex(secret);
+  if (secretHash !== getActiveAdminPassHash() && secretHash !== ADMIN_RECOVERY_HASH) {
+    err.textContent = 'Current password or Recovery Key is incorrect.'; err.classList.remove('hidden'); return;
+  }
+  if (np.length < 6) { err.textContent = 'New password must be at least 6 characters.'; err.classList.remove('hidden'); return; }
+  if (np !== cp) { err.textContent = 'New passwords do not match.'; err.classList.remove('hidden'); return; }
+
+  localStorage.setItem(ADMIN_PASS_STORE_KEY, sha256Hex(np));
+  if (!isAdminLoggedIn) {
+    setAdminModalMode('login');
+    const lm = document.getElementById('adminLoginMsg');
+    lm.textContent = 'Password updated in this browser. Please sign in.';
+    lm.classList.remove('hidden');
+  } else {
+    msg.textContent = 'Password updated in this browser.';
+    msg.classList.remove('hidden');
+  }
+}
+
+function restoreDefaultPassword() {
+  const err = document.getElementById('adminResetErr');
+  const msg = document.getElementById('adminResetMsg');
+  err.classList.add('hidden'); msg.classList.add('hidden');
+  const u = document.getElementById('resetUser').value.trim();
+  const secret = document.getElementById('resetSecret').value;
+  if (sha256Hex(u) !== ADMIN_USER_HASH) { err.textContent = 'Enter your admin username first.'; err.classList.remove('hidden'); return; }
+  const secretHash = sha256Hex(secret);
+  if (secretHash !== getActiveAdminPassHash() && secretHash !== ADMIN_RECOVERY_HASH) {
+    err.textContent = 'Enter current password or Recovery Key.'; err.classList.remove('hidden'); return;
+  }
+  localStorage.removeItem(ADMIN_PASS_STORE_KEY);
+  if (!isAdminLoggedIn) {
+    setAdminModalMode('login');
+    const lm = document.getElementById('adminLoginMsg');
+    lm.textContent = 'Default password restored. Please sign in.';
+    lm.classList.remove('hidden');
+  } else {
+    msg.textContent = 'Default password restored.';
+    msg.classList.remove('hidden');
+  }
+}
+
+function adminLogout() {
+  isAdminLoggedIn = false;
+  sessionStorage.removeItem(ADMIN_SESSION_KEY);
+  updateAdminUI(false);
+  renderFeed();
+}
+
+function updateAdminUI(openPanel) {
+  document.getElementById('adminLoginBtn').classList.toggle('hidden', isAdminLoggedIn);
+  document.getElementById('adminLogoutBtn').classList.toggle('hidden', !isAdminLoggedIn);
+  document.getElementById('toggleAdminPanelBtn').classList.toggle('hidden', !isAdminLoggedIn);
+  const panel = document.getElementById('adminPanel');
+  if (!isAdminLoggedIn) panel.classList.add('hidden');
+  else if (openPanel) panel.classList.remove('hidden');
+}
+
+function toggleAdminPanel() {
+  if (!isAdminLoggedIn) { openAdminModal('login'); return; }
+  document.getElementById('adminPanel').classList.toggle('hidden');
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// =====================================================================
+// INIT
+// =====================================================================
+document.getElementById('addDate').value = new Date().toISOString().slice(0, 10);
+updateAdminUI(false);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeAdminModal();
+    closePreviewModal();
+  }
+});
+initData();
+</script>
+</body>
+</html>
