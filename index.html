@@ -696,6 +696,10 @@
       </div>
 
       <div class="header-actions">
+        <button type="button" onclick="openGuideModal()" class="btn btn-outline btn-sm" title="How to use &amp; Bulk Upload Guide">
+          <i class="fa-solid fa-circle-question" style="color:var(--sky);"></i>
+          <span class="hide-xs">User Guide</span>
+        </button>
         <button id="toggleAdminPanelBtn" type="button" onclick="toggleAdminPanel()" class="btn btn-outline btn-sm hidden">
           <i class="fa-solid fa-plus-circle" style="color:var(--blue);"></i>
           <span>Manage Posts</span>
@@ -744,6 +748,9 @@
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
           <input id="adminExcelInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleAdminExcelUpload(this.files[0])">
+          <button type="button" onclick="downloadSampleBulkExcel()" class="btn btn-outline btn-sm" title="Download blank/sample Excel template with Platform and Post URL columns">
+            <i class="fa-solid fa-file-arrow-down" style="color:var(--green);"></i> Sample Excel
+          </button>
           <button type="button" onclick="document.getElementById('adminExcelInput').click()" class="btn btn-outline btn-sm">
             <i class="fa-solid fa-upload" style="color:var(--blue);"></i> Import Excel
           </button>
@@ -1051,6 +1058,58 @@
           <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Original Post ↗
         </a>
         <button type="button" onclick="closePreviewModal()" class="btn btn-outline">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ USER GUIDE MODAL -->
+<div id="guideModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeGuideModal()">
+  <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-head">
+      <h3 id="guideModalTitle" class="modal-title">
+        <i class="fa-solid fa-book-open" style="color:var(--blue);"></i>
+        <span>User Guide — Bulk Upload &amp; Auto-Verification</span>
+      </h3>
+      <button type="button" onclick="closeGuideModal()" class="btn btn-outline btn-sm" style="min-height:30px; padding:4px 9px;">✕</button>
+    </div>
+    <div class="modal-body" style="font-size:13px; color:#334155; line-height:1.55;">
+      <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:11px 13px; margin-bottom:12px;">
+        <strong style="color:var(--navy);">Option A: Bulk Upload Using Excel</strong>
+        <ol style="margin:6px 0 0 18px; padding:0;">
+          <li>Sign in using <strong>Admin Login</strong> (top right).</li>
+          <li>Click <strong>Sample Excel</strong> to download the template (<code>Platform</code> and <code>Post URL</code> are enough; <code>Date</code>, <code>Title</code>, and <code>Campaign</code> are optional).</li>
+          <li>Fill in your post links in Excel and save the file.</li>
+          <li>Click <strong>Import Excel</strong> in the Admin Panel and select your Excel file.</li>
+          <li>Review the updated cards, then click <strong>Download Excel for GitHub</strong> and replace <code>data/social_posts.xlsx</code> in your repository to publish for everyone.</li>
+        </ol>
+      </div>
+
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:11px 13px; margin-bottom:12px;">
+        <strong style="color:var(--navy);">Option B: Bulk Paste Links (Without Excel)</strong>
+        <ol style="margin:6px 0 0 18px; padding:0;">
+          <li>Sign in via <strong>Admin Login</strong> and scroll to <strong>Bulk Add Post Links</strong>.</li>
+          <li>Paste multiple links (one URL per line).</li>
+          <li>Click <strong>Verify Links, Dates &amp; Titles</strong>.</li>
+          <li>Edit any Instagram/Facebook Date or Title right in the table, then click <strong>Add Selected Posts to Feed</strong>.</li>
+        </ol>
+      </div>
+
+      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:11px 13px; margin-bottom:12px;">
+        <strong style="color:var(--navy);">What Gets Verified Automatically vs. Manual Entry</strong>
+        <ul style="margin:6px 0 0 18px; padding:0;">
+          <li><strong>X (Twitter):</strong> Auto-verifies <strong>Date + Title + Caption + Campaign</strong> directly from X.</li>
+          <li><strong>Instagram:</strong> Auto-verifies <strong>Date</strong> from the post/reel code, <em>but Instagram blocks automated Title/Caption reading without a paid Meta API key</em> — enter Title &amp; Campaign in Excel or the Bulk table.</li>
+          <li><strong>LinkedIn:</strong> Auto-verifies <strong>Date</strong> and extracts Title/Campaign from post URL slugs when present.</li>
+          <li><strong>Facebook:</strong> Share links (<code>/share/v/...</code>) block automated lookup — enter Date, Title &amp; Campaign manually.</li>
+        </ul>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" onclick="downloadSampleBulkExcel()" class="btn btn-outline btn-sm">
+          <i class="fa-solid fa-file-arrow-down" style="color:var(--green);"></i> Download Sample Excel
+        </button>
+        <button type="button" onclick="closeGuideModal()" class="btn btn-primary btn-sm">Got It</button>
       </div>
     </div>
   </div>
@@ -1605,19 +1664,21 @@ function parseWorkbookData(arrayBuffer) {
 }
 
 async function initData() {
-  // 1. Check browser draft first (if admin added/imported posts locally)
-  try {
-    const rawDraft = localStorage.getItem(DRAFT_STORE_KEY);
-    if (rawDraft) {
-      const parsed = JSON.parse(rawDraft);
-      if (Array.isArray(parsed.posts) && parsed.posts.length) {
-        allPosts = parsed.posts;
-        channels = { ...JSON.parse(JSON.stringify(DEFAULT_CHANNELS)), ...(parsed.channels || {}) };
-        refreshAllUI();
-        return;
+  // 1. Only load browser draft when signed in as Admin (public visitors always load latest data/social_posts.xlsx)
+  if (isAdminLoggedIn) {
+    try {
+      const rawDraft = localStorage.getItem(DRAFT_STORE_KEY);
+      if (rawDraft) {
+        const parsed = JSON.parse(rawDraft);
+        if (Array.isArray(parsed.posts) && parsed.posts.length) {
+          allPosts = parsed.posts;
+          channels = { ...JSON.parse(JSON.stringify(DEFAULT_CHANNELS)), ...(parsed.channels || {}) };
+          refreshAllUI();
+          return;
+        }
       }
-    }
-  } catch (e) {}
+    } catch (e) {}
+  }
 
   // 2. Try loading ./data/social_posts.xlsx (works on GitHub Pages & local server)
   if (window.location.protocol.startsWith('http')) {
@@ -2165,6 +2226,32 @@ function handleAdminExcelUpload(file) {
   reader.readAsArrayBuffer(file);
 }
 
+function downloadSampleBulkExcel() {
+  if (typeof XLSX === 'undefined') {
+    alert('Excel library failed to load.');
+    return;
+  }
+  const rows = [
+    { 'Platform': 'X', 'Post URL': 'https://x.com/abdm_dnhdd/status/2125479298358538452', 'Date': '', 'Title': '', 'Campaign': '' },
+    { 'Platform': 'Instagram', 'Post URL': 'https://www.instagram.com/reel/DgJ5wifRSyh/', 'Date': '', 'Title': 'ABHA Awareness Reel (Enter IG Title Here)', 'Campaign': 'ABHA' },
+    { 'Platform': 'Facebook', 'Post URL': 'https://www.facebook.com/share/v/1JWJjHLZsR/', 'Date': '2026-12-04', 'Title': 'ABDM Awareness Video (Enter FB Title Here)', 'Campaign': 'IEC' },
+    { 'Platform': 'LinkedIn', 'Post URL': 'https://www.linkedin.com/posts/abdm-dnhdd_scan-and-share-drive-activity-7234567890123456789-abcd/', 'Date': '', 'Title': '', 'Campaign': '' }
+  ];
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = [{ wch: 13 }, { wch: 62 }, { wch: 13 }, { wch: 38 }, { wch: 16 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Posts');
+  XLSX.writeFile(wb, 'Sample_Bulk_Social_Posts.xlsx');
+}
+
+function openGuideModal() {
+  document.getElementById('guideModal').classList.remove('hidden');
+}
+
+function closeGuideModal() {
+  document.getElementById('guideModal').classList.add('hidden');
+}
+
 function exportPostsExcel() {
   if (typeof XLSX === 'undefined') {
     alert('Excel library failed to load.');
@@ -2335,6 +2422,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     closeAdminModal();
     closePreviewModal();
+    closeGuideModal();
   }
 });
 initData();
