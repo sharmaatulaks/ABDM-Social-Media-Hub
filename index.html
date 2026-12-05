@@ -747,8 +747,8 @@
           <button type="button" onclick="document.getElementById('adminExcelInput').click()" class="btn btn-outline btn-sm">
             <i class="fa-solid fa-upload" style="color:var(--blue);"></i> Import Excel
           </button>
-          <button type="button" onclick="verifyAllExistingPostDates()" class="btn btn-primary btn-sm" title="Verify and update post dates from Instagram, X, and LinkedIn links">
-            <i class="fa-solid fa-calendar-check"></i> Verify All Dates
+          <button id="verifyAllBtn" type="button" onclick="verifyAllExistingPostDates()" class="btn btn-primary btn-sm" title="Verify Date, Title & Campaign from X, LinkedIn, and Instagram URLs">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Verify Date, Title &amp; Campaign
           </button>
           <button type="button" onclick="exportPostsExcel()" class="btn btn-success btn-sm">
             <i class="fa-solid fa-download"></i> Download Excel for GitHub
@@ -831,8 +831,8 @@
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px;">
           <input id="bulkDefaultCampaign" class="text-input" type="text" placeholder="Default Campaign Tag (optional, e.g. IEC)" style="flex:1 1 200px; min-height:36px;">
-          <button type="button" onclick="previewBulkLinks()" class="btn btn-primary btn-sm">
-            <i class="fa-solid fa-magnifying-glass"></i> Verify Links &amp; Dates
+          <button id="bulkVerifyBtn" type="button" onclick="previewBulkLinks()" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-magnifying-glass"></i> Verify Links, Dates &amp; Titles
           </button>
           <button type="button" onclick="clearBulkLinksPreview()" class="btn btn-outline btn-sm">Clear</button>
         </div>
@@ -845,8 +845,9 @@
                   <th style="padding:7px 8px;">Add</th>
                   <th style="padding:7px 8px;">Platform</th>
                   <th style="padding:7px 8px;">Post Date</th>
-                  <th style="padding:7px 8px;">Verification Status</th>
+                  <th style="padding:7px 8px;">Status</th>
                   <th style="padding:7px 8px;">Title</th>
+                  <th style="padding:7px 8px;">Campaign</th>
                   <th style="padding:7px 8px;">Post URL</th>
                 </tr>
               </thead>
@@ -1135,12 +1136,12 @@ const DEFAULT_FALLBACK_POSTS = [
     dateIso: '2026-11-25',
     platform: 'X',
     postUrl: 'https://x.com/abdm_dnhdd/status/2125479298358538452?a=TeXaCHsScHnXptzoO2Q&s=20',
-    title: 'ABDM DNH & DD Update on X',
-    campaign: 'ABDM',
-    caption: 'Official post from @abdm_dnhdd on X. Update title & caption anytime in Excel or Admin panel.',
+    title: 'आरोग्य सेतु 2.0 के साथ डिजिटल स्वास्थ्य सेवाओं की शुरुआत करें!',
+    campaign: 'ABHA',
+    caption: 'आरोग्य सेतु 2.0 के साथ डिजिटल स्वास्थ्य सेवाओं की शुरुआत करें! अपना ABHA बनाना है? ऐप में लॉगिन करना सीखना है? इस वीडियो में जानिए दोनों प्रक्रियाएँ आसान चरणों में। #AarogyaSetu2 #ABHA #ABDM #DigitalHealth #DNHDD',
     imageUrl: '',
     embedUrl: '',
-    dateSource: 'X Status ID'
+    dateSource: 'X Status ID + oEmbed'
   },
   {
     dateIso: '2026-11-25',
@@ -1322,6 +1323,155 @@ function extractVerifiedDateFromUrl(platform, postUrl, customEmbed) {
   return { dateIso: '', verified: false, source: '' };
 }
 
+function inferCampaignFromText(text) {
+  const s = String(text || '').toLowerCase();
+  if (!s) return '';
+  if (/scan\s*&?\s*share|scanandshare|opd\s*token/.test(s)) return 'Scan & Share';
+  if (/\babha\b|#abha|health\s*id/.test(s)) return 'ABHA';
+  if (/aarogya\s*setu|#aarogyasetu/.test(s)) return 'Aarogya Setu';
+  if (/\bhfr\b|health\s*facility\s*registry/.test(s)) return 'HFR';
+  if (/\bhpr\b|healthcare\s*professionals?\s*registry/.test(s)) return 'HPR';
+  if (/\bhmis\b|e-?hospital|nextgen/.test(s)) return 'HMIS';
+  if (/\bhrl\b|health\s*records?\s*linked/.test(s)) return 'HRL';
+  if (/\biec\b|awareness|workshop|camp\b|poster/.test(s)) return 'IEC';
+  if (/\babdm\b|digital\s*health|ayushman\s*bharat/.test(s)) return 'ABDM';
+  return '';
+}
+
+function isGenericTitle(title, platform) {
+  const t = String(title || '').trim();
+  if (!t) return true;
+  if (t === `${platform} Post` || t === `ABDM DNH & DD ${platform} Post`) return true;
+  if (/^ABDM DNH & DD (Update on X|Instagram Reel|Facebook Video)$/i.test(t)) return true;
+  return false;
+}
+
+function extractLinkedInSlugMeta(postUrl) {
+  const m = String(postUrl || '').match(/linkedin\.com\/posts\/([^?#]+)/i);
+  if (!m) return { title: '', campaign: '' };
+  let slug = m[1].replace(/-(?:activity|ugcPost|share)-\d+.*$/i, '');
+  // Strip company handle prefix before underscore if present
+  if (slug.includes('_')) slug = slug.split('_').slice(1).join(' ');
+  const words = slug.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!words || words.length < 4) return { title: '', campaign: '' };
+  const title = words.replace(/\b\w/g, c => c.toUpperCase()).slice(0, 90);
+  const campaign = inferCampaignFromText(words) || 'ABDM';
+  return { title, campaign };
+}
+
+function fetchXPostMetadataJsonp(postUrl) {
+  return new Promise(resolve => {
+    const cleanUrl = String(postUrl || '').trim();
+    if (!/(?:x\.com|twitter\.com)\/[^\/?#]+\/status\/\d+/i.test(cleanUrl)) {
+      resolve(null);
+      return;
+    }
+    const cbName = '__abdmXCb_' + Math.random().toString(36).slice(2, 10);
+    const script = document.createElement('script');
+    let settled = false;
+
+    const cleanup = () => {
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    };
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(null);
+    }, 7000);
+
+    window[cbName] = data => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      try {
+        const htmlStr = String(data && data.html ? data.html : '');
+        const div = document.createElement('div');
+        div.innerHTML = htmlStr;
+        const pEl = div.querySelector('p');
+        const rawText = (pEl ? pEl.textContent : div.textContent || '')
+          .replace(/https?:\/\/t\.co\/\S+/gi, '')
+          .replace(/pic\.twitter\.com\/\S+/gi, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!rawText) { resolve(null); return; }
+
+        // First sentence/clause as concise Title
+        const firstPart = rawText.split(/(?<=[।.!?])\s+/)[0] || rawText;
+        const title = firstPart.length > 95 ? firstPart.slice(0, 92).trim() + '…' : firstPart;
+        const campaign = inferCampaignFromText(rawText) || 'ABDM';
+        resolve({ title, caption: rawText, campaign, author: data.author_name || '' });
+      } catch (e) {
+        resolve(null);
+      }
+    };
+
+    script.onerror = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      resolve(null);
+    };
+
+    script.src = `https://publish.twitter.com/oembed?url=${encodeURIComponent(cleanUrl)}&omit_script=true&callback=${cbName}`;
+    document.head.appendChild(script);
+  });
+}
+
+async function enrichPostMetadataAsync(post, forceOverwrite = false) {
+  const updated = { ...post };
+  let metaStatus = 'Manual';
+
+  // 1. Verify Date from URL ID/Shortcode
+  const dateCheck = extractVerifiedDateFromUrl(updated.platform, updated.postUrl, updated.embedUrl);
+  if (dateCheck.verified) {
+    updated.dateIso = dateCheck.dateIso;
+    updated.dateSource = dateCheck.source;
+  } else {
+    updated.dateSource = updated.dateSource || 'Manual / Excel';
+  }
+
+  // 2. Verify Title & Campaign
+  if (updated.platform === 'X') {
+    if (forceOverwrite || isGenericTitle(updated.title, 'X') || !updated.campaign || !updated.caption) {
+      const xMeta = await fetchXPostMetadataJsonp(updated.postUrl);
+      if (xMeta) {
+        if (forceOverwrite || isGenericTitle(updated.title, 'X')) updated.title = xMeta.title;
+        if (forceOverwrite || !updated.caption) updated.caption = xMeta.caption;
+        if (forceOverwrite || !updated.campaign) updated.campaign = xMeta.campaign;
+        if (dateCheck.verified) updated.dateSource = 'X Status ID + oEmbed';
+        metaStatus = 'X oEmbed Verified';
+      }
+    } else {
+      metaStatus = 'Verified';
+    }
+  } else if (updated.platform === 'LinkedIn') {
+    const liMeta = extractLinkedInSlugMeta(updated.postUrl);
+    if (liMeta.title && (forceOverwrite || isGenericTitle(updated.title, 'LinkedIn'))) {
+      updated.title = liMeta.title;
+      metaStatus = 'URL Slug Verified';
+    }
+    if ((forceOverwrite || !updated.campaign) && (liMeta.campaign || inferCampaignFromText(`${updated.title} ${updated.caption}`))) {
+      updated.campaign = liMeta.campaign || inferCampaignFromText(`${updated.title} ${updated.caption}`);
+    }
+  } else {
+    // Instagram / Facebook: infer campaign if title/caption provided; Meta blocks live scraping
+    const inferred = inferCampaignFromText(`${updated.title} ${updated.caption} ${updated.postUrl}`);
+    if (!updated.campaign && inferred) updated.campaign = inferred;
+    if (!isGenericTitle(updated.title, updated.platform) && updated.campaign) {
+      metaStatus = dateCheck.verified ? 'Date Verified (Title Manual)' : 'Manual';
+    } else {
+      metaStatus = dateCheck.verified ? 'Date Verified • Needs Title/Campaign' : 'Needs Manual Title/Date';
+    }
+  }
+
+  return { post: updated, metaStatus, dateVerified: dateCheck.verified };
+}
+
 function formatDisplayDate(iso) {
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '—';
   const [y, m, d] = iso.split('-').map(Number);
@@ -1423,10 +1573,17 @@ function parseWorkbookData(arrayBuffer) {
       manualCnt++;
     }
 
-    const title = String(getCol(r, ['Title', 'Heading', 'Topic']) || `${platform} Post`).trim();
-    const campaign = String(getCol(r, ['Campaign', 'Tag', 'Category'])).trim();
+    let title = String(getCol(r, ['Title', 'Heading', 'Topic']) || '').trim();
+    let campaign = String(getCol(r, ['Campaign', 'Tag', 'Category']) || '').trim();
     const caption = String(getCol(r, ['Caption', 'Summary', 'Description'])).trim();
     const imageUrl = String(getCol(r, ['Image URL', 'Image', 'Thumbnail'])).trim();
+    if (!title && platform === 'LinkedIn') {
+      const liMeta = extractLinkedInSlugMeta(postUrl);
+      if (liMeta.title) title = liMeta.title;
+      if (!campaign && liMeta.campaign) campaign = liMeta.campaign;
+    }
+    if (!title) title = `${platform} Post`;
+    if (!campaign) campaign = inferCampaignFromText(`${title} ${caption} ${postUrl}`);
     parsedPosts.push({ dateIso, platform, postUrl, title, campaign, caption, imageUrl, embedUrl, dateSource });
   }
 
@@ -1714,7 +1871,7 @@ function closePreviewModal() {
 // =====================================================================
 let pendingBulkRows = [];
 
-function autoDetectPlatform(url) {
+async function autoDetectPlatform(url) {
   const detected = detectPlatformFromUrl(url);
   if (detected) document.getElementById('addPlatform').value = detected;
   const plat = document.getElementById('addPlatform').value;
@@ -1730,13 +1887,29 @@ function autoDetectPlatform(url) {
   } else {
     badge.textContent = '';
   }
+
+  // Also auto-fill Title, Caption & Campaign for X or LinkedIn slugs if fields are currently empty
+  const cleanUrl = String(url || '').trim();
+  if (plat === 'X' && /(?:x\.com|twitter\.com)\/[^\/?#]+\/status\/\d+/i.test(cleanUrl)) {
+    const xMeta = await fetchXPostMetadataJsonp(cleanUrl);
+    if (xMeta && document.getElementById('addPostUrl').value.trim() === cleanUrl) {
+      if (!document.getElementById('addTitle').value.trim()) document.getElementById('addTitle').value = xMeta.title;
+      if (!document.getElementById('addCaption').value.trim()) document.getElementById('addCaption').value = xMeta.caption;
+      if (!document.getElementById('addCampaign').value.trim()) document.getElementById('addCampaign').value = xMeta.campaign;
+    }
+  } else if (plat === 'LinkedIn') {
+    const liMeta = extractLinkedInSlugMeta(cleanUrl);
+    if (liMeta.title && !document.getElementById('addTitle').value.trim()) document.getElementById('addTitle').value = liMeta.title;
+    if (liMeta.campaign && !document.getElementById('addCampaign').value.trim()) document.getElementById('addCampaign').value = liMeta.campaign;
+  }
 }
 
-function previewBulkLinks() {
+async function previewBulkLinks() {
   if (!isAdminLoggedIn) return;
   const rawText = document.getElementById('bulkLinksInput').value.trim();
   const defCamp = document.getElementById('bulkDefaultCampaign').value.trim();
   const msgEl = document.getElementById('bulkLinksMsg');
+  const btn = document.getElementById('bulkVerifyBtn');
   msgEl.classList.add('hidden');
   if (!rawText) {
     alert('Please paste at least one post link (one per line).');
@@ -1748,63 +1921,92 @@ function previewBulkLinks() {
   const seenBatch = new Set();
   const todayIso = new Date().toISOString().slice(0, 10);
 
-  pendingBulkRows = [];
-  for (const line of lines) {
-    const parts = line.split('|').map(s => s.trim());
-    const url = parts[0];
-    if (!/^https?:\/\//i.test(url)) continue;
-    const isDup = existingSet.has(url) || seenBatch.has(url);
-    seenBatch.add(url);
+  const prevBtnHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying…';
 
-    const platform = normalizePlatform('', url);
-    const check = extractVerifiedDateFromUrl(platform, url, '');
-    const customDate = parts[3] ? parsePostDateIso(parts[3]) : '';
-    const dateIso = check.verified ? check.dateIso : (customDate || todayIso);
-    const title = parts[1] || `ABDM DNH & DD ${platform} Post`;
-    const campaign = parts[2] || defCamp || '';
+  try {
+    const rawBatch = [];
+    for (const line of lines) {
+      const parts = line.split('|').map(s => s.trim());
+      const url = parts[0];
+      if (!/^https?:\/\//i.test(url)) continue;
+      const isDup = existingSet.has(url) || seenBatch.has(url);
+      seenBatch.add(url);
 
-    pendingBulkRows.push({
-      include: !isDup,
-      isDup,
-      platform,
-      postUrl: url,
-      dateIso,
-      verified: check.verified,
-      dateSource: check.verified ? check.source : 'Manual Date',
-      title,
-      campaign
+      const platform = normalizePlatform('', url);
+      const customDate = parts[3] ? parsePostDateIso(parts[3]) : '';
+      rawBatch.push({
+        include: !isDup,
+        isDup,
+        post: {
+          dateIso: customDate || todayIso,
+          platform,
+          postUrl: url,
+          title: parts[1] || `${platform} Post`,
+          campaign: parts[2] || defCamp || '',
+          caption: '',
+          imageUrl: '',
+          embedUrl: ''
+        }
+      });
+    }
+
+    if (!rawBatch.length) {
+      alert('No valid http(s) links found. Paste one URL per line.');
+      return;
+    }
+
+    const enriched = await Promise.all(rawBatch.map(async entry => {
+      const res = await enrichPostMetadataAsync(entry.post, false);
+      return {
+        include: entry.include,
+        isDup: entry.isDup,
+        platform: res.post.platform,
+        postUrl: res.post.postUrl,
+        dateIso: res.post.dateIso,
+        verified: res.dateVerified,
+        dateSource: res.post.dateSource,
+        title: res.post.title,
+        campaign: res.post.campaign,
+        caption: res.post.caption,
+        metaStatus: res.metaStatus
+      };
+    }));
+    pendingBulkRows = enriched;
+
+    const tbody = document.getElementById('bulkVerifyTbody');
+    tbody.innerHTML = '';
+    pendingBulkRows.forEach((row, idx) => {
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid #e2e8f0';
+      const isFullMeta = row.metaStatus === 'X oEmbed Verified' || row.metaStatus === 'URL Slug Verified';
+      const badgeHtml = isFullMeta
+        ? `<span style="background:#dcfce7; color:#166534; padding:2px 7px; border-radius:999px; font-weight:700; font-size:11px; white-space:nowrap;">✓ ${escHtml(row.metaStatus)}</span>`
+        : row.verified
+          ? `<span style="background:#e0f2fe; color:#0369a1; padding:2px 7px; border-radius:999px; font-weight:700; font-size:11px; white-space:nowrap;">✓ Date Verified • Edit Title</span>`
+          : `<span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:999px; font-weight:700; font-size:11px; white-space:nowrap;">Manual Date &amp; Title</span>`;
+      const dupBadge = row.isDup ? ' <span style="color:#b91c1c; font-weight:700;">(Duplicate)</span>' : '';
+
+      tr.innerHTML = `
+        <td style="padding:6px 8px;"><input type="checkbox" ${row.include ? 'checked' : ''} onchange="pendingBulkRows[${idx}].include = this.checked"></td>
+        <td style="padding:6px 8px; font-weight:700;">${escHtml(row.platform)}</td>
+        <td style="padding:6px 8px;"><input type="date" value="${escHtml(row.dateIso)}" class="text-input" style="min-height:32px; padding:3px 6px; font-size:12px; width:132px;" onchange="pendingBulkRows[${idx}].dateIso = this.value"></td>
+        <td style="padding:6px 8px;">${badgeHtml}${dupBadge}</td>
+        <td style="padding:6px 8px;"><input type="text" value="${escHtml(row.title)}" class="text-input" style="min-height:32px; padding:3px 7px; font-size:12px; min-width:170px;" onchange="pendingBulkRows[${idx}].title = this.value"></td>
+        <td style="padding:6px 8px;"><input type="text" value="${escHtml(row.campaign)}" placeholder="Campaign" class="text-input" style="min-height:32px; padding:3px 7px; font-size:12px; width:115px;" onchange="pendingBulkRows[${idx}].campaign = this.value"></td>
+        <td style="padding:6px 8px; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><a href="${escHtml(row.postUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);">${escHtml(row.postUrl)}</a></td>`;
+      tbody.appendChild(tr);
     });
+
+    const vDateCnt = pendingBulkRows.filter(r => r.verified).length;
+    const xMetaCnt = pendingBulkRows.filter(r => r.metaStatus === 'X oEmbed Verified' || r.metaStatus === 'URL Slug Verified').length;
+    document.getElementById('bulkVerifySummary').textContent = `${pendingBulkRows.length} links • ${vDateCnt} Dates Verified • ${xMetaCnt} Titles/Campaigns auto-fetched (IG/FB titles need manual edit above)`;
+    document.getElementById('bulkVerifyBox').classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = prevBtnHtml;
   }
-
-  if (!pendingBulkRows.length) {
-    alert('No valid http(s) links found. Paste one URL per line.');
-    return;
-  }
-
-  const tbody = document.getElementById('bulkVerifyTbody');
-  tbody.innerHTML = '';
-  pendingBulkRows.forEach((row, idx) => {
-    const tr = document.createElement('tr');
-    tr.style.borderBottom = '1px solid #e2e8f0';
-    const badgeHtml = row.verified
-      ? `<span style="background:#dcfce7; color:#166534; padding:2px 7px; border-radius:999px; font-weight:700; font-size:11px; white-space:nowrap;">✓ Verified (${escHtml(row.dateSource)})</span>`
-      : `<span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:999px; font-weight:700; font-size:11px; white-space:nowrap;">Manual Date</span>`;
-    const dupBadge = row.isDup ? ' <span style="color:#b91c1c; font-weight:700;">(Duplicate)</span>' : '';
-
-    tr.innerHTML = `
-      <td style="padding:6px 8px;"><input type="checkbox" ${row.include ? 'checked' : ''} onchange="pendingBulkRows[${idx}].include = this.checked"></td>
-      <td style="padding:6px 8px; font-weight:700;">${escHtml(row.platform)}</td>
-      <td style="padding:6px 8px;"><input type="date" value="${escHtml(row.dateIso)}" class="text-input" style="min-height:32px; padding:3px 6px; font-size:12px; width:132px;" onchange="pendingBulkRows[${idx}].dateIso = this.value"></td>
-      <td style="padding:6px 8px;">${badgeHtml}${dupBadge}</td>
-      <td style="padding:6px 8px;"><input type="text" value="${escHtml(row.title)}" class="text-input" style="min-height:32px; padding:3px 7px; font-size:12px; min-width:170px;" onchange="pendingBulkRows[${idx}].title = this.value"></td>
-      <td style="padding:6px 8px; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><a href="${escHtml(row.postUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);">${escHtml(row.postUrl)}</a></td>`;
-    tbody.appendChild(tr);
-  });
-
-  const vCnt = pendingBulkRows.filter(r => r.verified).length;
-  const mCnt = pendingBulkRows.length - vCnt;
-  document.getElementById('bulkVerifySummary').textContent = `${pendingBulkRows.length} links parsed • ${vCnt} auto-verified from URL • ${mCnt} manual date`;
-  document.getElementById('bulkVerifyBox').classList.remove('hidden');
 }
 
 function clearBulkLinksPreview() {
@@ -1829,8 +2031,8 @@ function commitBulkLinks() {
       platform: r.platform,
       postUrl: r.postUrl,
       title: r.title.trim() || `ABDM DNH & DD ${r.platform} Post`,
-      campaign: r.campaign,
-      caption: '',
+      campaign: r.campaign.trim(),
+      caption: r.caption || '',
       imageUrl: '',
       embedUrl: '',
       dateSource: r.dateSource
@@ -1840,30 +2042,37 @@ function commitBulkLinks() {
   refreshAllUI();
   clearBulkLinksPreview();
   const msg = document.getElementById('bulkLinksMsg');
-  msg.textContent = `Added ${selected.length} verified post(s) to feed! Click "Download Excel for GitHub" to save permanently.`;
+  msg.textContent = `Added ${selected.length} post(s) to feed! Click "Download Excel for GitHub" to save permanently.`;
   msg.classList.remove('hidden');
   setTimeout(() => msg.classList.add('hidden'), 5000);
 }
 
-function verifyAllExistingPostDates() {
+async function verifyAllExistingPostDates() {
   if (!isAdminLoggedIn) return;
-  let verifiedTotal = 0, updatedCnt = 0, manualCnt = 0;
-  allPosts = allPosts.map(p => {
-    const check = extractVerifiedDateFromUrl(p.platform, p.postUrl, p.embedUrl);
-    if (check.verified) {
-      verifiedTotal++;
-      if (p.dateIso !== check.dateIso) updatedCnt++;
-      return { ...p, dateIso: check.dateIso, dateSource: check.source };
-    }
-    manualCnt++;
-    return { ...p, dateSource: p.dateSource || 'Manual / Excel' };
-  });
-  saveDraftToBrowser();
-  refreshAllUI();
-  const msg = document.getElementById('adminPostMsg');
-  msg.textContent = `Date Verification Complete: ${verifiedTotal} verified from Instagram/X/LinkedIn (${updatedCnt} dates updated), ${manualCnt} Facebook/manual dates unchanged.`;
-  msg.classList.remove('hidden');
-  setTimeout(() => msg.classList.add('hidden'), 5500);
+  const btn = document.getElementById('verifyAllBtn');
+  const prevHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying…';
+  try {
+    let dateVerified = 0, xTitleFetched = 0, manualMetaNeeded = 0;
+    const updatedList = await Promise.all(allPosts.map(async p => {
+      const res = await enrichPostMetadataAsync(p, false);
+      if (res.dateVerified) dateVerified++;
+      if (res.metaStatus === 'X oEmbed Verified' || res.metaStatus === 'URL Slug Verified') xTitleFetched++;
+      if (res.metaStatus.includes('Needs Manual') || res.metaStatus.includes('Needs Title')) manualMetaNeeded++;
+      return res.post;
+    }));
+    allPosts = updatedList;
+    saveDraftToBrowser();
+    refreshAllUI();
+    const msg = document.getElementById('adminPostMsg');
+    msg.textContent = `Verified ${allPosts.length} posts: ${dateVerified} Dates verified (IG/X/LinkedIn), ${xTitleFetched} X/LinkedIn Titles & Campaigns auto-fetched, ${manualMetaNeeded} IG/FB rows require manual Title/Campaign (Meta blocks scraping).`;
+    msg.classList.remove('hidden');
+    setTimeout(() => msg.classList.add('hidden'), 7000);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = prevHtml;
+  }
 }
 
 function saveDraftToBrowser() {
@@ -1929,19 +2138,26 @@ function saveChannelLinks() {
 function handleAdminExcelUpload(file) {
   if (!file || !isAdminLoggedIn) return;
   const reader = new FileReader();
-  reader.onload = ev => {
+  reader.onload = async ev => {
     try {
       const data = parseWorkbookData(ev.target.result);
       if (!data.posts.length) throw new Error('No valid post rows found (requires Post URL column).');
-      allPosts = data.posts;
+      const msg = document.getElementById('adminPostMsg');
+      msg.textContent = `Imported ${data.posts.length} posts from ${file.name}. Verifying Dates, Titles & Campaigns…`;
+      msg.classList.remove('hidden');
+
+      const enriched = await Promise.all(data.posts.map(p => enrichPostMetadataAsync(p, false)));
+      allPosts = enriched.map(r => r.post);
       channels = data.channels;
       saveDraftToBrowser();
       refreshAllUI();
-      const msg = document.getElementById('adminPostMsg');
+
       const st = data.stats || { verifiedCnt: 0, updatedFromUrlCnt: 0, manualCnt: 0 };
-      msg.textContent = `Loaded ${allPosts.length} posts from ${file.name} • ${st.verifiedCnt} verified from URL (${st.updatedFromUrlCnt} dates auto-updated) • ${st.manualCnt} manual/Facebook.`;
+      const xTitleCnt = enriched.filter(r => r.metaStatus === 'X oEmbed Verified' || r.metaStatus === 'URL Slug Verified').length;
+      const needManualCnt = enriched.filter(r => r.metaStatus.includes('Needs')).length;
+      msg.textContent = `Loaded ${allPosts.length} posts • ${st.verifiedCnt} Dates verified (${st.updatedFromUrlCnt} updated) • ${xTitleCnt} X/LinkedIn Titles & Campaigns auto-fetched • ${needManualCnt} IG/FB rows need manual Title/Campaign.`;
       msg.classList.remove('hidden');
-      setTimeout(() => msg.classList.add('hidden'), 6000);
+      setTimeout(() => msg.classList.add('hidden'), 8000);
     } catch (err) {
       alert(err.message || 'Could not parse Excel file.');
     }
