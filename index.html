@@ -747,6 +747,9 @@
           <button type="button" onclick="document.getElementById('adminExcelInput').click()" class="btn btn-outline btn-sm">
             <i class="fa-solid fa-upload" style="color:var(--blue);"></i> Import Excel
           </button>
+          <button type="button" onclick="verifyAllExistingPostDates()" class="btn btn-primary btn-sm" title="Verify and update post dates from Instagram, X, and LinkedIn links">
+            <i class="fa-solid fa-calendar-check"></i> Verify All Dates
+          </button>
           <button type="button" onclick="exportPostsExcel()" class="btn btn-success btn-sm">
             <i class="fa-solid fa-download"></i> Download Excel for GitHub
           </button>
@@ -776,7 +779,7 @@
             </select>
           </div>
           <div>
-            <label class="field-label" for="addDate">Post Date *</label>
+            <label class="field-label" for="addDate">Post Date * <span id="addDateVerifyBadge" style="font-weight:700; margin-left:4px;"></span></label>
             <input id="addDate" class="text-input" type="date" required>
           </div>
           <div>
@@ -811,6 +814,54 @@
         </div>
         <div id="adminPostMsg" class="ok-banner hidden"></div>
       </form>
+
+      <!-- Bulk Add Post Links (Auto-Verify Dates from URL) -->
+      <div class="admin-subbox">
+        <h4 style="margin:0 0 6px; font-size:13px; font-weight:800; color:var(--navy);">
+          <i class="fa-solid fa-list-check" style="color:var(--blue);"></i> Bulk Add Post Links (Auto-Verify Date from Handle/URL)
+        </h4>
+        <p style="margin:0 0 10px; font-size:11.5px; color:#475569; line-height:1.45;">
+          Paste multiple links (one per line). Dates are <strong>automatically verified</strong> from <strong>Instagram</strong>, <strong>X</strong>, and <strong>LinkedIn</strong> post IDs; Facebook links let you pick the date manually (Meta blocks automated lookup).
+        </p>
+        <div class="admin-form-grid" style="grid-template-columns: minmax(0, 1fr);">
+          <div>
+            <label class="field-label" for="bulkLinksInput">Paste Post Links (1 URL per line — optional: <code>URL | Title | Campaign</code>)</label>
+            <textarea id="bulkLinksInput" class="textarea-input" style="min-height:92px;" placeholder="https://www.instagram.com/reel/...&#10;https://x.com/abdm_dnhdd/status/...&#10;https://www.linkedin.com/posts/...&#10;https://www.facebook.com/share/v/..."></textarea>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px;">
+          <input id="bulkDefaultCampaign" class="text-input" type="text" placeholder="Default Campaign Tag (optional, e.g. IEC)" style="flex:1 1 200px; min-height:36px;">
+          <button type="button" onclick="previewBulkLinks()" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-magnifying-glass"></i> Verify Links &amp; Dates
+          </button>
+          <button type="button" onclick="clearBulkLinksPreview()" class="btn btn-outline btn-sm">Clear</button>
+        </div>
+
+        <div id="bulkVerifyBox" class="hidden" style="margin-top:12px;">
+          <div style="overflow-x:auto; border:1px solid #cbd5e1; border-radius:9px;">
+            <table style="width:100%; border-collapse:collapse; font-size:12px;">
+              <thead>
+                <tr style="background:#f8fafc; border-bottom:1px solid #cbd5e1; text-align:left;">
+                  <th style="padding:7px 8px;">Add</th>
+                  <th style="padding:7px 8px;">Platform</th>
+                  <th style="padding:7px 8px;">Post Date</th>
+                  <th style="padding:7px 8px;">Verification Status</th>
+                  <th style="padding:7px 8px;">Title</th>
+                  <th style="padding:7px 8px;">Post URL</th>
+                </tr>
+              </thead>
+              <tbody id="bulkVerifyTbody"></tbody>
+            </table>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:10px;">
+            <span id="bulkVerifySummary" style="font-size:12px; font-weight:700; color:var(--navy);"></span>
+            <button type="button" onclick="commitBulkLinks()" class="btn btn-success btn-sm">
+              <i class="fa-solid fa-check-double"></i> Add Selected Posts to Feed
+            </button>
+          </div>
+        </div>
+        <div id="bulkLinksMsg" class="ok-banner hidden"></div>
+      </div>
 
       <!-- Official Channel URLs Editor -->
       <div class="admin-subbox">
@@ -1081,24 +1132,26 @@ const DRAFT_STORE_KEY         = 'abdm_social_draft_data_v1';
 
 const DEFAULT_FALLBACK_POSTS = [
   {
-    dateIso: '2026-12-04',
+    dateIso: '2026-11-25',
     platform: 'X',
     postUrl: 'https://x.com/abdm_dnhdd/status/2125479298358538452?a=TeXaCHsScHnXptzoO2Q&s=20',
     title: 'ABDM DNH & DD Update on X',
     campaign: 'ABDM',
     caption: 'Official post from @abdm_dnhdd on X. Update title & caption anytime in Excel or Admin panel.',
     imageUrl: '',
-    embedUrl: ''
+    embedUrl: '',
+    dateSource: 'X Status ID'
   },
   {
-    dateIso: '2026-12-04',
+    dateIso: '2026-11-25',
     platform: 'Instagram',
     postUrl: 'https://www.instagram.com/reel/DgJ5wifRSyh/?utm_source=ig_web_copy_link&lqvp=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==',
     title: 'ABDM DNH & DD Instagram Reel',
     campaign: 'IEC',
     caption: 'Featured Instagram Reel from ABDM DNH & DD. Add caption & thumbnail anytime in Excel or Admin panel.',
     imageUrl: '',
-    embedUrl: ''
+    embedUrl: '',
+    dateSource: 'Instagram Shortcode'
   },
   {
     dateIso: '2026-12-04',
@@ -1108,7 +1161,8 @@ const DEFAULT_FALLBACK_POSTS = [
     campaign: 'IEC',
     caption: 'Featured Facebook video post from ABDM DNH & DD. Add caption & thumbnail anytime in Excel or Admin panel.',
     imageUrl: '',
-    embedUrl: ''
+    embedUrl: '',
+    dateSource: 'Manual / Excel'
   }
 ];
 
@@ -1211,6 +1265,63 @@ function parsePostDateIso(val) {
   return '';
 }
 
+const IG_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+function msToIstIsoDate(utcMs) {
+  if (!Number.isFinite(utcMs)) return '';
+  const dt = new Date(utcMs + 19800000); // IST = UTC+05:30
+  if (isNaN(dt.getTime())) return '';
+  const y = dt.getUTCFullYear();
+  if (y < 2012 || y > 2035) return '';
+  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dt.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function extractVerifiedDateFromUrl(platform, postUrl, customEmbed) {
+  const url = String(postUrl || '').trim();
+  const emb = String(customEmbed || '').trim();
+  const combined = `${url} ${emb}`;
+
+  try {
+    if (platform === 'Instagram') {
+      const m = url.match(/instagram\.com\/(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
+      if (m) {
+        let mediaId = 0n;
+        for (const ch of m[1]) {
+          const idx = IG_ALPHABET.indexOf(ch);
+          if (idx < 0) { mediaId = 0n; break; }
+          mediaId = mediaId * 64n + BigInt(idx);
+        }
+        if (mediaId > 0n) {
+          const iso = msToIstIsoDate(Number((mediaId >> 23n) + 1314220021721n));
+          if (iso) return { dateIso: iso, verified: true, source: 'Instagram Shortcode' };
+        }
+      }
+    }
+
+    if (platform === 'X') {
+      const m = url.match(/(?:x\.com|twitter\.com)\/[^\/?#]+\/status\/(\d+)/i);
+      if (m) {
+        const iso = msToIstIsoDate(Number((BigInt(m[1]) >> 22n) + 1288834974657n));
+        if (iso) return { dateIso: iso, verified: true, source: 'X Status ID' };
+      }
+    }
+
+    if (platform === 'LinkedIn') {
+      const urnM = combined.match(/urn:li:(?:activity|share|ugcPost):(\d+)/i);
+      const slugM = combined.match(/linkedin\.com\/posts\/[^?#\s]*-(?:activity|ugcPost|share)-(\d+)/i);
+      const idStr = (urnM && urnM[1]) || (slugM && slugM[1]);
+      if (idStr) {
+        const iso = msToIstIsoDate(Number(BigInt(idStr) >> 22n));
+        if (iso) return { dateIso: iso, verified: true, source: 'LinkedIn ID' };
+      }
+    }
+  } catch (e) {}
+
+  return { dateIso: '', verified: false, source: '' };
+}
+
 function formatDisplayDate(iso) {
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '—';
   const [y, m, d] = iso.split('-').map(Number);
@@ -1290,18 +1401,33 @@ function parseWorkbookData(arrayBuffer) {
   const postsSheet = wb.Sheets['Posts'] || wb.Sheets[wb.SheetNames[0]];
   const rawPosts = XLSX.utils.sheet_to_json(postsSheet, { defval: '' });
   const parsedPosts = [];
+  let verifiedCnt = 0, updatedFromUrlCnt = 0, manualCnt = 0;
 
   for (const r of rawPosts) {
     const postUrl = String(getCol(r, ['Post URL', 'URL', 'Link', 'Post Link'])).trim();
     if (!postUrl) continue;
     const platform = normalizePlatform(getCol(r, ['Platform', 'Social Media', 'Channel']), postUrl);
-    const dateIso = parsePostDateIso(getCol(r, ['Date', 'Post Date', 'Published Date'])) || new Date().toISOString().slice(0, 10);
+    const excelDate = parsePostDateIso(getCol(r, ['Date', 'Post Date', 'Published Date']));
+    const embedUrl = String(getCol(r, ['Embed URL', 'Embed Code', 'Embed'])).trim();
+
+    const check = extractVerifiedDateFromUrl(platform, postUrl, embedUrl);
+    let dateIso = excelDate || new Date().toISOString().slice(0, 10);
+    let dateSource = 'Manual / Excel';
+
+    if (check.verified) {
+      verifiedCnt++;
+      if (check.dateIso !== excelDate) updatedFromUrlCnt++;
+      dateIso = check.dateIso;
+      dateSource = check.source;
+    } else {
+      manualCnt++;
+    }
+
     const title = String(getCol(r, ['Title', 'Heading', 'Topic']) || `${platform} Post`).trim();
     const campaign = String(getCol(r, ['Campaign', 'Tag', 'Category'])).trim();
     const caption = String(getCol(r, ['Caption', 'Summary', 'Description'])).trim();
     const imageUrl = String(getCol(r, ['Image URL', 'Image', 'Thumbnail'])).trim();
-    const embedUrl = String(getCol(r, ['Embed URL', 'Embed Code', 'Embed'])).trim();
-    parsedPosts.push({ dateIso, platform, postUrl, title, campaign, caption, imageUrl, embedUrl });
+    parsedPosts.push({ dateIso, platform, postUrl, title, campaign, caption, imageUrl, embedUrl, dateSource });
   }
 
   const parsedChannels = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
@@ -1318,7 +1444,7 @@ function parseWorkbookData(arrayBuffer) {
     }
   }
 
-  return { posts: parsedPosts, channels: parsedChannels };
+  return { posts: parsedPosts, channels: parsedChannels, stats: { verifiedCnt, updatedFromUrlCnt, manualCnt } };
 }
 
 async function initData() {
@@ -1586,9 +1712,158 @@ function closePreviewModal() {
 // =====================================================================
 // ADMIN ACTIONS (ADD, DELETE, IMPORT/EXPORT EXCEL)
 // =====================================================================
+let pendingBulkRows = [];
+
 function autoDetectPlatform(url) {
   const detected = detectPlatformFromUrl(url);
   if (detected) document.getElementById('addPlatform').value = detected;
+  const plat = document.getElementById('addPlatform').value;
+  const check = extractVerifiedDateFromUrl(plat, url, document.getElementById('addEmbedUrl').value);
+  const badge = document.getElementById('addDateVerifyBadge');
+  if (check.verified) {
+    document.getElementById('addDate').value = check.dateIso;
+    badge.style.color = '#047857';
+    badge.textContent = `✓ Verified (${check.source})`;
+  } else if (url && String(url).trim().length > 10) {
+    badge.style.color = '#b45309';
+    badge.textContent = plat === 'Facebook' ? '(Enter date manually for Facebook)' : '(Manual date)';
+  } else {
+    badge.textContent = '';
+  }
+}
+
+function previewBulkLinks() {
+  if (!isAdminLoggedIn) return;
+  const rawText = document.getElementById('bulkLinksInput').value.trim();
+  const defCamp = document.getElementById('bulkDefaultCampaign').value.trim();
+  const msgEl = document.getElementById('bulkLinksMsg');
+  msgEl.classList.add('hidden');
+  if (!rawText) {
+    alert('Please paste at least one post link (one per line).');
+    return;
+  }
+
+  const lines = rawText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const existingSet = new Set(allPosts.map(p => p.postUrl));
+  const seenBatch = new Set();
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  pendingBulkRows = [];
+  for (const line of lines) {
+    const parts = line.split('|').map(s => s.trim());
+    const url = parts[0];
+    if (!/^https?:\/\//i.test(url)) continue;
+    const isDup = existingSet.has(url) || seenBatch.has(url);
+    seenBatch.add(url);
+
+    const platform = normalizePlatform('', url);
+    const check = extractVerifiedDateFromUrl(platform, url, '');
+    const customDate = parts[3] ? parsePostDateIso(parts[3]) : '';
+    const dateIso = check.verified ? check.dateIso : (customDate || todayIso);
+    const title = parts[1] || `ABDM DNH & DD ${platform} Post`;
+    const campaign = parts[2] || defCamp || '';
+
+    pendingBulkRows.push({
+      include: !isDup,
+      isDup,
+      platform,
+      postUrl: url,
+      dateIso,
+      verified: check.verified,
+      dateSource: check.verified ? check.source : 'Manual Date',
+      title,
+      campaign
+    });
+  }
+
+  if (!pendingBulkRows.length) {
+    alert('No valid http(s) links found. Paste one URL per line.');
+    return;
+  }
+
+  const tbody = document.getElementById('bulkVerifyTbody');
+  tbody.innerHTML = '';
+  pendingBulkRows.forEach((row, idx) => {
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = '1px solid #e2e8f0';
+    const badgeHtml = row.verified
+      ? `<span style="background:#dcfce7; color:#166534; padding:2px 7px; border-radius:999px; font-weight:700; font-size:11px; white-space:nowrap;">✓ Verified (${escHtml(row.dateSource)})</span>`
+      : `<span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:999px; font-weight:700; font-size:11px; white-space:nowrap;">Manual Date</span>`;
+    const dupBadge = row.isDup ? ' <span style="color:#b91c1c; font-weight:700;">(Duplicate)</span>' : '';
+
+    tr.innerHTML = `
+      <td style="padding:6px 8px;"><input type="checkbox" ${row.include ? 'checked' : ''} onchange="pendingBulkRows[${idx}].include = this.checked"></td>
+      <td style="padding:6px 8px; font-weight:700;">${escHtml(row.platform)}</td>
+      <td style="padding:6px 8px;"><input type="date" value="${escHtml(row.dateIso)}" class="text-input" style="min-height:32px; padding:3px 6px; font-size:12px; width:132px;" onchange="pendingBulkRows[${idx}].dateIso = this.value"></td>
+      <td style="padding:6px 8px;">${badgeHtml}${dupBadge}</td>
+      <td style="padding:6px 8px;"><input type="text" value="${escHtml(row.title)}" class="text-input" style="min-height:32px; padding:3px 7px; font-size:12px; min-width:170px;" onchange="pendingBulkRows[${idx}].title = this.value"></td>
+      <td style="padding:6px 8px; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><a href="${escHtml(row.postUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);">${escHtml(row.postUrl)}</a></td>`;
+    tbody.appendChild(tr);
+  });
+
+  const vCnt = pendingBulkRows.filter(r => r.verified).length;
+  const mCnt = pendingBulkRows.length - vCnt;
+  document.getElementById('bulkVerifySummary').textContent = `${pendingBulkRows.length} links parsed • ${vCnt} auto-verified from URL • ${mCnt} manual date`;
+  document.getElementById('bulkVerifyBox').classList.remove('hidden');
+}
+
+function clearBulkLinksPreview() {
+  pendingBulkRows = [];
+  document.getElementById('bulkLinksInput').value = '';
+  document.getElementById('bulkVerifyTbody').innerHTML = '';
+  document.getElementById('bulkVerifyBox').classList.add('hidden');
+  document.getElementById('bulkLinksMsg').classList.add('hidden');
+}
+
+function commitBulkLinks() {
+  if (!isAdminLoggedIn || !pendingBulkRows.length) return;
+  const selected = pendingBulkRows.filter(r => r.include);
+  if (!selected.length) {
+    alert('Select at least one row to add.');
+    return;
+  }
+  for (let i = selected.length - 1; i >= 0; i--) {
+    const r = selected[i];
+    allPosts.unshift({
+      dateIso: r.dateIso,
+      platform: r.platform,
+      postUrl: r.postUrl,
+      title: r.title.trim() || `ABDM DNH & DD ${r.platform} Post`,
+      campaign: r.campaign,
+      caption: '',
+      imageUrl: '',
+      embedUrl: '',
+      dateSource: r.dateSource
+    });
+  }
+  saveDraftToBrowser();
+  refreshAllUI();
+  clearBulkLinksPreview();
+  const msg = document.getElementById('bulkLinksMsg');
+  msg.textContent = `Added ${selected.length} verified post(s) to feed! Click "Download Excel for GitHub" to save permanently.`;
+  msg.classList.remove('hidden');
+  setTimeout(() => msg.classList.add('hidden'), 5000);
+}
+
+function verifyAllExistingPostDates() {
+  if (!isAdminLoggedIn) return;
+  let verifiedTotal = 0, updatedCnt = 0, manualCnt = 0;
+  allPosts = allPosts.map(p => {
+    const check = extractVerifiedDateFromUrl(p.platform, p.postUrl, p.embedUrl);
+    if (check.verified) {
+      verifiedTotal++;
+      if (p.dateIso !== check.dateIso) updatedCnt++;
+      return { ...p, dateIso: check.dateIso, dateSource: check.source };
+    }
+    manualCnt++;
+    return { ...p, dateSource: p.dateSource || 'Manual / Excel' };
+  });
+  saveDraftToBrowser();
+  refreshAllUI();
+  const msg = document.getElementById('adminPostMsg');
+  msg.textContent = `Date Verification Complete: ${verifiedTotal} verified from Instagram/X/LinkedIn (${updatedCnt} dates updated), ${manualCnt} Facebook/manual dates unchanged.`;
+  msg.classList.remove('hidden');
+  setTimeout(() => msg.classList.add('hidden'), 5500);
 }
 
 function saveDraftToBrowser() {
@@ -1609,7 +1884,9 @@ function handleAddPost(e) {
 
   if (!postUrl || !title) return;
 
-  allPosts.unshift({ dateIso, platform, postUrl, title, campaign, caption, imageUrl, embedUrl });
+  const check = extractVerifiedDateFromUrl(platform, postUrl, embedUrl);
+  const dateSource = check.verified ? check.source : 'Manual';
+  allPosts.unshift({ dateIso, platform, postUrl, title, campaign, caption, imageUrl, embedUrl, dateSource });
   saveDraftToBrowser();
   refreshAllUI();
 
@@ -1618,6 +1895,7 @@ function handleAddPost(e) {
   document.getElementById('addCaption').value = '';
   document.getElementById('addImageUrl').value = '';
   document.getElementById('addEmbedUrl').value = '';
+  document.getElementById('addDateVerifyBadge').textContent = '';
 
   const msg = document.getElementById('adminPostMsg');
   msg.textContent = 'Post added! Click "Download Excel for GitHub" when ready to publish permanently.';
@@ -1660,9 +1938,10 @@ function handleAdminExcelUpload(file) {
       saveDraftToBrowser();
       refreshAllUI();
       const msg = document.getElementById('adminPostMsg');
-      msg.textContent = `Loaded ${allPosts.length} posts from ${file.name}.`;
+      const st = data.stats || { verifiedCnt: 0, updatedFromUrlCnt: 0, manualCnt: 0 };
+      msg.textContent = `Loaded ${allPosts.length} posts from ${file.name} • ${st.verifiedCnt} verified from URL (${st.updatedFromUrlCnt} dates auto-updated) • ${st.manualCnt} manual/Facebook.`;
       msg.classList.remove('hidden');
-      setTimeout(() => msg.classList.add('hidden'), 4000);
+      setTimeout(() => msg.classList.add('hidden'), 6000);
     } catch (err) {
       alert(err.message || 'Could not parse Excel file.');
     }
@@ -1683,10 +1962,11 @@ function exportPostsExcel() {
     'Campaign': p.campaign || '',
     'Caption': p.caption || '',
     'Image URL': p.imageUrl || '',
-    'Embed URL': p.embedUrl || ''
+    'Embed URL': p.embedUrl || '',
+    'Date Source': p.dateSource || ''
   }));
   const wsPosts = XLSX.utils.json_to_sheet(postRows);
-  wsPosts['!cols'] = [{ wch: 13 }, { wch: 13 }, { wch: 62 }, { wch: 32 }, { wch: 16 }, { wch: 50 }, { wch: 30 }, { wch: 38 }];
+  wsPosts['!cols'] = [{ wch: 13 }, { wch: 13 }, { wch: 62 }, { wch: 32 }, { wch: 16 }, { wch: 50 }, { wch: 30 }, { wch: 38 }, { wch: 22 }];
 
   const chRows = ['Instagram', 'X', 'Facebook', 'LinkedIn'].map(k => ({
     'Platform': k,
