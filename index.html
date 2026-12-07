@@ -748,11 +748,15 @@
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
           <input id="adminExcelInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleAdminExcelUpload(this.files[0])">
+          <input id="metaExportInput" type="file" accept=".json,.csv,.xlsx" class="hidden" onchange="handleMetaExportUpload(this.files[0])">
           <button type="button" onclick="downloadSampleBulkExcel()" class="btn btn-outline btn-sm" title="Download blank/sample Excel template with Platform and Post URL columns">
             <i class="fa-solid fa-file-arrow-down" style="color:var(--green);"></i> Sample Excel
           </button>
           <button type="button" onclick="document.getElementById('adminExcelInput').click()" class="btn btn-outline btn-sm">
             <i class="fa-solid fa-upload" style="color:var(--blue);"></i> Import Excel
+          </button>
+          <button type="button" onclick="document.getElementById('metaExportInput').click()" class="btn btn-outline btn-sm" title="Import official Instagram JSON (posts_1.json / reels.json) or Meta Business Suite CSV to fill Instagram/FB captions">
+            <i class="fa-brands fa-instagram" style="color:#be185d;"></i> Import Meta/IG Export
           </button>
           <button id="verifyAllBtn" type="button" onclick="verifyAllExistingPostDates()" class="btn btn-primary btn-sm" title="Verify Date, Title & Campaign from X, LinkedIn, and Instagram URLs">
             <i class="fa-solid fa-wand-magic-sparkles"></i> Verify Date, Title &amp; Campaign
@@ -1099,9 +1103,9 @@
         <strong style="color:var(--navy);">What Gets Verified Automatically vs. Manual Entry</strong>
         <ul style="margin:6px 0 0 18px; padding:0;">
           <li><strong>X (Twitter):</strong> Auto-verifies <strong>Date + Title + Caption + Campaign</strong> directly from X.</li>
-          <li><strong>Instagram:</strong> Auto-verifies <strong>Date</strong> from the post/reel code, <em>but Instagram blocks automated Title/Caption reading without a paid Meta API key</em> — enter Title &amp; Campaign in Excel or the Bulk table.</li>
+          <li><strong>Instagram:</strong> Auto-verifies <strong>Date</strong> from the post/reel code. Because Meta blocks unauthenticated caption scraping, use <strong>Import Meta/IG Export</strong> (upload your official <em>Instagram Download Your Information</em> <code>posts_1.json</code> / <code>reels.json</code> or <em>Meta Business Suite</em> CSV), OR click the <strong>Edit (✏️)</strong> button on any card to add Title &amp; Caption.</li>
           <li><strong>LinkedIn:</strong> Auto-verifies <strong>Date</strong> and extracts Title/Campaign from post URL slugs when present.</li>
-          <li><strong>Facebook:</strong> Share links (<code>/share/v/...</code>) block automated lookup — enter Date, Title &amp; Campaign manually.</li>
+          <li><strong>Facebook:</strong> Share links (<code>/share/v/...</code>) block automated lookup — use Meta Business Suite CSV export or click <strong>Edit (✏️)</strong>.</li>
         </ul>
       </div>
 
@@ -1112,6 +1116,48 @@
         <button type="button" onclick="closeGuideModal()" class="btn btn-primary btn-sm">Got It</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ EDIT POST MODAL (ADMIN) -->
+<div id="editPostModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEditPostModal()">
+  <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="editPostModalTitle">
+    <div class="modal-head">
+      <h3 id="editPostModalTitle" class="modal-title">
+        <i class="fa-solid fa-pen-to-square" style="color:var(--blue);"></i>
+        <span>Edit Post Details</span>
+      </h3>
+      <button type="button" onclick="closeEditPostModal()" class="btn btn-outline btn-sm" style="min-height:30px; padding:4px 9px;">✕</button>
+    </div>
+    <form class="modal-body" onsubmit="saveEditedPost(event)">
+      <input id="editOriginalUrl" type="hidden">
+      <div class="admin-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+        <div>
+          <label class="field-label" for="editPostDate">Post Date</label>
+          <input id="editPostDate" class="text-input" type="date" required>
+        </div>
+        <div>
+          <label class="field-label" for="editPostCampaign">Campaign / Tag</label>
+          <input id="editPostCampaign" class="text-input" type="text" placeholder="e.g. ABHA, Scan & Share, IEC">
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label class="field-label" for="editPostTitle">Title / Short Heading *</label>
+        <input id="editPostTitle" class="text-input" type="text" required>
+      </div>
+      <div style="margin-top:10px;">
+        <label class="field-label" for="editPostCaption">Caption / Summary</label>
+        <textarea id="editPostCaption" class="textarea-input" placeholder="Paste Instagram/Facebook caption here..."></textarea>
+      </div>
+      <div style="margin-top:10px;">
+        <label class="field-label" for="editPostImage">Thumbnail Image URL (Optional)</label>
+        <input id="editPostImage" class="text-input" type="text" placeholder="Optional image URL">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button type="button" onclick="closeEditPostModal()" class="btn btn-outline btn-sm">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -1227,10 +1273,10 @@ const DEFAULT_FALLBACK_POSTS = [
 ];
 
 const DEFAULT_CHANNELS = {
-  Instagram: { handle: '@abdm_dnhdd', profileUrl: '' },
+  Instagram: { handle: '@abdm_dnhdd', profileUrl: 'https://www.instagram.com/abdm_dnhdd/' },
   X:         { handle: '@abdm_dnhdd', profileUrl: 'https://x.com/abdm_dnhdd' },
-  Facebook:  { handle: 'ABDM DNH & DD', profileUrl: '' },
-  LinkedIn:  { handle: 'PMU ABDM DNH & DD', profileUrl: '' }
+  Facebook:  { handle: 'Ayushman Dnhdd', profileUrl: 'https://www.facebook.com/profile.php?id=61551179023936' },
+  LinkedIn:  { handle: 'ABDM_DNH&DD', profileUrl: '' }
 };
 
 let isAdminLoggedIn = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
@@ -1852,8 +1898,9 @@ function renderFeed() {
            </div>
          </div>`;
 
-    const delBtnHtml = isAdminLoggedIn
-      ? `<button type="button" class="btn btn-danger-soft btn-sm" style="flex:0 0 auto;" title="Delete Post" onclick="deletePostByUrl('${encodeURIComponent(item.postUrl)}')"><i class="fa-solid fa-trash"></i></button>`
+    const adminBtnsHtml = isAdminLoggedIn
+      ? `<button type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto;" title="Edit Title/Caption/Date" onclick="openEditPostModal('${encodeURIComponent(item.postUrl)}')"><i class="fa-solid fa-pen"></i></button>
+         <button type="button" class="btn btn-danger-soft btn-sm" style="flex:0 0 auto;" title="Delete Post" onclick="deletePostByUrl('${encodeURIComponent(item.postUrl)}')"><i class="fa-solid fa-trash"></i></button>`
       : '';
 
     card.innerHTML = `
@@ -1875,7 +1922,7 @@ function renderFeed() {
         <a href="${escHtml(item.postUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
           <i class="fa-solid fa-arrow-up-right-from-square"></i> Open ↗
         </a>
-        ${delBtnHtml}
+        ${adminBtnsHtml}
       </div>`;
     grid.appendChild(card);
   });
@@ -2182,6 +2229,175 @@ function deletePostByUrl(encodedUrl) {
   refreshAllUI();
 }
 
+function openEditPostModal(encodedUrl) {
+  if (!isAdminLoggedIn) return;
+  const url = decodeURIComponent(encodedUrl);
+  const item = allPosts.find(p => p.postUrl === url);
+  if (!item) return;
+  document.getElementById('editOriginalUrl').value = item.postUrl;
+  document.getElementById('editPostDate').value = item.dateIso || '';
+  document.getElementById('editPostCampaign').value = item.campaign || '';
+  document.getElementById('editPostTitle').value = item.title || '';
+  document.getElementById('editPostCaption').value = item.caption || '';
+  document.getElementById('editPostImage').value = item.imageUrl || '';
+  document.getElementById('editPostModal').classList.remove('hidden');
+}
+
+function closeEditPostModal() {
+  document.getElementById('editPostModal').classList.add('hidden');
+}
+
+function saveEditedPost(e) {
+  e.preventDefault();
+  if (!isAdminLoggedIn) return;
+  const url = document.getElementById('editOriginalUrl').value;
+  const idx = allPosts.findIndex(p => p.postUrl === url);
+  if (idx < 0) return;
+
+  const newTitle = document.getElementById('editPostTitle').value.trim();
+  const newCap   = document.getElementById('editPostCaption').value.trim();
+  let newCamp    = document.getElementById('editPostCampaign').value.trim();
+  if (!newCamp) newCamp = inferCampaignFromText(`${newTitle} ${newCap}`) || allPosts[idx].campaign;
+
+  allPosts[idx] = {
+    ...allPosts[idx],
+    dateIso: document.getElementById('editPostDate').value || allPosts[idx].dateIso,
+    title: newTitle || allPosts[idx].title,
+    campaign: newCamp,
+    caption: newCap,
+    imageUrl: document.getElementById('editPostImage').value.trim()
+  };
+  saveDraftToBrowser();
+  refreshAllUI();
+  closeEditPostModal();
+}
+
+function decodeMetaUtf8Str(s) {
+  // Instagram Download-Your-Info JSON sometimes exports UTF-8 strings mojibake-escaped as Latin-1
+  const str = String(s || '');
+  try {
+    if (/[\u00c2-\u00f4][\u0080-\u00bf]/.test(str)) {
+      return decodeURIComponent(escape(str));
+    }
+  } catch (e) {}
+  return str;
+}
+
+function extractIgShortcode(url) {
+  const m = String(url || '').match(/instagram\.com\/(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
+  return m ? m[1] : '';
+}
+
+function makeTitleFromCaption(caption) {
+  const clean = String(caption || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  const first = clean.split(/(?<=[।.!?])\s+/)[0] || clean;
+  return first.length > 95 ? first.slice(0, 92).trim() + '…' : first;
+}
+
+function handleMetaExportUpload(file) {
+  if (!file || !isAdminLoggedIn) return;
+  const lower = file.name.toLowerCase();
+  const msg = document.getElementById('adminPostMsg');
+
+  if (lower.endsWith('.json')) {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const json = JSON.parse(ev.target.result);
+        // Official Instagram Download Your Info formats: array of media items, or { ig_reels_media: [...] } / { ig_posts_media: [...] }
+        const rawList = Array.isArray(json)
+          ? json
+          : (json.ig_reels_media || json.ig_posts_media || json.media || []);
+        const byShortcode = {};
+        const byDate = {};
+
+        for (const entry of rawList) {
+          const mediaArr = Array.isArray(entry.media) ? entry.media : [entry];
+          const topTitle = decodeMetaUtf8Str(entry.title || '');
+          for (const m of mediaArr) {
+            const cap = decodeMetaUtf8Str(m.title || topTitle || '').trim();
+            if (!cap) continue;
+            const uri = String(m.uri || '');
+            const ts = Number(m.creation_timestamp || entry.creation_timestamp || 0);
+            const scMatch = uri.match(/\/([A-Za-z0-9_-]{8,14})(?:\/|$)/);
+            if (scMatch) byShortcode[scMatch[1]] = cap;
+            if (ts > 1e9) {
+              const iso = msToIstIsoDate(ts * 1000);
+              if (iso && !byDate[iso]) byDate[iso] = cap;
+            }
+          }
+        }
+
+        let updated = 0;
+        allPosts = allPosts.map(p => {
+          if (p.platform !== 'Instagram') return p;
+          const sc = extractIgShortcode(p.postUrl);
+          const cap = (sc && byShortcode[sc]) || byDate[p.dateIso] || '';
+          if (!cap) return p;
+          updated++;
+          return {
+            ...p,
+            title: makeTitleFromCaption(cap) || p.title,
+            caption: cap,
+            campaign: inferCampaignFromText(cap) || p.campaign
+          };
+        });
+        saveDraftToBrowser();
+        refreshAllUI();
+        msg.textContent = `Meta/IG JSON processed: updated Title, Caption & Campaign for ${updated} Instagram post(s). Click "Download Excel for GitHub" to save.`;
+        msg.classList.remove('hidden');
+        setTimeout(() => msg.classList.add('hidden'), 7000);
+      } catch (err) {
+        alert('Could not parse Instagram JSON file: ' + (err.message || err));
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+    return;
+  }
+
+  // Meta Business Suite CSV/XLSX Content Export
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+      const capByCode = {};
+      const capByUrl = {};
+      for (const r of rows) {
+        const perm = String(getCol(r, ['Permalink', 'Post URL', 'URL', 'Link'])).trim();
+        const cap  = String(getCol(r, ['Description', 'Caption', 'Title', 'Message', 'Post message'])).trim();
+        if (!perm || !cap) continue;
+        capByUrl[perm.split('?')[0].replace(/\/+$/, '')] = cap;
+        const sc = extractIgShortcode(perm);
+        if (sc) capByCode[sc] = cap;
+      }
+      let updated = 0;
+      allPosts = allPosts.map(p => {
+        const sc = extractIgShortcode(p.postUrl);
+        const normU = p.postUrl.split('?')[0].replace(/\/+$/, '');
+        const cap = (sc && capByCode[sc]) || capByUrl[normU] || '';
+        if (!cap) return p;
+        updated++;
+        return {
+          ...p,
+          title: makeTitleFromCaption(cap) || p.title,
+          caption: cap,
+          campaign: inferCampaignFromText(cap) || p.campaign
+        };
+      });
+      saveDraftToBrowser();
+      refreshAllUI();
+      msg.textContent = `Meta Business Suite Export merged: updated ${updated} post(s) with real Captions, Titles & Campaigns!`;
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 7000);
+    } catch (err) {
+      alert('Could not parse Meta CSV/XLSX: ' + (err.message || err));
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
 function saveChannelLinks() {
   if (!isAdminLoggedIn) return;
   channels.Instagram.profileUrl = document.getElementById('chUrlInstagram').value.trim();
@@ -2423,6 +2639,7 @@ document.addEventListener('keydown', e => {
     closeAdminModal();
     closePreviewModal();
     closeGuideModal();
+    closeEditPostModal();
   }
 });
 initData();
