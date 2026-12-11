@@ -26,6 +26,9 @@ GENERIC_TITLES = {
     "abdm dnh & dd instagram reel",
     "abdm dnh & dd instagram post",
     "abdm dnh and dd reel",
+    "facebook post",
+    "facebook video",
+    "abdm dnh & dd facebook video",
 }
 
 KNOWN_CAMPAIGNS = [
@@ -106,6 +109,7 @@ def fetch_instagram_metadata(url: str, cookies_browser: str = "") -> dict[str, s
         "no_warnings": True,
         "skip_download": True,
         "ignore_no_formats_error": True,
+        "socket_timeout": 12,
     }
     if cookies_browser:
         opts["cookiesfrombrowser"] = (cookies_browser,)
@@ -132,8 +136,10 @@ def fetch_instagram_metadata(url: str, cookies_browser: str = "") -> dict[str, s
     return fetch_instagram_html_fallback(url)
 
 
-def is_instagram_row(platform: str, url: str) -> bool:
-    return "instagram" in platform.lower() or "instagram.com" in url.lower()
+def is_meta_row(platform: str, url: str) -> bool:
+    pl = platform.lower()
+    ul = url.lower()
+    return ("instagram" in pl or "instagram.com" in ul or "facebook" in pl or "facebook.com" in ul)
 
 
 def pick_excel_dialog(default_dir: Path) -> Path | None:
@@ -182,7 +188,7 @@ def enrich_workbook(input_path: Path, output_path: Path, cookies_browser: str = 
     for r in range(2, ws.max_row + 1):
         plat = str(ws.cell(r, c_plat).value or "").strip()
         url = str(ws.cell(r, c_url).value or "").strip()
-        if not url or not is_instagram_row(plat, url):
+        if not url or not is_meta_row(plat, url):
             continue
 
         ig_total += 1
@@ -199,7 +205,7 @@ def enrich_workbook(input_path: Path, output_path: Path, cookies_browser: str = 
         if not needs_update:
             continue
 
-        print(f"[{ig_total}] Fetching Instagram metadata: {url}")
+        print(f"[{ig_total}] Fetching Meta metadata: {url}", flush=True)
         try:
             meta = fetch_instagram_metadata(url, cookies_browser=cookies_browser)
         except Exception as exc:
@@ -213,7 +219,7 @@ def enrich_workbook(input_path: Path, output_path: Path, cookies_browser: str = 
         if meta.get("title") and cur_title.lower() in GENERIC_TITLES:
             ws.cell(r, c_title, meta["title"])
             changed = True
-        if meta.get("date") and not cur_date:
+        if meta.get("date") and (not cur_date or cur_title.lower() in GENERIC_TITLES):
             ws.cell(r, c_date, meta["date"])
             changed = True
         if meta.get("campaign") and not cur_camp:
@@ -222,7 +228,7 @@ def enrich_workbook(input_path: Path, output_path: Path, cookies_browser: str = 
 
         if changed:
             ig_updated += 1
-            print(f"    Updated -> Title: {ws.cell(r, c_title).value} | Date: {ws.cell(r, c_date).value}")
+            print(f"    Updated -> Title: {ws.cell(r, c_title).value} | Date: {ws.cell(r, c_date).value}", flush=True)
 
     wb.save(output_path)
     return ig_total, ig_updated

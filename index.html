@@ -2421,33 +2421,60 @@ function handleMetaExportUpload(file) {
       }
 
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-      const capByCode = {};
-      const capByUrl = {};
+      let added = 0, updated = 0;
       for (const r of rows) {
         const perm = String(getCol(r, ['Permalink', 'Post URL', 'URL', 'Link'])).trim();
         const cap  = String(getCol(r, ['Description', 'Caption', 'Title', 'Message', 'Post message'])).trim();
         if (!perm || !cap) continue;
-        capByUrl[perm.split('?')[0].replace(/\/+$/, '')] = cap;
+
+        const normU = perm.split('?')[0].replace(/\/+$/, '');
         const sc = extractIgShortcode(perm);
-        if (sc) capByCode[sc] = cap;
+        const pubRaw = getCol(r, ['Publish time', 'Created time', 'Date', 'Created']);
+        let dateIso = '';
+        if (typeof pubRaw === 'number') {
+          dateIso = excelSerialToIso(pubRaw);
+        } else if (pubRaw) {
+          const d = new Date(String(pubRaw));
+          if (!isNaN(d.getTime())) dateIso = d.toISOString().slice(0, 10);
+        }
+
+        const existing = allPosts.find(p => {
+          const pNorm = p.postUrl.split('?')[0].replace(/\/+$/, '');
+          const pSc = extractIgShortcode(p.postUrl);
+          return pNorm === normU || (sc && pSc === sc);
+        });
+
+        const title = makeTitleFromCaption(cap) || 'Social Media Post';
+        const campaign = inferCampaignFromText(cap) || 'ABDM';
+
+        if (existing) {
+          existing.title = title;
+          existing.caption = cap;
+          existing.campaign = campaign || existing.campaign;
+          if (dateIso) { existing.dateIso = dateIso; existing.dateSource = 'Meta Export'; }
+          updated++;
+        } else {
+          const plat = /instagram\.com/i.test(perm) ? 'Instagram' : (/facebook\.com|fb\.watch/i.test(perm) ? 'Facebook' : detectPlatformFromUrl(perm));
+          const dec = !dateIso ? decodeDateFromUrl(plat, perm) : { iso: dateIso };
+          allPosts.push({
+            id: 'meta_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            platform: plat,
+            postUrl: perm,
+            dateIso: dateIso || dec.iso || new Date().toISOString().slice(0, 10),
+            dateSource: dateIso ? 'Meta Export' : (dec.source || 'Meta Export'),
+            title,
+            campaign,
+            caption: cap,
+            imageUrl: '',
+            embedUrl: ''
+          });
+          added++;
+        }
       }
-      let updated = 0;
-      allPosts = allPosts.map(p => {
-        const sc = extractIgShortcode(p.postUrl);
-        const normU = p.postUrl.split('?')[0].replace(/\/+$/, '');
-        const cap = (sc && capByCode[sc]) || capByUrl[normU] || '';
-        if (!cap) return p;
-        updated++;
-        return {
-          ...p,
-          title: makeTitleFromCaption(cap) || p.title,
-          caption: cap,
-          campaign: inferCampaignFromText(cap) || p.campaign
-        };
-      });
+      allPosts.sort((a, b) => (b.dateIso || '').localeCompare(a.dateIso || ''));
       saveDraftToBrowser();
       refreshAllUI();
-      msg.textContent = `Meta Business Suite Export merged: updated ${updated} post(s) with real Captions, Titles & Campaigns!`;
+      msg.textContent = `Meta Business Suite Export merged: ${added} added, ${updated} updated with real Captions, Titles & Dates!`;
       msg.classList.remove('hidden');
       setTimeout(() => msg.classList.add('hidden'), 7000);
     } catch (err) {
