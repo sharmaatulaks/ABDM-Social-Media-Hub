@@ -748,15 +748,15 @@
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
           <input id="adminExcelInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleAdminExcelUpload(this.files[0])">
-          <input id="metaExportInput" type="file" accept=".json,.csv,.xlsx" class="hidden" onchange="handleMetaExportUpload(this.files[0])">
+          <input id="metaExportInput" type="file" accept=".json,.csv,.xlsx,.xls" class="hidden" onchange="handleMetaExportUpload(this.files[0])">
           <button type="button" onclick="downloadSampleBulkExcel()" class="btn btn-outline btn-sm" title="Download blank/sample Excel template with Platform and Post URL columns">
             <i class="fa-solid fa-file-arrow-down" style="color:var(--green);"></i> Sample Excel
           </button>
           <button type="button" onclick="document.getElementById('adminExcelInput').click()" class="btn btn-outline btn-sm">
             <i class="fa-solid fa-upload" style="color:var(--blue);"></i> Import Excel
           </button>
-          <button type="button" onclick="document.getElementById('metaExportInput').click()" class="btn btn-outline btn-sm" title="Import official Instagram JSON (posts_1.json / reels.json) or Meta Business Suite CSV to fill Instagram/FB captions">
-            <i class="fa-brands fa-instagram" style="color:#be185d;"></i> Import Meta/IG Export
+          <button type="button" onclick="document.getElementById('metaExportInput').click()" class="btn btn-outline btn-sm" title="Import official Instagram JSON, Meta Business Suite CSV, or LinkedIn Page Export (.xls/.xlsx)">
+            <i class="fa-solid fa-file-import" style="color:#be185d;"></i> Import IG / LinkedIn Export
           </button>
           <button id="verifyAllBtn" type="button" onclick="verifyAllExistingPostDates()" class="btn btn-primary btn-sm" title="Verify Date, Title & Campaign from X, LinkedIn, and Instagram URLs">
             <i class="fa-solid fa-wand-magic-sparkles"></i> Verify Date, Title &amp; Campaign
@@ -2356,11 +2356,70 @@ function handleMetaExportUpload(file) {
     return;
   }
 
-  // Meta Business Suite CSV/XLSX Content Export
+  // LinkedIn Page Content Export (.xls/.xlsx with "All posts" sheet) OR Meta Business Suite CSV/XLSX
   const reader = new FileReader();
   reader.onload = ev => {
     try {
       const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+
+      if (wb.SheetNames.includes('All posts')) {
+        const liRows = XLSX.utils.sheet_to_json(wb.Sheets['All posts'], { range: 1, defval: '' });
+        let added = 0, updated = 0;
+        for (const r of liRows) {
+          const postUrl = String(getCol(r, ['Post link', 'Post URL', 'Link', 'URL'])).trim();
+          const cap = String(getCol(r, ['Post title', 'Caption', 'Description', 'Message'])).trim();
+          if (!postUrl || !cap) continue;
+
+          const createdRaw = getCol(r, ['Created date', 'Date']);
+          let dateIso = '';
+          if (typeof createdRaw === 'number') {
+            dateIso = excelSerialToIso(createdRaw);
+          } else {
+            const m = String(createdRaw || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (m) dateIso = `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+          }
+          if (!dateIso) {
+            const dec = decodeDateFromUrl('LinkedIn', postUrl);
+            dateIso = dec.iso || new Date().toISOString().slice(0, 10);
+          }
+
+          const title = makeTitleFromCaption(cap) || 'LinkedIn Post';
+          const campaign = String(getCol(r, ['Campaign name', 'Campaign'])).trim() || inferCampaignFromText(cap) || 'ABDM';
+          const normU = postUrl.split('?')[0].replace(/\/+$/, '');
+          const existing = allPosts.find(p => p.postUrl.split('?')[0].replace(/\/+$/, '') === normU);
+
+          if (existing) {
+            existing.title = title;
+            existing.caption = cap;
+            existing.campaign = campaign;
+            if (dateIso) existing.dateIso = dateIso;
+            existing.dateSource = 'LinkedIn Export';
+            updated++;
+          } else {
+            allPosts.push({
+              id: 'li_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              platform: 'LinkedIn',
+              postUrl,
+              dateIso,
+              dateSource: 'LinkedIn Export',
+              title,
+              campaign,
+              caption: cap,
+              imageUrl: '',
+              embedUrl: ''
+            });
+            added++;
+          }
+        }
+        allPosts.sort((a, b) => (b.dateIso || '').localeCompare(a.dateIso || ''));
+        saveDraftToBrowser();
+        refreshAllUI();
+        msg.textContent = `LinkedIn Page Export imported: ${added} added, ${updated} updated! Click "Download Excel for GitHub" to save.`;
+        msg.classList.remove('hidden');
+        setTimeout(() => msg.classList.add('hidden'), 7000);
+        return;
+      }
+
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
       const capByCode = {};
       const capByUrl = {};
