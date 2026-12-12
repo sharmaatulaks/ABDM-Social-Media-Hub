@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ABDM – Social Media Post Hub | DNH &amp; DD</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -678,6 +680,228 @@
       object-fit: contain;
       border-radius: 4px;
     }
+
+    /* ─── KPI STRIP, ANALYTICS CHARTS & ADMIN LAST-POST ─── */
+    .admin-lastpost-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+      border: 1.5px solid #93c5fd;
+      border-radius: 12px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(15, 37, 87, 0.05);
+    }
+    .admin-lastpost-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .admin-lastpost-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .admin-lastpost-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .admin-plat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .admin-plat-pill .age-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .kpi-card.kpi-video { border-top-color: #db2777; }
+    .kpi-card.kpi-poster { border-top-color: #0284c7; }
+    .kpi-card.kpi-topic { border-top-color: #0d9488; }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+    }
+    .kpi-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      background: #eff6ff;
+      color: var(--navy);
+    }
+    .kpi-video .kpi-icon { background: #fdf2f8; color: #db2777; }
+    .kpi-poster .kpi-icon { background: #e0f2fe; color: #0284c7; }
+    .kpi-topic .kpi-icon { background: #f0fdfa; color: #0d9488; }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .analytics-panel {
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .analytics-head {
+      padding: 11px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .charts-grid {
+      padding: 15px 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 960px) {
+      .charts-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .chart-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+    .chart-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 220px;
+      width: 100%;
+    }
+    .period-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .filter-row-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-right: 2px;
+    }
+    .custom-date-box {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+    .custom-date-box input[type="date"] {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 11.5px;
+      font-family: inherit;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      backdrop-filter: blur(4px);
+    }
+    .type-badge.is-video {
+      background: rgba(190, 24, 93, 0.9);
+      color: #ffffff;
+    }
+    .type-badge.is-poster {
+      background: rgba(2, 132, 199, 0.9);
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
@@ -770,6 +994,23 @@
         </div>
       </div>
 
+      <!-- Admin-Only Last Posting Date KPI Card -->
+      <div id="adminLastPostPanel" class="admin-lastpost-card">
+        <div class="admin-lastpost-main">
+          <div class="admin-lastpost-icon"><i class="fa-solid fa-calendar-check"></i></div>
+          <div>
+            <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:#1e40af;">
+              Admin Only &bull; Last Posting Date
+            </div>
+            <div style="font-size:16px; font-weight:800; color:var(--navy); line-height:1.2;">
+              <span id="adminLatestPostDate">--</span>
+              <span id="adminLatestPostAge" style="font-size:12px; font-weight:700; color:#475569; margin-left:6px;"></span>
+            </div>
+          </div>
+        </div>
+        <div id="adminPlatformLastDates" class="admin-lastpost-pills"></div>
+      </div>
+
       <!-- Quick Add Post Form -->
       <form id="addPostForm" class="admin-subbox" onsubmit="handleAddPost(event)">
         <h4 style="margin:0 0 10px; font-size:13px; font-weight:800; color:var(--navy);">
@@ -800,6 +1041,14 @@
           <div>
             <label class="field-label" for="addCampaign">Campaign / Tag</label>
             <input id="addCampaign" class="text-input" type="text" placeholder="e.g. ABHA, Scan & Share, IEC">
+          </div>
+          <div>
+            <label class="field-label" for="addMediaType">Post Format</label>
+            <select id="addMediaType" class="select-input" style="width:100%;">
+              <option value="">Auto-detect (URL / IG match)</option>
+              <option value="Video">Video / Reel</option>
+              <option value="Poster">Poster / Photo</option>
+            </select>
           </div>
           <div style="grid-column: span 2;">
             <label class="field-label" for="addCaption">Caption / Summary</label>
@@ -982,6 +1231,71 @@
       </div>
     </section>
 
+    <!-- Public KPI Cards & Collapsible Analytics Dashboard -->
+    <section id="publicAnalyticsSection">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Posts</span>
+            <span class="kpi-icon"><i class="fa-solid fa-layer-group"></i></span>
+          </div>
+          <div id="kpiTotalPosts" class="kpi-value">0</div>
+          <div id="kpiTotalSub" class="kpi-sub">Matching active filters</div>
+        </div>
+        <div class="kpi-card kpi-video">
+          <div class="kpi-top">
+            <span class="kpi-label">Videos &amp; Reels</span>
+            <span class="kpi-icon"><i class="fa-solid fa-film"></i></span>
+          </div>
+          <div id="kpiVideoPosts" class="kpi-value" style="color:#be185d;">0</div>
+          <div id="kpiVideoSub" class="kpi-sub">0% of visible posts</div>
+        </div>
+        <div class="kpi-card kpi-poster">
+          <div class="kpi-top">
+            <span class="kpi-label">Posters / Photos</span>
+            <span class="kpi-icon"><i class="fa-solid fa-image"></i></span>
+          </div>
+          <div id="kpiPosterPosts" class="kpi-value" style="color:#0369a1;">0</div>
+          <div id="kpiPosterSub" class="kpi-sub">0% of visible posts</div>
+        </div>
+        <div class="kpi-card kpi-topic">
+          <div class="kpi-top">
+            <span class="kpi-label">Top Active Topic</span>
+            <span class="kpi-icon"><i class="fa-solid fa-bullseye"></i></span>
+          </div>
+          <div id="kpiTopTopic" class="kpi-value" style="font-size:19px; color:#0f766e;">--</div>
+          <div id="kpiTopTopicSub" class="kpi-sub">Detected from captions</div>
+        </div>
+      </div>
+
+      <div class="panel-card analytics-panel">
+        <div class="analytics-head">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid fa-chart-column" style="color:var(--blue);"></i>
+            <span style="font-size:13.5px; font-weight:800; color:var(--navy);">IEC Analytics Overview</span>
+            <span id="chartsRangeBadge" style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:2px 8px; border-radius:999px;">0 posts</span>
+          </div>
+          <button id="toggleChartsBtn" type="button" onclick="toggleAnalyticsCharts()" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-chevron-up"></i> Hide Charts
+          </button>
+        </div>
+        <div id="analyticsChartsBody" class="charts-grid">
+          <div class="chart-box">
+            <h4 class="chart-title"><i class="fa-solid fa-clapperboard" style="color:#db2777;"></i> Platform &times; Post Type</h4>
+            <div class="chart-canvas-wrap"><canvas id="chartPlatformFormat"></canvas></div>
+          </div>
+          <div class="chart-box">
+            <h4 class="chart-title"><i class="fa-solid fa-tags" style="color:#0d9488;"></i> Topic Coverage (from Captions)</h4>
+            <div class="chart-canvas-wrap"><canvas id="chartTopics"></canvas></div>
+          </div>
+          <div class="chart-box">
+            <h4 class="chart-title"><i class="fa-solid fa-chart-line" style="color:#0284c7;"></i> Monthly Posting Trend</h4>
+            <div class="chart-canvas-wrap"><canvas id="chartMonthlyTrend"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Filter & Search Toolbar -->
     <section class="panel-card card-pad filter-bar">
       <div class="filter-row">
@@ -995,13 +1309,44 @@
         <span id="feedSummaryTxt" style="font-size:12px; font-weight:700; color:var(--navy);">Showing 0 posts</span>
       </div>
 
+      <div class="period-row">
+        <span class="filter-row-label"><i class="fa-regular fa-calendar"></i> Period:</span>
+        <div id="periodChips" class="chip-group">
+          <button type="button" class="slicer-chip selected" data-period="all" onclick="selectPeriodFilter('all')">All Time</button>
+          <button type="button" class="slicer-chip" data-period="7d" onclick="selectPeriodFilter('7d')">Last 7 Days</button>
+          <button type="button" class="slicer-chip" data-period="month" onclick="selectPeriodFilter('month')">This Month</button>
+          <button type="button" class="slicer-chip" data-period="year" onclick="selectPeriodFilter('year')">This Year</button>
+          <button type="button" class="slicer-chip" data-period="custom" onclick="selectPeriodFilter('custom')">Custom Range</button>
+        </div>
+        <div id="customDateWrap" class="custom-date-box hidden">
+          <label for="inpStartDate" style="font-size:11px; font-weight:700; color:#475569;">From</label>
+          <input id="inpStartDate" type="date" onchange="resetAndRenderFeed()">
+          <label for="inpEndDate" style="font-size:11px; font-weight:700; color:#475569;">To</label>
+          <input id="inpEndDate" type="date" onchange="resetAndRenderFeed()">
+        </div>
+        <span class="filter-row-label" style="margin-left:auto;"><i class="fa-solid fa-film"></i> Format:</span>
+        <div id="typeChips" class="chip-group">
+          <button type="button" class="slicer-chip selected" data-mtype="All" onclick="selectMediaTypeFilter('All')">All Types</button>
+          <button type="button" class="slicer-chip" data-mtype="Video" onclick="selectMediaTypeFilter('Video')"><i class="fa-solid fa-video"></i> Videos / Reels</button>
+          <button type="button" class="slicer-chip" data-mtype="Poster" onclick="selectMediaTypeFilter('Poster')"><i class="fa-solid fa-image"></i> Posters / JPEG</button>
+        </div>
+      </div>
+
       <div class="filter-controls">
         <div class="search-box">
           <i class="fa-solid fa-magnifying-glass"></i>
           <input id="searchInput" type="search" placeholder="Search title, caption, campaign or URL..." oninput="resetAndRenderFeed()">
         </div>
-        <select id="monthFilter" class="select-input" onchange="resetAndRenderFeed()">
-          <option value="All">All Months</option>
+        <select id="topicFilter" class="select-input" onchange="resetAndRenderFeed()">
+          <option value="All">All Topics (Auto)</option>
+          <option value="ABHA">ABHA / Health ID</option>
+          <option value="HPR">HPR (Healthcare Professionals)</option>
+          <option value="HFR">HFR (Health Facility Registry)</option>
+          <option value="HMIS">HMIS / NextGen</option>
+          <option value="Scan &amp; Share">Scan &amp; Share / OPD</option>
+          <option value="Training &amp; IEC">Training / Workshop / IEC</option>
+          <option value="Aarogya Setu">Aarogya Setu</option>
+          <option value="Health Records / PHR">Health Records / PHR</option>
         </select>
         <select id="campaignFilter" class="select-input" onchange="resetAndRenderFeed()">
           <option value="All">All Campaigns</option>
@@ -1139,6 +1484,14 @@
         <div>
           <label class="field-label" for="editPostCampaign">Campaign / Tag</label>
           <input id="editPostCampaign" class="text-input" type="text" placeholder="e.g. ABHA, Scan & Share, IEC">
+        </div>
+        <div>
+          <label class="field-label" for="editPostMediaType">Post Format</label>
+          <select id="editPostMediaType" class="select-input" style="width:100%;">
+            <option value="">Auto-detect (URL / IG match)</option>
+            <option value="Video">Video / Reel</option>
+            <option value="Poster">Poster / Photo</option>
+          </select>
         </div>
       </div>
       <div style="margin-top:10px;">
@@ -1283,7 +1636,145 @@ let isAdminLoggedIn = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
 let allPosts = [];
 let channels = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
 let selectedPlatform = 'All';
+let selectedPeriod = 'all';
+let selectedMediaType = 'All';
+let analyticsChartsExpanded = true;
+let chartPlatformFmtObj = null;
+let chartTopicsObj = null;
+let chartMonthlyObj = null;
 let visibleLimit = 12;
+
+if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
+  Chart.register(ChartDataLabels);
+}
+
+const TOPIC_RULES = [
+  { key: 'ABHA', rx: /\b(abha|health\s*id|ayushman\s*bharat\s*health\s*account)\b|आभा/i },
+  { key: 'HPR', rx: /\b(hpr|healthcare\s*professionals?\s*registry|doctor\s*registry)\b/i },
+  { key: 'HFR', rx: /\b(hfr|health\s*facility\s*registry|facility\s*registry)\b/i },
+  { key: 'HMIS', rx: /\b(hmis|nextgen|health\s*management)\b/i },
+  { key: 'Scan & Share', rx: /\b(scan\s*(?:&|and)\s*share|opd\s*token|qr\s*token|instant\s*opd)\b/i },
+  { key: 'Training & IEC', rx: /\b(training|workshop|awareness|iec|sensiti[sz]ation|orientation|seminar|capacity\s*building)\b|कार्यशाला|जागरूकता|प्रशिक्षण/i },
+  { key: 'Aarogya Setu', rx: /\b(aarogya\s*setu|arogya\s*setu)\b|आरोग्य\s*सेतु/i },
+  { key: 'Health Records / PHR', rx: /\b(phr|health\s*record|locker|e[-\s]?prescription|prescription|digital\s*health\s*record)\b|हेल्थ\s*रिकॉर्ड/i }
+];
+
+function localTodayIso() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function addDaysIso(iso, deltaDays) {
+  const [y, m, d] = String(iso || localTodayIso()).split('-').map(Number);
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + deltaDays));
+  return dt.toISOString().slice(0, 10);
+}
+
+function diffDaysBetweenIso(isoA, isoB) {
+  if (!isoA || !isoB) return 9999;
+  const a = Date.parse(`${isoA}T00:00:00Z`);
+  const b = Date.parse(`${isoB}T00:00:00Z`);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 9999;
+  return Math.round((b - a) / 86400000);
+}
+
+function normalizeMediaTypeValue(val) {
+  const s = String(val || '').trim().toLowerCase();
+  if (!s) return '';
+  if (s === 'video' || s === 'reel' || s === 'videos' || s.includes('video')) return 'Video';
+  if (s === 'poster' || s === 'photo' || s === 'jpeg' || s === 'image' || s.includes('poster')) return 'Poster';
+  return '';
+}
+
+function tokenizeForMatch(text) {
+  const cleaned = String(text || '')
+    .toLowerCase()
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+    .trim();
+  const stop = new Set(['the', 'and', 'for', 'with', 'your', 'that', 'this', 'from', 'abdm', 'dnh', 'dnhdd', 'post', 'india', 'health', 'digital', 'mission']);
+  const tokens = new Set();
+  for (const w of cleaned.split(/\s+/)) {
+    if (w.length >= 2 && !stop.has(w)) tokens.add(w);
+  }
+  return tokens;
+}
+
+function inferUrlMediaCue(url) {
+  const u = String(url || '').toLowerCase();
+  if (/\/(reel|reels|tv)\//i.test(u) || /\/share\/v\//i.test(u) || /\/videos?\//i.test(u) || /youtube\.com\/watch|youtu\.be\//i.test(u)) {
+    return 'Video';
+  }
+  if (/\/p\//i.test(u) || /\/photo/i.test(u) || /\/photos\//i.test(u)) {
+    return 'Poster';
+  }
+  return '';
+}
+
+function buildIgMediaLookup(posts) {
+  const list = [];
+  for (const p of (posts || [])) {
+    if (p.platform !== 'Instagram') continue;
+    const explicit = normalizeMediaTypeValue(p.mediaType);
+    const cue = inferUrlMediaCue(p.postUrl);
+    const mediaType = explicit || cue || (/\b(video|reel|episode)\b|वीडियो|एपिसोड/i.test(`${p.title} ${p.caption}`) ? 'Video' : 'Poster');
+    const tokens = tokenizeForMatch(`${p.title || ''} ${p.caption || ''}`);
+    list.push({ dateIso: p.dateIso || '', mediaType, tokens });
+  }
+  return list;
+}
+
+function resolvePostMediaType(post, igLookup) {
+  const explicit = normalizeMediaTypeValue(post.mediaType);
+  if (explicit) return explicit;
+
+  const cue = inferUrlMediaCue(post.postUrl);
+  if (cue) return cue;
+
+  if (Array.isArray(igLookup) && igLookup.length && post.platform !== 'Instagram') {
+    const pTokens = tokenizeForMatch(`${post.title || ''} ${post.caption || ''}`);
+    if (pTokens.size >= 3) {
+      let bestScore = 0;
+      let bestType = '';
+      for (const ig of igLookup) {
+        if (ig.tokens.size < 3) continue;
+        let shared = 0;
+        for (const t of pTokens) {
+          if (ig.tokens.has(t)) shared++;
+        }
+        if (shared < 3) continue;
+        const union = pTokens.size + ig.tokens.size - shared;
+        const jaccard = union > 0 ? shared / union : 0;
+        const overlap = shared / Math.min(pTokens.size, ig.tokens.size);
+        const dayGap = Math.abs(diffDaysBetweenIso(post.dateIso, ig.dateIso));
+        const nearDate = dayGap <= 3;
+        const score = nearDate ? Math.max(jaccard, overlap * 0.85) : jaccard;
+        if (score >= 0.45 && score > bestScore) {
+          bestScore = score;
+          bestType = ig.mediaType;
+        }
+      }
+      if (bestType) return bestType;
+    }
+  }
+
+  if (/\b(video|reel|reels|episode|watch\s+now|short\s+film)\b|वीडियो|एपिसोड|देखिए/i.test(`${post.title || ''} ${post.caption || ''}`)) {
+    return 'Video';
+  }
+  return 'Poster';
+}
+
+function inferTopicsFromPost(post) {
+  const text = `${post.title || ''} ${post.caption || ''} ${post.campaign || ''}`;
+  const matched = [];
+  for (const rule of TOPIC_RULES) {
+    if (rule.rx.test(text)) matched.push(rule.key);
+  }
+  return matched;
+}
 
 function getActiveAdminPassHash() {
   return localStorage.getItem(ADMIN_PASS_STORE_KEY) || ADMIN_DEFAULT_PASS_HASH;
@@ -1682,6 +2173,7 @@ function parseWorkbookData(arrayBuffer) {
     let campaign = String(getCol(r, ['Campaign', 'Tag', 'Category']) || '').trim();
     const caption = String(getCol(r, ['Caption', 'Summary', 'Description'])).trim();
     const imageUrl = String(getCol(r, ['Image URL', 'Image', 'Thumbnail'])).trim();
+    const mediaType = normalizeMediaTypeValue(getCol(r, ['Media Type', 'Format', 'Post Type', 'Type']));
     if (!title && platform === 'LinkedIn') {
       const liMeta = extractLinkedInSlugMeta(postUrl);
       if (liMeta.title) title = liMeta.title;
@@ -1689,7 +2181,7 @@ function parseWorkbookData(arrayBuffer) {
     }
     if (!title) title = `${platform} Post`;
     if (!campaign) campaign = inferCampaignFromText(`${title} ${caption} ${postUrl}`);
-    parsedPosts.push({ dateIso, platform, postUrl, title, campaign, caption, imageUrl, embedUrl, dateSource });
+    parsedPosts.push({ dateIso, platform, postUrl, title, campaign, caption, imageUrl, embedUrl, dateSource, mediaType });
   }
 
   const parsedChannels = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
@@ -1795,20 +2287,6 @@ function renderChannelsAndCounts() {
 }
 
 function populateDropdownFilters() {
-  const mSel = document.getElementById('monthFilter');
-  const prevM = mSel.value;
-  const months = [...new Set(allPosts.map(p => (p.dateIso || '').slice(0, 7)).filter(Boolean))].sort().reverse();
-  mSel.innerHTML = '<option value="All">All Months</option>';
-  for (const ym of months) {
-    const [y, m] = ym.split('-').map(Number);
-    const lbl = new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
-    const opt = document.createElement('option');
-    opt.value = ym;
-    opt.textContent = lbl;
-    mSel.appendChild(opt);
-  }
-  if ([...mSel.options].some(o => o.value === prevM)) mSel.value = prevM;
-
   const cSel = document.getElementById('campaignFilter');
   const prevC = cSel.value;
   const camps = [...new Set(allPosts.map(p => p.campaign).filter(Boolean))].sort();
@@ -1830,15 +2308,79 @@ function selectPlatformFilter(plat) {
   resetAndRenderFeed();
 }
 
-function getFilteredPosts() {
-  const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  const month = document.getElementById('monthFilter').value;
-  const camp = document.getElementById('campaignFilter').value;
-  const sortMode = document.getElementById('sortFilter').value;
+function selectPeriodFilter(period) {
+  selectedPeriod = period || 'all';
+  document.querySelectorAll('#periodChips .slicer-chip').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.period === selectedPeriod);
+  });
+  const customBox = document.getElementById('customDateWrap');
+  if (customBox) customBox.classList.toggle('hidden', selectedPeriod !== 'custom');
+  resetAndRenderFeed();
+}
+
+function selectMediaTypeFilter(mtype) {
+  selectedMediaType = mtype || 'All';
+  document.querySelectorAll('#typeChips .slicer-chip').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.mtype === selectedMediaType);
+  });
+  resetAndRenderFeed();
+}
+
+function toggleAnalyticsCharts() {
+  analyticsChartsExpanded = !analyticsChartsExpanded;
+  const body = document.getElementById('analyticsChartsBody');
+  const btn = document.getElementById('toggleChartsBtn');
+  if (body) body.classList.toggle('hidden', !analyticsChartsExpanded);
+  if (btn) {
+    btn.innerHTML = analyticsChartsExpanded
+      ? '<i class="fa-solid fa-chevron-up"></i> Hide Charts'
+      : '<i class="fa-solid fa-chevron-down"></i> Show Charts';
+  }
+  if (analyticsChartsExpanded) renderPublicAnalytics();
+}
+
+function getFilteredPosts(opts = {}) {
+  const qEl = document.getElementById('searchInput');
+  const tEl = document.getElementById('topicFilter');
+  const cEl = document.getElementById('campaignFilter');
+  const sEl = document.getElementById('sortFilter');
+  const startEl = document.getElementById('inpStartDate');
+  const endEl = document.getElementById('inpEndDate');
+
+  const q = (qEl ? qEl.value : '').trim().toLowerCase();
+  const topicSel = tEl ? tEl.value : 'All';
+  const camp = cEl ? cEl.value : 'All';
+  const sortMode = sEl ? sEl.value : 'newest';
+  const startDate = startEl ? startEl.value : '';
+  const endDate = endEl ? endEl.value : '';
+  const refToday = opts.todayIso || localTodayIso();
+  const cutoff7d = addDaysIso(refToday, -6);
+  const igLookup = buildIgMediaLookup(allPosts);
 
   const filtered = allPosts.filter(p => {
     if (selectedPlatform !== 'All' && p.platform !== selectedPlatform) return false;
-    if (month !== 'All' && !(p.dateIso || '').startsWith(month)) return false;
+    const dIso = p.dateIso || '';
+    if (selectedPeriod === '7d') {
+      if (!dIso || dIso < cutoff7d || dIso > refToday) return false;
+    } else if (selectedPeriod === 'month') {
+      if (!dIso.startsWith(refToday.slice(0, 7))) return false;
+    } else if (selectedPeriod === 'year') {
+      if (!dIso.startsWith(refToday.slice(0, 4))) return false;
+    } else if (selectedPeriod === 'custom') {
+      if (startDate && (!dIso || dIso < startDate)) return false;
+      if (endDate && (!dIso || dIso > endDate)) return false;
+    }
+
+    if (selectedMediaType !== 'All') {
+      const mType = resolvePostMediaType(p, igLookup);
+      if (mType !== selectedMediaType) return false;
+    }
+
+    if (topicSel !== 'All') {
+      const postTopics = inferTopicsFromPost(p);
+      if (!postTopics.includes(topicSel)) return false;
+    }
+
     if (camp !== 'All' && p.campaign !== camp) return false;
     if (q) {
       const hay = `${p.title} ${p.caption} ${p.campaign} ${p.platform} ${p.postUrl}`.toLowerCase();
@@ -1854,8 +2396,225 @@ function getFilteredPosts() {
   return filtered;
 }
 
+function renderAdminLastPostStats() {
+  const wrap = document.getElementById('adminLastPostPanel');
+  const mainDateEl = document.getElementById('adminLatestPostDate');
+  const ageEl = document.getElementById('adminLatestPostAge');
+  const platsEl = document.getElementById('adminPlatformLastDates');
+  if (!wrap || !mainDateEl || !ageEl || !platsEl) return;
+
+  if (!isAdminLoggedIn) {
+    mainDateEl.textContent = '--';
+    ageEl.textContent = '';
+    platsEl.innerHTML = '';
+    return;
+  }
+
+  const todayIso = localTodayIso();
+  const validDates = allPosts.map(p => p.dateIso).filter(Boolean).sort().reverse();
+  const latestAll = validDates[0] || '';
+  if (latestAll) {
+    mainDateEl.textContent = formatDisplayDate(latestAll);
+    const days = diffDaysBetweenIso(latestAll, todayIso);
+    ageEl.textContent = days === 0 ? '(Today)' : days === 1 ? '(1 day ago)' : days > 0 ? `(${days} days ago)` : `(Scheduled +${Math.abs(days)}d)`;
+  } else {
+    mainDateEl.textContent = 'No posts yet';
+    ageEl.textContent = '';
+  }
+
+  const platOrder = [
+    { key: 'Instagram', icon: 'fa-brands fa-instagram', color: '#db2777' },
+    { key: 'Facebook',  icon: 'fa-brands fa-facebook-f', color: '#1877f2' },
+    { key: 'X',         icon: 'fa-brands fa-x-twitter', color: '#0f172a' },
+    { key: 'LinkedIn',  icon: 'fa-brands fa-linkedin-in', color: '#0a66c2' }
+  ];
+  platsEl.innerHTML = platOrder.map(pl => {
+    const pDates = allPosts.filter(p => p.platform === pl.key && p.dateIso).map(p => p.dateIso).sort().reverse();
+    const dt = pDates[0] || '';
+    const dStr = dt ? formatDisplayDate(dt) : 'None';
+    const dDays = dt ? diffDaysBetweenIso(dt, todayIso) : null;
+    const ageStr = dDays === null ? '' : dDays === 0 ? 'Today' : `${dDays}d ago`;
+    return `<span class="admin-plat-pill"><i class="${pl.icon}" style="color:${pl.color};"></i> ${escHtml(pl.key)}: <strong>${escHtml(dStr)}</strong>${ageStr ? `<span class="age-tag">${escHtml(ageStr)}</span>` : ''}</span>`;
+  }).join('');
+}
+
+function renderPublicAnalytics() {
+  const list = getFilteredPosts();
+  const igLookup = buildIgMediaLookup(allPosts);
+
+  let videoCnt = 0;
+  let posterCnt = 0;
+  const topicCounts = {};
+  for (const rule of TOPIC_RULES) topicCounts[rule.key] = 0;
+
+  const plats = ['Instagram', 'Facebook', 'X', 'LinkedIn'];
+  const platVideos = { Instagram: 0, Facebook: 0, X: 0, LinkedIn: 0 };
+  const platPosters = { Instagram: 0, Facebook: 0, X: 0, LinkedIn: 0 };
+  const monthlyMap = {};
+
+  for (const p of list) {
+    const mType = resolvePostMediaType(p, igLookup);
+    if (mType === 'Video') {
+      videoCnt++;
+      if (platVideos[p.platform] !== undefined) platVideos[p.platform]++;
+    } else {
+      posterCnt++;
+      if (platPosters[p.platform] !== undefined) platPosters[p.platform]++;
+    }
+    for (const t of inferTopicsFromPost(p)) {
+      topicCounts[t] = (topicCounts[t] || 0) + 1;
+    }
+    const ym = (p.dateIso || '').slice(0, 7);
+    if (ym) monthlyMap[ym] = (monthlyMap[ym] || 0) + 1;
+  }
+
+  const total = list.length;
+  const vidPct = total ? Math.round((videoCnt / total) * 100) : 0;
+  const posPct = total ? (100 - vidPct) : 0;
+
+  const sortedTopics = Object.entries(topicCounts).sort((a, b) => b[1] - a[1]);
+  const topTopicEntry = sortedTopics[0] && sortedTopics[0][1] > 0 ? sortedTopics[0] : null;
+
+  document.getElementById('kpiTotalPosts').textContent = total;
+  document.getElementById('kpiTotalSub').textContent = total === allPosts.length ? 'Across all channels' : `Filtered from ${allPosts.length} total`;
+  document.getElementById('kpiVideoPosts').textContent = videoCnt;
+  document.getElementById('kpiVideoSub').textContent = `${vidPct}% of visible posts`;
+  document.getElementById('kpiPosterPosts').textContent = posterCnt;
+  document.getElementById('kpiPosterSub').textContent = `${posPct}% of visible posts`;
+  document.getElementById('kpiTopTopic').textContent = topTopicEntry ? topTopicEntry[0] : '--';
+  document.getElementById('kpiTopTopicSub').textContent = topTopicEntry ? `${topTopicEntry[1]} matching posts` : 'No matching topics';
+  const rangeBadge = document.getElementById('chartsRangeBadge');
+  if (rangeBadge) rangeBadge.textContent = `${total} posts`;
+
+  if (!analyticsChartsExpanded || typeof Chart === 'undefined') return;
+
+  if (chartPlatformFmtObj) { chartPlatformFmtObj.destroy(); chartPlatformFmtObj = null; }
+  if (chartTopicsObj) { chartTopicsObj.destroy(); chartTopicsObj = null; }
+  if (chartMonthlyObj) { chartMonthlyObj.destroy(); chartMonthlyObj = null; }
+
+  const ctx1 = document.getElementById('chartPlatformFormat');
+  const ctx2 = document.getElementById('chartTopics');
+  const ctx3 = document.getElementById('chartMonthlyTrend');
+  if (!ctx1 || !ctx2 || !ctx3) return;
+
+  chartPlatformFmtObj = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: plats,
+      datasets: [
+        {
+          label: 'Videos / Reels',
+          data: plats.map(k => platVideos[k]),
+          backgroundColor: '#db2777',
+          borderRadius: 4
+        },
+        {
+          label: 'Posters / Photos',
+          data: plats.map(k => platPosters[k]),
+          backgroundColor: '#0284c7',
+          borderRadius: 4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 11, weight: '700' } } },
+        datalabels: {
+          color: '#ffffff',
+          font: { size: 10, weight: 'bold' },
+          formatter: v => (v > 0 ? v : '')
+        }
+      },
+      scales: {
+        x: { stacked: true, grid: { display: false } },
+        y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+      }
+    }
+  });
+
+  const topicLabels = sortedTopics.map(([k]) => k);
+  const topicVals = sortedTopics.map(([, v]) => v);
+  chartTopicsObj = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: topicLabels,
+      datasets: [{
+        label: 'Posts',
+        data: topicVals,
+        backgroundColor: ['#0d9488', '#0284c7', '#2563eb', '#7c3aed', '#db2777', '#d97706', '#059669', '#64748b'],
+        borderRadius: 5
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { right: 24 } },
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          anchor: 'end',
+          align: 'right',
+          color: '#0f2557',
+          font: { size: 10, weight: 'bold' },
+          formatter: v => (v > 0 ? v : '')
+        }
+      },
+      scales: {
+        x: { beginAtZero: true, ticks: { precision: 0 } },
+        y: { grid: { display: false }, ticks: { font: { size: 10.5, weight: '600' } } }
+      }
+    }
+  });
+
+  const sortedMonths = Object.keys(monthlyMap).sort().slice(-12);
+  const monthLabels = sortedMonths.map(ym => {
+    const [y, m] = ym.split('-').map(Number);
+    return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
+  });
+  chartMonthlyObj = new Chart(ctx3, {
+    type: 'line',
+    data: {
+      labels: monthLabels,
+      datasets: [{
+        label: 'Posts',
+        data: sortedMonths.map(ym => monthlyMap[ym]),
+        borderColor: '#0f2557',
+        backgroundColor: 'rgba(37, 99, 235, 0.14)',
+        fill: true,
+        tension: 0.32,
+        pointRadius: 4,
+        pointBackgroundColor: '#2563eb'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { top: 18 } },
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          align: 'top',
+          anchor: 'end',
+          offset: 2,
+          color: '#0f2557',
+          font: { size: 10, weight: 'bold' },
+          formatter: v => (v > 0 ? v : '')
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+        y: { beginAtZero: true, ticks: { precision: 0 } }
+      }
+    }
+  });
+}
+
 function resetAndRenderFeed() {
   visibleLimit = 12;
+  renderPublicAnalytics();
   renderFeed();
 }
 
@@ -1881,10 +2640,18 @@ function renderFeed() {
 
   emptyBox.classList.add('hidden');
   const slice = list.slice(0, visibleLimit);
+  const igLookup = buildIgMediaLookup(allPosts);
   grid.innerHTML = '';
 
   slice.forEach(item => {
     const meta = platformStyleMeta(item.platform);
+    const mType = resolvePostMediaType(item, igLookup);
+    const typeBadgeHtml = mType === 'Video'
+      ? '<span class="type-badge is-video"><i class="fa-solid fa-film"></i> Video</span>'
+      : '<span class="type-badge is-poster"><i class="fa-solid fa-image"></i> Poster</span>';
+    const topics = inferTopicsFromPost(item).filter(t => t.toLowerCase() !== String(item.campaign || '').toLowerCase()).slice(0, 3);
+    const topicTagsHtml = topics.map(t => `<span class="topic-tag" style="background:#f0fdfa; color:#0f766e; border-color:#99f6e4;">${escHtml(t)}</span>`).join(' ');
+
     const card = document.createElement('article');
     card.className = 'post-card';
 
@@ -1907,11 +2674,17 @@ function renderFeed() {
       <div class="post-strip strip-${meta.cls}"></div>
       <div class="post-card-head">
         <span class="plat-badge badge-${meta.cls}"><i class="${meta.icon}"></i> ${escHtml(meta.label)}</span>
-        <span class="post-date">${escHtml(formatDisplayDate(item.dateIso))}</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          ${typeBadgeHtml}
+          <span class="post-date">${escHtml(formatDisplayDate(item.dateIso))}</span>
+        </div>
       </div>
       ${visualHtml}
       <div class="post-body">
-        ${item.campaign ? `<span class="topic-tag">${escHtml(item.campaign)}</span>` : ''}
+        <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px;">
+          ${item.campaign ? `<span class="topic-tag">${escHtml(item.campaign)}</span>` : ''}
+          ${topicTagsHtml}
+        </div>
         <h3 class="post-title">${escHtml(item.title)}</h3>
         ${item.caption ? `<p class="post-caption">${escHtml(item.caption)}</p>` : ''}
       </div>
@@ -1935,6 +2708,8 @@ function renderFeed() {
 function refreshAllUI() {
   renderChannelsAndCounts();
   populateDropdownFilters();
+  renderPublicAnalytics();
+  renderAdminLastPostStats();
   renderFeed();
 }
 
@@ -2198,12 +2973,13 @@ function handleAddPost(e) {
   const caption  = document.getElementById('addCaption').value.trim();
   const imageUrl = document.getElementById('addImageUrl').value.trim();
   const embedUrl = document.getElementById('addEmbedUrl').value.trim();
+  const mediaType = normalizeMediaTypeValue(document.getElementById('addMediaType').value);
 
   if (!postUrl || !title) return;
 
   const check = extractVerifiedDateFromUrl(platform, postUrl, embedUrl);
   const dateSource = check.verified ? check.source : 'Manual';
-  allPosts.unshift({ dateIso, platform, postUrl, title, campaign, caption, imageUrl, embedUrl, dateSource });
+  allPosts.unshift({ dateIso, platform, postUrl, title, campaign, caption, imageUrl, embedUrl, dateSource, mediaType });
   saveDraftToBrowser();
   refreshAllUI();
 
@@ -2212,6 +2988,7 @@ function handleAddPost(e) {
   document.getElementById('addCaption').value = '';
   document.getElementById('addImageUrl').value = '';
   document.getElementById('addEmbedUrl').value = '';
+  document.getElementById('addMediaType').value = '';
   document.getElementById('addDateVerifyBadge').textContent = '';
 
   const msg = document.getElementById('adminPostMsg');
@@ -2237,6 +3014,7 @@ function openEditPostModal(encodedUrl) {
   document.getElementById('editOriginalUrl').value = item.postUrl;
   document.getElementById('editPostDate').value = item.dateIso || '';
   document.getElementById('editPostCampaign').value = item.campaign || '';
+  document.getElementById('editPostMediaType').value = normalizeMediaTypeValue(item.mediaType);
   document.getElementById('editPostTitle').value = item.title || '';
   document.getElementById('editPostCaption').value = item.caption || '';
   document.getElementById('editPostImage').value = item.imageUrl || '';
@@ -2264,6 +3042,7 @@ function saveEditedPost(e) {
     dateIso: document.getElementById('editPostDate').value || allPosts[idx].dateIso,
     title: newTitle || allPosts[idx].title,
     campaign: newCamp,
+    mediaType: normalizeMediaTypeValue(document.getElementById('editPostMediaType').value),
     caption: newCap,
     imageUrl: document.getElementById('editPostImage').value.trim()
   };
@@ -2698,13 +3477,14 @@ function exportPostsExcel() {
     'Post URL': p.postUrl,
     'Title': p.title,
     'Campaign': p.campaign || '',
+    'Media Type': p.mediaType || '',
     'Caption': p.caption || '',
     'Image URL': p.imageUrl || '',
     'Embed URL': p.embedUrl || '',
     'Date Source': p.dateSource || ''
   }));
   const wsPosts = XLSX.utils.json_to_sheet(postRows);
-  wsPosts['!cols'] = [{ wch: 13 }, { wch: 13 }, { wch: 62 }, { wch: 32 }, { wch: 16 }, { wch: 50 }, { wch: 30 }, { wch: 38 }, { wch: 22 }];
+  wsPosts['!cols'] = [{ wch: 13 }, { wch: 13 }, { wch: 62 }, { wch: 32 }, { wch: 16 }, { wch: 12 }, { wch: 50 }, { wch: 30 }, { wch: 38 }, { wch: 22 }];
 
   const chRows = ['Instagram', 'X', 'Facebook', 'LinkedIn'].map(k => ({
     'Platform': k,
@@ -2837,6 +3617,7 @@ function updateAdminUI(openPanel) {
   const panel = document.getElementById('adminPanel');
   if (!isAdminLoggedIn) panel.classList.add('hidden');
   else if (openPanel) panel.classList.remove('hidden');
+  renderAdminLastPostStats();
 }
 
 function toggleAdminPanel() {
