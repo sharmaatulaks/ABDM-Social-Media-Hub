@@ -1344,9 +1344,10 @@
           <option value="HFR">HFR (Health Facility Registry)</option>
           <option value="HMIS">HMIS / NextGen</option>
           <option value="Scan &amp; Share">Scan &amp; Share / OPD</option>
-          <option value="Training &amp; IEC">Training / Workshop / IEC</option>
+          <option value="Training &amp; IEC">Training &amp; IEC (General)</option>
           <option value="Aarogya Setu">Aarogya Setu</option>
           <option value="Health Records / PHR">Health Records / PHR</option>
+          <option value="General ABDM / Other">General ABDM / Other</option>
         </select>
         <select id="campaignFilter" class="select-input" onchange="resetAndRenderFeed()">
           <option value="All">All Campaigns</option>
@@ -1649,14 +1650,18 @@ if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
 }
 
 const TOPIC_RULES = [
-  { key: 'ABHA', rx: /\b(abha|health\s*id|ayushman\s*bharat\s*health\s*account)\b|आभा/i },
-  { key: 'HPR', rx: /\b(hpr|healthcare\s*professionals?\s*registry|doctor\s*registry)\b/i },
-  { key: 'HFR', rx: /\b(hfr|health\s*facility\s*registry|facility\s*registry)\b/i },
-  { key: 'HMIS', rx: /\b(hmis|nextgen|health\s*management)\b/i },
   { key: 'Scan & Share', rx: /\b(scan\s*(?:&|and)\s*share|opd\s*token|qr\s*token|instant\s*opd)\b/i },
-  { key: 'Training & IEC', rx: /\b(training|workshop|awareness|iec|sensiti[sz]ation|orientation|seminar|capacity\s*building)\b|कार्यशाला|जागरूकता|प्रशिक्षण/i },
+  { key: 'HPR', rx: /\b(hpr|healthcare\s*professionals?\s*registr(?:y|ies)|doctor\s*registr(?:y|ies))\b/i },
+  { key: 'HFR', rx: /\b(hfr|health\s*facility\s*registr(?:y|ies)|facility\s*registr(?:y|ies))\b/i },
+  { key: 'HMIS', rx: /\b(hmis|nextgen|health\s*management|e[-\s]?sushrut)\b|एचएमआईएस/i },
   { key: 'Aarogya Setu', rx: /\b(aarogya\s*setu|arogya\s*setu)\b|आरोग्य\s*सेतु/i },
-  { key: 'Health Records / PHR', rx: /\b(phr|health\s*record|locker|e[-\s]?prescription|prescription|digital\s*health\s*record)\b|हेल्थ\s*रिकॉर्ड/i }
+  { key: 'Health Records / PHR', rx: /\b(phr|health\s*records?|locker|e[-\s]?prescriptions?|prescriptions?|digital\s*health\s*records?)\b|हेल्थ\s*रिकॉर्ड/i },
+  { key: 'ABHA', rx: /\b(abha|health\s*id|ayushman\s*bharat\s*health\s*account)\b|आभा/i }
+];
+const TRAINING_FALLBACK_RX = /\b(tra(?:in|n)ing|workshop|orientation|seminar|capacity\s*building|awareness|health\s*talk|sensiti[sz]ation)\b|कार्यशाला|जागरूकता|प्रशिक्षण/i;
+const ALL_TOPIC_KEYS = [
+  'ABHA', 'Training & IEC', 'General ABDM / Other', 'HMIS',
+  'Aarogya Setu', 'Health Records / PHR', 'Scan & Share', 'HPR', 'HFR'
 ];
 
 function localTodayIso() {
@@ -1767,13 +1772,50 @@ function resolvePostMediaType(post, igLookup) {
   return 'Poster';
 }
 
-function inferTopicsFromPost(post) {
-  const text = `${post.title || ''} ${post.caption || ''} ${post.campaign || ''}`;
-  const matched = [];
+function inferPrimaryTopic(post) {
+  const title = String(post.title || '');
+  const cap = String(post.caption || '');
+  const camp = String(post.campaign || '').trim();
+  const fullContent = `${title}\n${cap}`;
+
+  // 1. Check specific ABDM topics inside Title & Caption (ignoring generic Training/IEC default tag)
+  let best = null;
   for (const rule of TOPIC_RULES) {
-    if (rule.rx.test(text)) matched.push(rule.key);
+    const gRx = new RegExp(rule.rx.source, rule.rx.flags.includes('g') ? rule.rx.flags : rule.rx.flags + 'g');
+    const titleMatches = (title.match(gRx) || []).length;
+    const capMatches = (cap.match(gRx) || []).length;
+    const score = titleMatches * 3 + capMatches;
+    if (score > 0) {
+      const m = rule.rx.exec(fullContent);
+      const pos = m ? m.index : 999999;
+      const campBoost = rule.rx.test(camp) ? 1 : 0;
+      if (
+        !best ||
+        score > best.score ||
+        (score === best.score && campBoost > best.campBoost) ||
+        (score === best.score && campBoost === best.campBoost && pos < best.pos)
+      ) {
+        best = { key: rule.key, score, campBoost, pos };
+      }
+    }
   }
-  return matched;
+  if (best) return best.key;
+
+  // 2. Non-default explicit Campaign match (skip default generic IEC/Training/ABDM tags)
+  if (camp && !/^(iec|abdm|training)$/i.test(camp)) {
+    for (const rule of TOPIC_RULES) {
+      if (rule.rx.test(camp)) return rule.key;
+    }
+  }
+
+  // 3. Fallback to general Training & IEC only when no specific topic was mentioned
+  if (TRAINING_FALLBACK_RX.test(fullContent)) return 'Training & IEC';
+
+  return 'General ABDM / Other';
+}
+
+function inferTopicsFromPost(post) {
+  return [inferPrimaryTopic(post)];
 }
 
 function getActiveAdminPassHash() {
@@ -2377,8 +2419,7 @@ function getFilteredPosts(opts = {}) {
     }
 
     if (topicSel !== 'All') {
-      const postTopics = inferTopicsFromPost(p);
-      if (!postTopics.includes(topicSel)) return false;
+      if (inferPrimaryTopic(p) !== topicSel) return false;
     }
 
     if (camp !== 'All' && p.campaign !== camp) return false;
@@ -2445,7 +2486,7 @@ function renderPublicAnalytics() {
   let videoCnt = 0;
   let posterCnt = 0;
   const topicCounts = {};
-  for (const rule of TOPIC_RULES) topicCounts[rule.key] = 0;
+  for (const k of ALL_TOPIC_KEYS) topicCounts[k] = 0;
 
   const plats = ['Instagram', 'Facebook', 'X', 'LinkedIn'];
   const platVideos = { Instagram: 0, Facebook: 0, X: 0, LinkedIn: 0 };
@@ -2461,9 +2502,8 @@ function renderPublicAnalytics() {
       posterCnt++;
       if (platPosters[p.platform] !== undefined) platPosters[p.platform]++;
     }
-    for (const t of inferTopicsFromPost(p)) {
-      topicCounts[t] = (topicCounts[t] || 0) + 1;
-    }
+    const primaryTopic = inferPrimaryTopic(p);
+    topicCounts[primaryTopic] = (topicCounts[primaryTopic] || 0) + 1;
     const ym = (p.dateIso || '').slice(0, 7);
     if (ym) monthlyMap[ym] = (monthlyMap[ym] || 0) + 1;
   }
@@ -2543,7 +2583,7 @@ function renderPublicAnalytics() {
       datasets: [{
         label: 'Posts',
         data: topicVals,
-        backgroundColor: ['#0d9488', '#0284c7', '#2563eb', '#7c3aed', '#db2777', '#d97706', '#059669', '#64748b'],
+        backgroundColor: ['#0d9488', '#0284c7', '#2563eb', '#7c3aed', '#db2777', '#d97706', '#059669', '#0891b2', '#64748b'],
         borderRadius: 5
       }]
     },
