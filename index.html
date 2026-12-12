@@ -7,6 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -217,10 +218,15 @@
     /* ─── OFFICIAL CHANNELS + KPI STRIP ─── */
     .channels-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1fr;
       gap: 10px;
     }
-    @media (min-width: 900px) {
+    @media (min-width: 540px) {
+      .channels-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 980px) {
       .channels-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 12px;
@@ -254,11 +260,64 @@
     .ch-fb::before { background: var(--fb-color); }
     .ch-li::before { background: var(--li-color); }
 
-    .channel-top {
+    .channel-main {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
+    }
+    .channel-info-col {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .channel-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .channel-qr-col {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 5px 6px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .channel-qr-col:hover {
+      border-color: var(--blue);
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.14);
+    }
+    .channel-qr-box {
+      width: 60px;
+      height: 60px;
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .channel-qr-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .channel-qr-lbl {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--navy);
+      text-align: center;
+      line-height: 1.1;
+      letter-spacing: 0.1px;
+      white-space: nowrap;
     }
     .channel-icon {
       width: 34px;
@@ -1156,19 +1215,27 @@
       </div>
     </section>
 
-    <!-- Official Channels + Post Counts -->
+    <!-- Official Channels + Post Counts + QR Codes -->
     <section class="channels-grid" aria-label="Official Social Channels">
       <div class="channel-card ch-ig">
-        <div class="channel-top">
-          <div class="channel-icon ico-ig"><i class="fa-brands fa-instagram"></i></div>
-          <div style="text-align:right;">
-            <div id="cntIg" class="channel-count">0</div>
-            <div class="channel-count-lbl">Posts</div>
+        <div class="channel-main">
+          <div class="channel-info-col">
+            <div class="channel-top">
+              <div class="channel-icon ico-ig"><i class="fa-brands fa-instagram"></i></div>
+              <div>
+                <div id="cntIg" class="channel-count">0</div>
+                <div class="channel-count-lbl">Posts</div>
+              </div>
+            </div>
+            <div>
+              <p class="channel-name">Instagram</p>
+              <p id="handleIg" class="channel-handle">@abdm_dnhdd</p>
+            </div>
           </div>
-        </div>
-        <div>
-          <p class="channel-name">Instagram</p>
-          <p id="handleIg" class="channel-handle">@abdm_dnhdd</p>
+          <button id="qrWrapIg" type="button" onclick="openChannelQrModal('Instagram')" class="channel-qr-col hidden" title="Click to enlarge QR Code">
+            <div id="qrIg" class="channel-qr-box"></div>
+            <span class="channel-qr-lbl">Scan QR to Follow</span>
+          </button>
         </div>
         <div class="channel-actions">
           <button type="button" onclick="selectPlatformFilter('Instagram')" class="btn btn-outline btn-sm" style="flex:1;">Filter</button>
@@ -1177,16 +1244,24 @@
       </div>
 
       <div class="channel-card ch-x">
-        <div class="channel-top">
-          <div class="channel-icon ico-x"><i class="fa-brands fa-x-twitter"></i></div>
-          <div style="text-align:right;">
-            <div id="cntX" class="channel-count">0</div>
-            <div class="channel-count-lbl">Posts</div>
+        <div class="channel-main">
+          <div class="channel-info-col">
+            <div class="channel-top">
+              <div class="channel-icon ico-x"><i class="fa-brands fa-x-twitter"></i></div>
+              <div>
+                <div id="cntX" class="channel-count">0</div>
+                <div class="channel-count-lbl">Posts</div>
+              </div>
+            </div>
+            <div>
+              <p class="channel-name">X (Twitter)</p>
+              <p id="handleX" class="channel-handle">@abdm_dnhdd</p>
+            </div>
           </div>
-        </div>
-        <div>
-          <p class="channel-name">X (Twitter)</p>
-          <p id="handleX" class="channel-handle">@abdm_dnhdd</p>
+          <button id="qrWrapX" type="button" onclick="openChannelQrModal('X')" class="channel-qr-col hidden" title="Click to enlarge QR Code">
+            <div id="qrX" class="channel-qr-box"></div>
+            <span class="channel-qr-lbl">Scan QR to Follow</span>
+          </button>
         </div>
         <div class="channel-actions">
           <button type="button" onclick="selectPlatformFilter('X')" class="btn btn-outline btn-sm" style="flex:1;">Filter</button>
@@ -1195,16 +1270,24 @@
       </div>
 
       <div class="channel-card ch-fb">
-        <div class="channel-top">
-          <div class="channel-icon ico-fb"><i class="fa-brands fa-facebook-f"></i></div>
-          <div style="text-align:right;">
-            <div id="cntFb" class="channel-count">0</div>
-            <div class="channel-count-lbl">Posts</div>
+        <div class="channel-main">
+          <div class="channel-info-col">
+            <div class="channel-top">
+              <div class="channel-icon ico-fb"><i class="fa-brands fa-facebook-f"></i></div>
+              <div>
+                <div id="cntFb" class="channel-count">0</div>
+                <div class="channel-count-lbl">Posts</div>
+              </div>
+            </div>
+            <div>
+              <p class="channel-name">Facebook</p>
+              <p id="handleFb" class="channel-handle">ABDM DNH &amp; DD</p>
+            </div>
           </div>
-        </div>
-        <div>
-          <p class="channel-name">Facebook</p>
-          <p id="handleFb" class="channel-handle">ABDM DNH &amp; DD</p>
+          <button id="qrWrapFb" type="button" onclick="openChannelQrModal('Facebook')" class="channel-qr-col hidden" title="Click to enlarge QR Code">
+            <div id="qrFb" class="channel-qr-box"></div>
+            <span class="channel-qr-lbl">Scan QR to Follow</span>
+          </button>
         </div>
         <div class="channel-actions">
           <button type="button" onclick="selectPlatformFilter('Facebook')" class="btn btn-outline btn-sm" style="flex:1;">Filter</button>
@@ -1213,16 +1296,24 @@
       </div>
 
       <div class="channel-card ch-li">
-        <div class="channel-top">
-          <div class="channel-icon ico-li"><i class="fa-brands fa-linkedin-in"></i></div>
-          <div style="text-align:right;">
-            <div id="cntLi" class="channel-count">0</div>
-            <div class="channel-count-lbl">Posts</div>
+        <div class="channel-main">
+          <div class="channel-info-col">
+            <div class="channel-top">
+              <div class="channel-icon ico-li"><i class="fa-brands fa-linkedin-in"></i></div>
+              <div>
+                <div id="cntLi" class="channel-count">0</div>
+                <div class="channel-count-lbl">Posts</div>
+              </div>
+            </div>
+            <div>
+              <p class="channel-name">LinkedIn Page</p>
+              <p id="handleLi" class="channel-handle">PMU ABDM DNH &amp; DD</p>
+            </div>
           </div>
-        </div>
-        <div>
-          <p class="channel-name">LinkedIn Page</p>
-          <p id="handleLi" class="channel-handle">PMU ABDM DNH &amp; DD</p>
+          <button id="qrWrapLi" type="button" onclick="openChannelQrModal('LinkedIn')" class="channel-qr-col hidden" title="Click to enlarge QR Code">
+            <div id="qrLi" class="channel-qr-box"></div>
+            <span class="channel-qr-lbl">Scan QR to Follow</span>
+          </button>
         </div>
         <div class="channel-actions">
           <button type="button" onclick="selectPlatformFilter('LinkedIn')" class="btn btn-outline btn-sm" style="flex:1;">Filter</button>
@@ -2308,12 +2399,12 @@ function renderChannelsAndCounts() {
   document.getElementById('chipCntAll').textContent = allPosts.length;
 
   const map = [
-    ['Instagram', 'handleIg', 'visitIg', 'chUrlInstagram'],
-    ['X',         'handleX',  'visitX',  'chUrlX'],
-    ['Facebook',  'handleFb', 'visitFb', 'chUrlFacebook'],
-    ['LinkedIn',  'handleLi', 'visitLi', 'chUrlLinkedIn']
+    ['Instagram', 'handleIg', 'visitIg', 'chUrlInstagram', 'qrWrapIg', 'qrIg'],
+    ['X',         'handleX',  'visitX',  'chUrlX',         'qrWrapX',  'qrX'],
+    ['Facebook',  'handleFb', 'visitFb', 'chUrlFacebook',  'qrWrapFb', 'qrFb'],
+    ['LinkedIn',  'handleLi', 'visitLi', 'chUrlLinkedIn',  'qrWrapLi', 'qrLi']
   ];
-  for (const [key, hId, vId, inpId] of map) {
+  for (const [key, hId, vId, inpId, qrWrapId, qrId] of map) {
     const info = channels[key] || { handle: '', profileUrl: '' };
     document.getElementById(hId).textContent = info.handle || key;
     const visitEl = document.getElementById(vId);
@@ -2323,9 +2414,51 @@ function renderChannelsAndCounts() {
     } else {
       visitEl.classList.add('hidden');
     }
+    const qrWrapEl = document.getElementById(qrWrapId);
+    const qrBoxEl = document.getElementById(qrId);
+    if (qrWrapEl && qrBoxEl) {
+      if (info.profileUrl && typeof qrcode !== 'undefined') {
+        const qr = qrcode(0, 'M');
+        qr.addData(info.profileUrl);
+        qr.make();
+        qrBoxEl.innerHTML = qr.createSvgTag({ scalable: true, margin: 1 });
+        qrWrapEl.classList.remove('hidden');
+      } else {
+        qrBoxEl.innerHTML = '';
+        qrWrapEl.classList.add('hidden');
+      }
+    }
     const inp = document.getElementById(inpId);
     if (inp) inp.value = info.profileUrl || '';
   }
+}
+
+function openChannelQrModal(key) {
+  const info = channels[key];
+  if (!info || !info.profileUrl || typeof qrcode === 'undefined') return;
+  const meta = platformStyleMeta(key);
+  const badge = document.getElementById('prevModalBadge');
+  badge.className = `plat-badge badge-${meta.cls}`;
+  badge.innerHTML = `<i class="${meta.icon}"></i> ${escHtml(meta.label)}`;
+  document.getElementById('prevModalHeading').textContent = `Scan QR to Follow ${meta.label}`;
+  const capEl = document.getElementById('prevModalCaption');
+  capEl.textContent = `${info.handle || meta.label} — ${info.profileUrl}`;
+  capEl.classList.remove('hidden');
+  document.getElementById('prevModalExternalBtn').href = info.profileUrl;
+
+  const qr = qrcode(0, 'M');
+  qr.addData(info.profileUrl);
+  qr.make();
+  const svgHtml = qr.createSvgTag({ scalable: true, margin: 2 });
+  document.getElementById('embedContainer').innerHTML = `
+    <div style="padding:26px 18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; background:#ffffff;">
+      <div style="width:220px; height:220px; padding:10px; border:2px solid #e2e8f0; border-radius:14px; background:#ffffff; box-shadow:0 4px 16px rgba(15,23,42,0.08);">
+        ${svgHtml}
+      </div>
+      <div style="font-size:13px; font-weight:800; color:var(--navy);">Scan with Phone Camera to Follow</div>
+      <div style="font-size:11.5px; font-weight:600; color:#64748b; word-break:break-all; text-align:center;">${escHtml(info.profileUrl)}</div>
+    </div>`;
+  document.getElementById('previewModal').classList.remove('hidden');
 }
 
 function populateDropdownFilters() {
