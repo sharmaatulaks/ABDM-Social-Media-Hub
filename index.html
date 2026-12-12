@@ -2305,10 +2305,84 @@ function handleMetaExportUpload(file) {
     reader.onload = ev => {
       try {
         const json = JSON.parse(ev.target.result);
-        // Official Instagram Download Your Info formats: array of media items, or { ig_reels_media: [...] } / { ig_posts_media: [...] }
         const rawList = Array.isArray(json)
           ? json
-          : (json.ig_reels_media || json.ig_posts_media || json.media || []);
+          : (json.ig_reels_media || json.ig_posts_media || json.posts_v2 || json.media || []);
+
+        // Detect Facebook Profile JSON export (your_posts_1.json: timestamp + data[].post)
+        const isFbJson = Array.isArray(rawList) && rawList.some(
+          x => x && typeof x.timestamp === 'number' && (Array.isArray(x.data) || Array.isArray(x.attachments))
+        );
+
+        if (isFbJson) {
+          let added = 0, updated = 0;
+          const fbProfileUrl = (channels.Facebook && channels.Facebook.profileUrl) || 'https://www.facebook.com/profile.php?id=61551179023936';
+
+          for (const entry of rawList) {
+            const ts = Number(entry.timestamp || 0);
+            if (!ts) continue;
+            const dateIso = msToIstIsoDate(ts * 1000);
+            let cap = '';
+            if (Array.isArray(entry.data)) {
+              for (const d of entry.data) {
+                if (d && d.post) { cap = decodeMetaUtf8Str(d.post).trim(); break; }
+              }
+            }
+            let attachUrl = '';
+            if (Array.isArray(entry.attachments)) {
+              for (const att of entry.attachments) {
+                for (const ad of (att.data || [])) {
+                  if (!cap && ad && ad.media && ad.media.description) {
+                    cap = decodeMetaUtf8Str(ad.media.description).trim();
+                  }
+                  if (!attachUrl && ad && ad.external_context && ad.external_context.url) {
+                    attachUrl = String(ad.external_context.url).trim();
+                  }
+                }
+              }
+            }
+            if (!cap) continue;
+
+            const title = makeTitleFromCaption(cap) || 'Facebook Post';
+            const campaign = inferCampaignFromText(cap) || 'ABDM';
+            const postUrl = attachUrl || fbProfileUrl;
+            const existing = allPosts.find(p =>
+              p.platform === 'Facebook' && (
+                (p.caption && p.caption.slice(0, 60) === cap.slice(0, 60)) ||
+                (p.dateIso === dateIso && p.title === title)
+              )
+            );
+            if (existing) {
+              existing.title = title;
+              existing.caption = cap;
+              existing.campaign = campaign;
+              updated++;
+            } else {
+              allPosts.push({
+                id: 'fb_' + ts + '_' + Math.random().toString(36).slice(2, 6),
+                platform: 'Facebook',
+                postUrl,
+                dateIso,
+                dateSource: 'Facebook JSON Export',
+                title,
+                campaign,
+                caption: cap,
+                imageUrl: '',
+                embedUrl: ''
+              });
+              added++;
+            }
+          }
+          allPosts.sort((a, b) => (b.dateIso || '').localeCompare(a.dateIso || ''));
+          saveDraftToBrowser();
+          refreshAllUI();
+          msg.textContent = `Facebook JSON processed: ${added} added, ${updated} updated! Click "Download Excel for GitHub" to save.`;
+          msg.classList.remove('hidden');
+          setTimeout(() => msg.classList.add('hidden'), 7000);
+          return;
+        }
+
+        // Official Instagram Download Your Info formats: array of media items, or { ig_reels_media: [...] } / { ig_posts_media: [...] }
         const byShortcode = {};
         const byDate = {};
 
@@ -2349,7 +2423,7 @@ function handleMetaExportUpload(file) {
         msg.classList.remove('hidden');
         setTimeout(() => msg.classList.add('hidden'), 7000);
       } catch (err) {
-        alert('Could not parse Instagram JSON file: ' + (err.message || err));
+        alert('Could not parse JSON file: ' + (err.message || err));
       }
     };
     reader.readAsText(file, 'utf-8');
