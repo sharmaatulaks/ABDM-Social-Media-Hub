@@ -961,6 +961,324 @@
       background: rgba(2, 132, 199, 0.9);
       color: #ffffff;
     }
+
+    /* ─── FEATURED SERIES, TOPIC COVERS, VIEW MODES & PRINT REPORTS ─── */
+    .spotlight-panel {
+      padding: 12px 15px;
+    }
+    .spotlight-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 10px;
+    }
+    @media (min-width: 900px) {
+      .spotlight-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+    .spotlight-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 10px 11px;
+      background: #ffffff;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .spotlight-card:hover {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+      box-shadow: 0 6px 14px rgba(15, 37, 87, 0.08);
+    }
+    .spotlight-card.active {
+      border-color: var(--navy);
+      background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
+    }
+    .spotlight-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .spotlight-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #ffffff;
+    }
+    .spotlight-cnt {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .spotlight-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+    .spotlight-sub {
+      font-size: 10.5px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .topic-cover {
+      margin: 2px 14px 8px;
+      border-radius: 11px;
+      padding: 12px 13px;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 76px;
+    }
+    .topic-cover::after {
+      content: "";
+      position: absolute;
+      right: -14px;
+      bottom: -18px;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+    }
+    .topic-cover-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .topic-cover-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .topic-cover-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.92;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .topic-cover-ep {
+      background: rgba(255, 255, 255, 0.24);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+    .topic-cover-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 2px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .view-toggle-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .view-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+    }
+
+    .exec-table-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    .exec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .exec-table th {
+      background: #f8fafc;
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1.5px solid #cbd5e1;
+      white-space: nowrap;
+    }
+    .exec-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      color: #1e293b;
+    }
+    .exec-table tr:hover td {
+      background: #f8fafc;
+    }
+
+    .admin-hygiene-bar {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 11px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hygiene-chip {
+      border: 1px solid #fcd34d;
+      background: #ffffff;
+      color: #92400e;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .hygiene-chip.selected {
+      background: #b45309;
+      border-color: #92400e;
+      color: #ffffff;
+    }
+
+    #printReportContainer {
+      display: none;
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body > *:not(#printReportContainer) { display: none !important; }
+      #printReportContainer {
+        display: block !important;
+        background: #ffffff;
+        color: #0f172a;
+        font-family: 'Inter', sans-serif;
+      }
+      .pr-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 3px solid #0f3c6e;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+      .pr-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .pr-kpi {
+        border: 1px solid #cbd5e1;
+        border-top: 3px solid #0f3c6e;
+        border-radius: 8px;
+        padding: 8px 10px;
+      }
+      .pr-charts-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .pr-charts-row img {
+        width: 100%;
+        height: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 4px;
+      }
+      .pr-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+      }
+      .pr-table th {
+        background: #0f3c6e;
+        color: #ffffff;
+        padding: 6px 7px;
+        text-align: left;
+      }
+      .pr-table td {
+        border-bottom: 1px solid #cbd5e1;
+        padding: 5px 7px;
+        vertical-align: top;
+      }
+      .pr-poster-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+        margin-top: 16px;
+      }
+      .pr-poster-card {
+        border: 2px solid #cbd5e1;
+        border-radius: 14px;
+        padding: 18px 14px;
+        text-align: center;
+        page-break-inside: avoid;
+      }
+      .pr-poster-qr {
+        width: 175px;
+        height: 175px;
+        margin: 10px auto;
+        padding: 8px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+      }
+      .pr-poster-qr svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+    }
   </style>
 </head>
 <body>
@@ -982,6 +1300,14 @@
         <button type="button" onclick="openGuideModal()" class="btn btn-outline btn-sm" title="How to use &amp; Bulk Upload Guide">
           <i class="fa-solid fa-circle-question" style="color:var(--sky);"></i>
           <span class="hide-xs">User Guide</span>
+        </button>
+        <button type="button" onclick="printExecutiveReport()" class="btn btn-outline btn-sm" title="Print / Save A4 Executive IEC Summary Report">
+          <i class="fa-solid fa-file-pdf" style="color:#dc2626;"></i>
+          <span class="hide-xs">Executive Report</span>
+        </button>
+        <button type="button" onclick="printQrFollowPoster()" class="btn btn-outline btn-sm" title="Print 4-in-1 Official Follow-Us QR Poster (A4)">
+          <i class="fa-solid fa-qrcode" style="color:var(--navy);"></i>
+          <span class="hide-xs">4-QR Poster</span>
         </button>
         <button id="toggleAdminPanelBtn" type="button" onclick="toggleAdminPanel()" class="btn btn-outline btn-sm hidden">
           <i class="fa-solid fa-plus-circle" style="color:var(--blue);"></i>
@@ -1068,6 +1394,20 @@
           </div>
         </div>
         <div id="adminPlatformLastDates" class="admin-lastpost-pills"></div>
+      </div>
+
+      <!-- Admin-Only Data Hygiene Quick Filters -->
+      <div id="adminHygieneBar" class="admin-hygiene-bar">
+        <div style="display:flex; align-items:center; gap:7px; font-size:12px; font-weight:800; color:#92400e;">
+          <i class="fa-solid fa-broom"></i>
+          <span>Needs Attention:</span>
+        </div>
+        <div id="adminHygieneChips" class="chip-group">
+          <button type="button" class="hygiene-chip selected" data-hygiene="all" onclick="selectAdminHygieneFilter('all')">All Posts</button>
+          <button type="button" class="hygiene-chip" data-hygiene="generic" onclick="selectAdminHygieneFilter('generic')">Generic Titles (<span id="hygGenericCnt">0</span>)</button>
+          <button type="button" class="hygiene-chip" data-hygiene="nocap" onclick="selectAdminHygieneFilter('nocap')">Missing Caption (<span id="hygNoCapCnt">0</span>)</button>
+          <button type="button" class="hygiene-chip" data-hygiene="general" onclick="selectAdminHygieneFilter('general')">General / Other (<span id="hygGeneralCnt">0</span>)</button>
+        </div>
       </div>
 
       <!-- Quick Add Post Form -->
@@ -1322,6 +1662,21 @@
       </div>
     </section>
 
+    <!-- Featured Series & Key Campaigns Spotlight -->
+    <section id="featuredSeriesSection" class="panel-card spotlight-panel">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <i class="fa-solid fa-star" style="color:#d97706;"></i>
+          <span style="font-size:13.5px; font-weight:800; color:var(--navy);">Featured Campaigns &amp; IEC Series</span>
+          <span id="activeSeriesBadge" class="hidden" style="font-size:11px; font-weight:700; color:#1d4ed8; background:#dbeafe; padding:2px 8px; border-radius:999px;">Filtered</span>
+        </div>
+        <button id="toggleSpotlightBtn" type="button" onclick="toggleSpotlightPanel()" class="btn btn-outline btn-sm">
+          <i class="fa-solid fa-chevron-up"></i> Hide Spotlight
+        </button>
+      </div>
+      <div id="spotlightGrid" class="spotlight-grid"></div>
+    </section>
+
     <!-- Public KPI Cards & Collapsible Analytics Dashboard -->
     <section id="publicAnalyticsSection">
       <div class="kpi-grid">
@@ -1397,7 +1752,14 @@
           <button type="button" class="slicer-chip" onclick="selectPlatformFilter('Facebook')"><i class="fa-brands fa-facebook-f"></i> Facebook</button>
           <button type="button" class="slicer-chip" onclick="selectPlatformFilter('LinkedIn')"><i class="fa-brands fa-linkedin-in"></i> LinkedIn</button>
         </div>
-        <span id="feedSummaryTxt" style="font-size:12px; font-weight:700; color:var(--navy);">Showing 0 posts</span>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+          <div id="viewModeGroup" class="view-toggle-group" role="group" aria-label="Feed View Mode">
+            <button type="button" class="view-btn active" data-vmode="grouped" onclick="selectViewMode('grouped')" title="Merge identical posts shared across IG, FB, X & LinkedIn"><i class="fa-solid fa-layer-group"></i> Group Cross-Posts</button>
+            <button type="button" class="view-btn" data-vmode="cards" onclick="selectViewMode('cards')" title="Show every platform post separately"><i class="fa-solid fa-grip"></i> All Cards</button>
+            <button type="button" class="view-btn" data-vmode="table" onclick="selectViewMode('table')" title="Compact table for quick review"><i class="fa-solid fa-table-list"></i> Compact Table</button>
+          </div>
+          <span id="feedSummaryTxt" style="font-size:12px; font-weight:700; color:var(--navy);">Showing 0 posts</span>
+        </div>
       </div>
 
       <div class="period-row">
@@ -1450,9 +1812,10 @@
       </div>
     </section>
 
-    <!-- Posts Grid (Option 1 Uniform Cards) -->
+    <!-- Posts Grid / Compact Table -->
     <section>
       <div id="postsGrid" class="posts-grid"></div>
+      <div id="postsTableWrap" class="exec-table-wrap hidden"></div>
 
       <div id="emptyPostsBox" class="panel-card card-pad hidden" style="text-align:center; padding:34px 16px; color:var(--muted);">
         <div style="font-size:32px; color:#94a3b8; margin-bottom:8px;"><i class="fa-solid fa-share-nodes"></i></div>
@@ -1469,6 +1832,8 @@
 
   </div>
 </main>
+
+<div id="printReportContainer" aria-hidden="true"></div>
 
 <!-- ══════════════════════════════════════════════════════ FOOTER -->
 <footer class="site-footer">
@@ -1597,6 +1962,12 @@
       <div style="margin-top:10px;">
         <label class="field-label" for="editPostImage">Thumbnail Image URL (Optional)</label>
         <input id="editPostImage" class="text-input" type="text" placeholder="Optional image URL">
+      </div>
+      <div id="editSyncCrossWrap" class="hidden" style="margin-top:10px; padding:9px 11px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:9px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:var(--navy); cursor:pointer;">
+          <input id="editSyncCrossChk" type="checkbox">
+          <span>Also sync Title, Campaign, Format &amp; Caption to <strong id="editCrossMatchCount">0</strong> matching cross-post(s)</span>
+        </label>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
         <button type="button" onclick="closeEditPostModal()" class="btn btn-outline btn-sm">Cancel</button>
@@ -1730,11 +2101,130 @@ let channels = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
 let selectedPlatform = 'All';
 let selectedPeriod = 'all';
 let selectedMediaType = 'All';
+let viewMode = 'grouped';
+let selectedSeries = '';
+let spotlightExpanded = true;
+let selectedAdminHygiene = 'all';
 let analyticsChartsExpanded = true;
 let chartPlatformFmtObj = null;
 let chartTopicsObj = null;
 let chartMonthlyObj = null;
 let visibleLimit = 12;
+
+const TOPIC_COVER_META = {
+  'ABHA':                 { grad: 'linear-gradient(135deg, #1e3a8a, #2563eb)', icon: 'fa-solid fa-id-card-clip',        subtitle: 'Ayushman Bharat Health Account' },
+  'HPR':                  { grad: 'linear-gradient(135deg, #5b21b6, #7c3aed)', icon: 'fa-solid fa-user-doctor',         subtitle: 'Healthcare Professionals Registry' },
+  'HFR':                  { grad: 'linear-gradient(135deg, #0e7490, #06b6d4)', icon: 'fa-solid fa-hospital',            subtitle: 'Health Facility Registry' },
+  'HMIS':                 { grad: 'linear-gradient(135deg, #065f46, #0d9488)', icon: 'fa-solid fa-laptop-medical',      subtitle: 'e-Sushrut & NextGen HMIS' },
+  'Scan & Share':         { grad: 'linear-gradient(135deg, #b45309, #f59e0b)', icon: 'fa-solid fa-qrcode',              subtitle: 'Instant QR OPD Registration' },
+  'Aarogya Setu':         { grad: 'linear-gradient(135deg, #9d174d, #e11d48)', icon: 'fa-solid fa-mobile-screen-button',subtitle: 'Aarogya Setu 2.0 Digital Health' },
+  'Health Records / PHR': { grad: 'linear-gradient(135deg, #075985, #0284c7)', icon: 'fa-solid fa-file-medical',        subtitle: 'Digital Health Records & PHR' },
+  'Training & IEC':       { grad: 'linear-gradient(135deg, #166534, #16a34a)', icon: 'fa-solid fa-chalkboard-user',     subtitle: 'Capacity Building & IEC Drive' },
+  'General ABDM / Other': { grad: 'linear-gradient(135deg, #0f3c6e, #334155)', icon: 'fa-solid fa-heart-pulse',         subtitle: 'ABDM DNH & DD Initiative' }
+};
+
+function extractEpisodeTag(post) {
+  const txt = `${post.title || ''} ${post.caption || ''}`;
+  const isCoffee = /\bcoffee\s*break\b/i.test(txt);
+  const ep = txt.match(/\b(?:episode|ep\.?)\s*0?(\d{1,2})\b/i);
+  if (isCoffee && ep) return `Coffee Break • Ep ${ep[1].padStart(2, '0')}`;
+  if (isCoffee) return 'Coffee Break Series';
+  if (/\bworld\s*hypertension\s*day\b/i.test(txt)) return 'Hypertension Campaign';
+  if (/\b(international\s*day\s*of\s*yoga|iyd2024)\b/i.test(txt)) return 'Yoga & Wellness';
+  return '';
+}
+
+function getTopicCoverMeta(topic, post) {
+  const base = TOPIC_COVER_META[topic] || TOPIC_COVER_META['General ABDM / Other'];
+  return { ...base, episodeTag: extractEpisodeTag(post) };
+}
+
+function hasMissingCaption(post) {
+  return String(post.caption || '').trim().length < 10;
+}
+
+function matchesSeriesKey(post, seriesKey) {
+  if (!seriesKey) return true;
+  const txt = `${post.title || ''} ${post.caption || ''}`;
+  if (seriesKey === 'coffee-break') return /\bcoffee\s*break\b/i.test(txt);
+  const topic = inferPrimaryTopic(post);
+  if (seriesKey === 'registries') return topic === 'HMIS' || topic === 'HPR' || topic === 'HFR';
+  if (seriesKey === 'abha') return topic === 'ABHA';
+  if (seriesKey === 'scan-share') return topic === 'Scan & Share';
+  if (seriesKey === 'aarogya-setu') return topic === 'Aarogya Setu';
+  return true;
+}
+
+function extractCoffeeEpisodeNum(text) {
+  const s = String(text || '');
+  if (!/\bcoffee\s*break\b/i.test(s)) return '';
+  const m = s.match(/\b(?:episode|ep\.?)\s*0?(\d{1,2})\b/i);
+  return m ? m[1] : '';
+}
+
+function postsAreCrossPosted(a, b) {
+  if (!a || !b || a.postUrl === b.postUrl) return false;
+  if (a.platform === b.platform) return false;
+  const dayGap = Math.abs(diffDaysBetweenIso(a.dateIso, b.dateIso));
+  if (dayGap > 4) return false;
+
+  const epA = extractCoffeeEpisodeNum(`${a.title} ${a.caption}`);
+  const epB = extractCoffeeEpisodeNum(`${b.title} ${b.caption}`);
+  if (epA && epB && epA === epB) return true;
+
+  if (isGenericTitle(a) && hasMissingCaption(a)) return false;
+  if (isGenericTitle(b) && hasMissingCaption(b)) return false;
+
+  const tokA = tokenizeForMatch(`${a.title || ''} ${a.caption || ''}`);
+  const tokB = tokenizeForMatch(`${b.title || ''} ${b.caption || ''}`);
+  if (tokA.size < 3 || tokB.size < 3) return false;
+
+  let shared = 0;
+  for (const t of tokA) if (tokB.has(t)) shared++;
+  if (shared < 3) return false;
+
+  const union = tokA.size + tokB.size - shared;
+  const jaccard = union > 0 ? shared / union : 0;
+  const overlap = shared / Math.min(tokA.size, tokB.size);
+  return jaccard >= 0.48 || (shared >= 4 && overlap >= 0.72);
+}
+
+function findMatchingCrossPosts(post) {
+  return allPosts.filter(other => postsAreCrossPosted(post, other));
+}
+
+function groupCrossPostedPosts(list) {
+  const platOrder = { Instagram: 1, Facebook: 2, X: 3, LinkedIn: 4 };
+  const groups = [];
+  for (const p of (list || [])) {
+    let target = null;
+    for (const grp of groups) {
+      if (grp.items.some(existing => existing.platform === p.platform)) continue;
+      if (grp.items.some(existing => postsAreCrossPosted(existing, p))) {
+        target = grp;
+        break;
+      }
+    }
+    if (target) {
+      target.items.push(p);
+    } else {
+      groups.push({ items: [p] });
+    }
+  }
+  for (const grp of groups) {
+    grp.items.sort((a, b) => (platOrder[a.platform] || 9) - (platOrder[b.platform] || 9));
+    // Pick the richest lead item (longest caption, non-generic title)
+    grp.lead = [...grp.items].sort((a, b) => {
+      const aGen = isGenericTitle(a) ? 0 : 1;
+      const bGen = isGenericTitle(b) ? 0 : 1;
+      if (aGen !== bGen) return bGen - aGen;
+      const capDiff = String(b.caption || '').length - String(a.caption || '').length;
+      if (capDiff !== 0) return capDiff;
+      return (platOrder[a.platform] || 9) - (platOrder[b.platform] || 9);
+    })[0];
+  }
+  return groups;
+}
 
 if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
   Chart.register(ChartDataLabels);
@@ -2067,11 +2557,14 @@ function inferCampaignFromText(text) {
   return '';
 }
 
-function isGenericTitle(title, platform) {
-  const t = String(title || '').trim();
-  if (!t) return true;
-  if (t === `${platform} Post` || t === `ABDM DNH & DD ${platform} Post`) return true;
+function isGenericTitle(titleOrPost, platform) {
+  const isObj = titleOrPost && typeof titleOrPost === 'object';
+  const t = String(isObj ? (titleOrPost.title || '') : (titleOrPost || '')).trim();
+  const plat = isObj ? (titleOrPost.platform || '') : (platform || '');
+  if (t.length < 4) return true;
+  if (plat && (t === `${plat} Post` || t === `ABDM DNH & DD ${plat} Post`)) return true;
   if (/^ABDM DNH & DD (Update on X|Instagram Reel|Facebook Video)$/i.test(t)) return true;
+  if (/^(instagram|facebook\s*post|x\s*post|linkedin\s*post|post\s*by\s*abdm_dnhdd|video\s*by\s*abdm_dnhdd|abdm\s*dnh\s*&\s*dd\s*instagram\s*reel)$/i.test(t)) return true;
   return false;
 }
 
@@ -2514,6 +3007,100 @@ function toggleAnalyticsCharts() {
   if (analyticsChartsExpanded) renderPublicAnalytics();
 }
 
+function selectSeriesSpotlight(key) {
+  selectedSeries = (selectedSeries === key) ? '' : (key || '');
+  renderSpotlightSeries();
+  resetAndRenderFeed();
+}
+
+function toggleSpotlightPanel() {
+  spotlightExpanded = !spotlightExpanded;
+  const grid = document.getElementById('spotlightGrid');
+  const btn = document.getElementById('toggleSpotlightBtn');
+  if (grid) grid.classList.toggle('hidden', !spotlightExpanded);
+  if (btn) {
+    btn.innerHTML = spotlightExpanded
+      ? '<i class="fa-solid fa-chevron-up"></i> Hide Spotlight'
+      : '<i class="fa-solid fa-chevron-down"></i> Show Spotlight';
+  }
+}
+
+function renderSpotlightSeries() {
+  const grid = document.getElementById('spotlightGrid');
+  const badge = document.getElementById('activeSeriesBadge');
+  if (!grid) return;
+
+  const cards = [
+    { key: 'coffee-break', title: 'Coffee Break Series', sub: 'Ep 01–06 Explanations', ico: 'fa-solid fa-mug-hot', bg: 'linear-gradient(135deg,#9a3412,#ea580c)' },
+    { key: 'registries',   title: 'HPR · HFR · HMIS',   sub: 'Core ABDM Registries',   ico: 'fa-solid fa-network-wired', bg: 'linear-gradient(135deg,#0f766e,#0d9488)' },
+    { key: 'abha',         title: 'ABHA / Health ID',   sub: 'Adoption & Awareness',   ico: 'fa-solid fa-id-card-clip', bg: 'linear-gradient(135deg,#1e3a8a,#2563eb)' },
+    { key: 'scan-share',   title: 'Scan & Share OPD',   sub: 'Fast QR Registration',   ico: 'fa-solid fa-qrcode', bg: 'linear-gradient(135deg,#b45309,#f59e0b)' },
+    { key: 'aarogya-setu', title: 'Aarogya Setu 2.0',   sub: 'Mobile App Guides',      ico: 'fa-solid fa-mobile-screen-button', bg: 'linear-gradient(135deg,#9d174d,#e11d48)' }
+  ];
+
+  grid.innerHTML = cards.map(c => {
+    const cnt = allPosts.filter(p => matchesSeriesKey(p, c.key)).length;
+    const isAct = selectedSeries === c.key;
+    return `
+      <button type="button" class="spotlight-card${isAct ? ' active' : ''}" onclick="selectSeriesSpotlight('${c.key}')">
+        <div class="spotlight-top">
+          <span class="spotlight-ico" style="background:${c.bg};"><i class="${c.ico}"></i></span>
+          <span class="spotlight-cnt">${cnt}</span>
+        </div>
+        <div class="spotlight-title">${escHtml(c.title)}</div>
+        <div class="spotlight-sub">${escHtml(c.sub)}</div>
+      </button>`;
+  }).join('');
+
+  if (badge) {
+    badge.classList.toggle('hidden', !selectedSeries);
+    if (selectedSeries) {
+      const found = cards.find(c => c.key === selectedSeries);
+      badge.innerHTML = `${escHtml(found ? found.title : selectedSeries)} <span onclick="selectSeriesSpotlight('')" style="cursor:pointer; margin-left:4px; text-decoration:underline;">Clear ×</span>`;
+    }
+  }
+}
+
+function selectViewMode(mode) {
+  viewMode = mode || 'grouped';
+  document.querySelectorAll('#viewModeGroup .view-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.vmode === viewMode);
+  });
+  visibleLimit = viewMode === 'table' ? 50 : 12;
+  renderFeed();
+}
+
+function renderAdminHygieneStats() {
+  const genEl = document.getElementById('hygGenericCnt');
+  const nocEl = document.getElementById('hygNoCapCnt');
+  const othEl = document.getElementById('hygGeneralCnt');
+  if (!genEl || !nocEl || !othEl) return;
+
+  if (!isAdminLoggedIn) {
+    genEl.textContent = '0';
+    nocEl.textContent = '0';
+    othEl.textContent = '0';
+    return;
+  }
+  genEl.textContent = allPosts.filter(p => isGenericTitle(p)).length;
+  nocEl.textContent = allPosts.filter(p => hasMissingCaption(p)).length;
+  othEl.textContent = allPosts.filter(p => inferPrimaryTopic(p) === 'General ABDM / Other').length;
+}
+
+function selectAdminHygieneFilter(mode) {
+  selectedAdminHygiene = mode || 'all';
+  document.querySelectorAll('#adminHygieneChips .hygiene-chip').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.hygiene === selectedAdminHygiene);
+  });
+  if (selectedAdminHygiene !== 'all' && viewMode === 'grouped') {
+    viewMode = 'cards';
+    document.querySelectorAll('#viewModeGroup .view-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.vmode === 'cards');
+    });
+  }
+  resetAndRenderFeed();
+}
+
 function getFilteredPosts(opts = {}) {
   const qEl = document.getElementById('searchInput');
   const tEl = document.getElementById('topicFilter');
@@ -2553,6 +3140,14 @@ function getFilteredPosts(opts = {}) {
 
     if (topicSel !== 'All') {
       if (inferPrimaryTopic(p) !== topicSel) return false;
+    }
+
+    if (selectedSeries && !matchesSeriesKey(p, selectedSeries)) return false;
+
+    if (isAdminLoggedIn && selectedAdminHygiene !== 'all') {
+      if (selectedAdminHygiene === 'generic' && !isGenericTitle(p)) return false;
+      if (selectedAdminHygiene === 'nocap' && !hasMissingCaption(p)) return false;
+      if (selectedAdminHygiene === 'general' && inferPrimaryTopic(p) !== 'General ABDM / Other') return false;
     }
 
     if (camp !== 'All' && p.campaign !== camp) return false;
@@ -2786,103 +3381,188 @@ function renderPublicAnalytics() {
 }
 
 function resetAndRenderFeed() {
-  visibleLimit = 12;
+  visibleLimit = viewMode === 'table' ? 50 : 12;
   renderPublicAnalytics();
   renderFeed();
 }
 
 function loadMorePosts() {
-  visibleLimit += 12;
+  visibleLimit += (viewMode === 'table' ? 30 : 12);
   renderFeed();
+}
+
+function buildPostActionButtons(grp, compact = false) {
+  const lead = grp.lead;
+  const openLinksHtml = grp.items.length > 1
+    ? grp.items.map(it => {
+        const shortLbl = it.platform === 'Instagram' ? 'IG' : it.platform === 'Facebook' ? 'FB' : it.platform === 'LinkedIn' ? 'LI' : 'X';
+        return `<a href="${escHtml(it.postUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" title="Open on ${escHtml(it.platform)}">${shortLbl} ↗</a>`;
+      }).join('')
+    : `<a href="${escHtml(lead.postUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${compact ? '↗' : 'Open ↗'}</a>`;
+
+  const adminBtnsHtml = isAdminLoggedIn
+    ? `<button type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto;" title="Edit Title/Caption/Date" onclick="openEditPostModal('${encodeURIComponent(lead.postUrl)}')"><i class="fa-solid fa-pen"></i></button>
+       <button type="button" class="btn btn-danger-soft btn-sm" style="flex:0 0 auto;" title="Delete Post" onclick="deletePostByUrl('${encodeURIComponent(lead.postUrl)}')"><i class="fa-solid fa-trash"></i></button>`
+    : '';
+
+  return `<button type="button" class="btn btn-outline btn-sm" onclick="openPostPreview('${encodeURIComponent(lead.postUrl)}')" title="Preview"><i class="fa-regular fa-eye"></i>${compact ? '' : ' Preview'}</button>${openLinksHtml}${adminBtnsHtml}`;
+}
+
+function renderCompactTable(groups, slice, igLookup) {
+  const wrap = document.getElementById('postsTableWrap');
+  if (!wrap) return;
+  const rowsHtml = slice.map((grp, idx) => {
+    const item = grp.lead;
+    const topic = inferPrimaryTopic(item);
+    const mType = resolvePostMediaType(item, igLookup);
+    const platBadges = grp.items.map(it => {
+      const pm = platformStyleMeta(it.platform);
+      return `<span class="plat-badge badge-${pm.cls}" style="padding:2px 7px; font-size:10px;"><i class="${pm.icon}"></i> ${escHtml(pm.label)}</span>`;
+    }).join(' ');
+    const epTag = extractEpisodeTag(item);
+    return `
+      <tr>
+        <td style="font-weight:700; color:#64748b; width:36px;">${idx + 1}</td>
+        <td style="white-space:nowrap; font-weight:700; color:var(--navy);">${escHtml(formatDisplayDate(item.dateIso))}</td>
+        <td><div style="display:flex; flex-wrap:wrap; gap:4px;">${platBadges}</div></td>
+        <td style="white-space:nowrap;">${mType === 'Video' ? '<span class="type-badge is-video"><i class="fa-solid fa-film"></i> Video</span>' : '<span class="type-badge is-poster"><i class="fa-solid fa-image"></i> Poster</span>'}</td>
+        <td style="white-space:nowrap;"><span class="topic-tag">${escHtml(topic)}</span></td>
+        <td style="min-width:240px;">
+          <div style="font-weight:700; color:#0f172a; line-height:1.3;">${epTag ? `<span style="color:#0284c7;">[${escHtml(epTag)}]</span> ` : ''}${escHtml(item.title)}</div>
+          ${item.caption ? `<div style="font-size:11px; color:#64748b; margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escHtml(item.caption)}</div>` : ''}
+        </td>
+        <td><div style="display:flex; flex-wrap:wrap; gap:5px;">${buildPostActionButtons(grp, true)}</div></td>
+      </tr>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <table class="exec-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Date</th>
+          <th>Channel(s)</th>
+          <th>Format</th>
+          <th>Topic</th>
+          <th>Post Title &amp; Summary</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>`;
 }
 
 function renderFeed() {
   const list = getFilteredPosts();
   const grid = document.getElementById('postsGrid');
+  const tableWrap = document.getElementById('postsTableWrap');
   const emptyBox = document.getElementById('emptyPostsBox');
   const loadMoreWrap = document.getElementById('loadMoreWrap');
 
-  document.getElementById('feedSummaryTxt').textContent = `Showing ${Math.min(list.length, visibleLimit)} of ${list.length} posts`;
+  const displayGroups = (viewMode === 'grouped' || viewMode === 'table')
+    ? groupCrossPostedPosts(list)
+    : list.map(p => ({ lead: p, items: [p] }));
 
-  if (!list.length) {
+  document.getElementById('feedSummaryTxt').textContent = (viewMode === 'grouped' || viewMode === 'table')
+    ? `Showing ${Math.min(displayGroups.length, visibleLimit)} of ${displayGroups.length} campaigns (${list.length} posts)`
+    : `Showing ${Math.min(list.length, visibleLimit)} of ${list.length} posts`;
+
+  if (!displayGroups.length) {
     grid.innerHTML = '';
+    if (tableWrap) tableWrap.innerHTML = '';
+    grid.classList.add('hidden');
+    if (tableWrap) tableWrap.classList.add('hidden');
     emptyBox.classList.remove('hidden');
     loadMoreWrap.classList.add('hidden');
     return;
   }
 
   emptyBox.classList.add('hidden');
-  const slice = list.slice(0, visibleLimit);
+  const slice = displayGroups.slice(0, visibleLimit);
   const igLookup = buildIgMediaLookup(allPosts);
-  grid.innerHTML = '';
 
-  slice.forEach(item => {
-    const meta = platformStyleMeta(item.platform);
-    const mType = resolvePostMediaType(item, igLookup);
-    const typeBadgeHtml = mType === 'Video'
-      ? '<span class="type-badge is-video"><i class="fa-solid fa-film"></i> Video</span>'
-      : '<span class="type-badge is-poster"><i class="fa-solid fa-image"></i> Poster</span>';
-    const topics = inferTopicsFromPost(item).filter(t => t.toLowerCase() !== String(item.campaign || '').toLowerCase()).slice(0, 3);
-    const topicTagsHtml = topics.map(t => `<span class="topic-tag" style="background:#f0fdfa; color:#0f766e; border-color:#99f6e4;">${escHtml(t)}</span>`).join(' ');
+  if (viewMode === 'table') {
+    grid.innerHTML = '';
+    grid.classList.add('hidden');
+    if (tableWrap) tableWrap.classList.remove('hidden');
+    renderCompactTable(displayGroups, slice, igLookup);
+  } else {
+    if (tableWrap) {
+      tableWrap.innerHTML = '';
+      tableWrap.classList.add('hidden');
+    }
+    grid.classList.remove('hidden');
+    grid.innerHTML = '';
 
-    const card = document.createElement('article');
-    card.className = 'post-card';
+    slice.forEach(grp => {
+      const item = grp.lead;
+      const meta = platformStyleMeta(item.platform);
+      const mType = resolvePostMediaType(item, igLookup);
+      const primaryTopic = inferPrimaryTopic(item);
+      const cover = getTopicCoverMeta(primaryTopic, item);
+      const typeBadgeHtml = mType === 'Video'
+        ? '<span class="type-badge is-video"><i class="fa-solid fa-film"></i> Video</span>'
+        : '<span class="type-badge is-poster"><i class="fa-solid fa-image"></i> Poster</span>';
 
-    const visualHtml = item.imageUrl
-      ? `<div class="post-thumb-wrap"><img src="${escHtml(item.imageUrl)}" alt="${escHtml(item.title)}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>`
-      : `<div class="post-visual-banner vb-${meta.cls}">
-           <div class="channel-icon ico-${meta.cls}"><i class="${meta.icon}"></i></div>
-           <div style="min-width:0;">
-             <div style="font-size:12px; font-weight:800; color:var(--navy);">ABDM DNH &amp; DD on ${escHtml(meta.label)}</div>
-             <div style="font-size:11px; color:#475569; margin-top:2px;">Tap Preview Post to view live or Open ↗</div>
-           </div>
-         </div>`;
+      const platBadgesHtml = grp.items.map(it => {
+        const pm = platformStyleMeta(it.platform);
+        return `<span class="plat-badge badge-${pm.cls}"><i class="${pm.icon}"></i> ${escHtml(pm.label)}</span>`;
+      }).join(' ');
 
-    const adminBtnsHtml = isAdminLoggedIn
-      ? `<button type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto;" title="Edit Title/Caption/Date" onclick="openEditPostModal('${encodeURIComponent(item.postUrl)}')"><i class="fa-solid fa-pen"></i></button>
-         <button type="button" class="btn btn-danger-soft btn-sm" style="flex:0 0 auto;" title="Delete Post" onclick="deletePostByUrl('${encodeURIComponent(item.postUrl)}')"><i class="fa-solid fa-trash"></i></button>`
-      : '';
+      const card = document.createElement('article');
+      card.className = 'post-card';
 
-    card.innerHTML = `
-      <div class="post-strip strip-${meta.cls}"></div>
-      <div class="post-card-head">
-        <span class="plat-badge badge-${meta.cls}"><i class="${meta.icon}"></i> ${escHtml(meta.label)}</span>
-        <div style="display:flex; align-items:center; gap:6px;">
-          ${typeBadgeHtml}
-          <span class="post-date">${escHtml(formatDisplayDate(item.dateIso))}</span>
+      const visualHtml = item.imageUrl
+        ? `<div class="post-thumb-wrap"><img src="${escHtml(item.imageUrl)}" alt="${escHtml(item.title)}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>`
+        : `<div class="topic-cover" style="background:${cover.grad};">
+             <div class="topic-cover-ico"><i class="${cover.icon}"></i></div>
+             <div class="topic-cover-meta">
+               <div class="topic-cover-kicker">
+                 <span>${escHtml(primaryTopic)}</span>
+                 ${cover.episodeTag ? `<span class="topic-cover-ep">${escHtml(cover.episodeTag)}</span>` : ''}
+               </div>
+               <div class="topic-cover-title">${escHtml(cover.subtitle)}</div>
+             </div>
+           </div>`;
+
+      const showCampPill = item.campaign && item.campaign.toLowerCase() !== primaryTopic.toLowerCase() && !/^(iec|abdm|training)$/i.test(item.campaign);
+
+      card.innerHTML = `
+        <div class="post-strip strip-${meta.cls}"></div>
+        <div class="post-card-head">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">${platBadgesHtml}</div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            ${typeBadgeHtml}
+            <span class="post-date">${escHtml(formatDisplayDate(item.dateIso))}</span>
+          </div>
         </div>
-      </div>
-      ${visualHtml}
-      <div class="post-body">
-        <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px;">
-          ${item.campaign ? `<span class="topic-tag">${escHtml(item.campaign)}</span>` : ''}
-          ${topicTagsHtml}
+        ${visualHtml}
+        <div class="post-body">
+          <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px;">
+            <span class="topic-tag" style="background:#f0fdfa; color:#0f766e; border-color:#99f6e4;">${escHtml(primaryTopic)}</span>
+            ${showCampPill ? `<span class="topic-tag">${escHtml(item.campaign)}</span>` : ''}
+            ${grp.items.length > 1 ? `<span class="topic-tag" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">${grp.items.length} Platforms</span>` : ''}
+          </div>
+          <h3 class="post-title">${escHtml(item.title)}</h3>
+          ${item.caption ? `<p class="post-caption">${escHtml(item.caption)}</p>` : ''}
         </div>
-        <h3 class="post-title">${escHtml(item.title)}</h3>
-        ${item.caption ? `<p class="post-caption">${escHtml(item.caption)}</p>` : ''}
-      </div>
-      <div class="post-foot">
-        <button type="button" class="btn btn-outline btn-sm" onclick="openPostPreview('${encodeURIComponent(item.postUrl)}')">
-          <i class="fa-regular fa-eye"></i> Preview Post
-        </button>
-        <a href="${escHtml(item.postUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open ↗
-        </a>
-        ${adminBtnsHtml}
-      </div>`;
-    grid.appendChild(card);
-  });
+        <div class="post-foot">${buildPostActionButtons(grp, false)}</div>`;
+      grid.appendChild(card);
+    });
+  }
 
-  const remaining = list.length - slice.length;
+  const remaining = displayGroups.length - slice.length;
   loadMoreWrap.classList.toggle('hidden', remaining <= 0);
   if (remaining > 0) document.getElementById('remainingCount').textContent = remaining;
 }
 
 function refreshAllUI() {
   renderChannelsAndCounts();
+  renderSpotlightSeries();
   populateDropdownFilters();
   renderPublicAnalytics();
   renderAdminLastPostStats();
+  renderAdminHygieneStats();
   renderFeed();
 }
 
@@ -3191,6 +3871,16 @@ function openEditPostModal(encodedUrl) {
   document.getElementById('editPostTitle').value = item.title || '';
   document.getElementById('editPostCaption').value = item.caption || '';
   document.getElementById('editPostImage').value = item.imageUrl || '';
+
+  const crossMatches = findMatchingCrossPosts(item);
+  const syncWrap = document.getElementById('editSyncCrossWrap');
+  const syncChk = document.getElementById('editSyncCrossChk');
+  const matchCntEl = document.getElementById('editCrossMatchCount');
+  if (syncWrap && syncChk && matchCntEl) {
+    matchCntEl.textContent = crossMatches.length;
+    syncChk.checked = false;
+    syncWrap.classList.toggle('hidden', crossMatches.length === 0);
+  }
   document.getElementById('editPostModal').classList.remove('hidden');
 }
 
@@ -3205,20 +3895,40 @@ function saveEditedPost(e) {
   const idx = allPosts.findIndex(p => p.postUrl === url);
   if (idx < 0) return;
 
+  const targetItem = allPosts[idx];
+  const siblingUrls = new Set(findMatchingCrossPosts(targetItem).map(p => p.postUrl));
+  const shouldSync = Boolean(document.getElementById('editSyncCrossChk')?.checked && siblingUrls.size > 0);
+
   const newTitle = document.getElementById('editPostTitle').value.trim();
   const newCap   = document.getElementById('editPostCaption').value.trim();
+  const newMType = normalizeMediaTypeValue(document.getElementById('editPostMediaType').value);
+  const newImg   = document.getElementById('editPostImage').value.trim();
   let newCamp    = document.getElementById('editPostCampaign').value.trim();
-  if (!newCamp) newCamp = inferCampaignFromText(`${newTitle} ${newCap}`) || allPosts[idx].campaign;
+  if (!newCamp) newCamp = inferCampaignFromText(`${newTitle} ${newCap}`) || targetItem.campaign;
 
   allPosts[idx] = {
-    ...allPosts[idx],
-    dateIso: document.getElementById('editPostDate').value || allPosts[idx].dateIso,
-    title: newTitle || allPosts[idx].title,
+    ...targetItem,
+    dateIso: document.getElementById('editPostDate').value || targetItem.dateIso,
+    title: newTitle || targetItem.title,
     campaign: newCamp,
-    mediaType: normalizeMediaTypeValue(document.getElementById('editPostMediaType').value),
+    mediaType: newMType,
     caption: newCap,
-    imageUrl: document.getElementById('editPostImage').value.trim()
+    imageUrl: newImg
   };
+
+  if (shouldSync) {
+    allPosts = allPosts.map(p => {
+      if (!siblingUrls.has(p.postUrl)) return p;
+      return {
+        ...p,
+        title: newTitle || p.title,
+        campaign: newCamp || p.campaign,
+        mediaType: newMType || p.mediaType,
+        caption: newCap || p.caption,
+        imageUrl: newImg || p.imageUrl
+      };
+    });
+  }
   saveDraftToBrowser();
   refreshAllUI();
   closeEditPostModal();
@@ -3778,9 +4488,13 @@ function restoreDefaultPassword() {
 
 function adminLogout() {
   isAdminLoggedIn = false;
+  selectedAdminHygiene = 'all';
+  document.querySelectorAll('#adminHygieneChips .hygiene-chip').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.hygiene === 'all');
+  });
   sessionStorage.removeItem(ADMIN_SESSION_KEY);
   updateAdminUI(false);
-  renderFeed();
+  refreshAllUI();
 }
 
 function updateAdminUI(openPanel) {
@@ -3791,6 +4505,124 @@ function updateAdminUI(openPanel) {
   if (!isAdminLoggedIn) panel.classList.add('hidden');
   else if (openPanel) panel.classList.remove('hidden');
   renderAdminLastPostStats();
+  renderAdminHygieneStats();
+}
+
+function printExecutiveReport() {
+  const container = document.getElementById('printReportContainer');
+  if (!container) return;
+
+  const list = getFilteredPosts();
+  const groups = groupCrossPostedPosts(list);
+  const igLookup = buildIgMediaLookup(allPosts);
+  let vid = 0;
+  const topicCounts = {};
+  for (const k of ALL_TOPIC_KEYS) topicCounts[k] = 0;
+  for (const p of list) {
+    if (resolvePostMediaType(p, igLookup) === 'Video') vid++;
+    const t = inferPrimaryTopic(p);
+    topicCounts[t] = (topicCounts[t] || 0) + 1;
+  }
+  const pos = list.length - vid;
+  const topTopic = Object.entries(topicCounts).sort((a, b) => b[1] - a[1])[0];
+
+  const c1 = document.getElementById('chartPlatformFormat');
+  const c2 = document.getElementById('chartTopics');
+  const c3 = document.getElementById('chartMonthlyTrend');
+  const img1 = c1 && typeof c1.toDataURL === 'function' ? c1.toDataURL('image/png') : '';
+  const img2 = c2 && typeof c2.toDataURL === 'function' ? c2.toDataURL('image/png') : '';
+  const img3 = c3 && typeof c3.toDataURL === 'function' ? c3.toDataURL('image/png') : '';
+
+  const periodTxt = selectedPeriod === 'custom'
+    ? `${document.getElementById('inpStartDate').value || '...'} to ${document.getElementById('inpEndDate').value || '...'}`
+    : selectedPeriod === '7d' ? 'Last 7 Days' : selectedPeriod === 'month' ? 'This Month' : selectedPeriod === 'year' ? 'This Year' : 'All Time';
+
+  const logRows = groups.map((grp, i) => {
+    const p = grp.lead;
+    const plats = grp.items.map(it => it.platform).join(', ');
+    const mType = resolvePostMediaType(p, igLookup);
+    const topic = inferPrimaryTopic(p);
+    return `
+      <tr>
+        <td>${i + 1}</td>
+        <td style="white-space:nowrap;">${escHtml(formatDisplayDate(p.dateIso))}</td>
+        <td>${escHtml(plats)}</td>
+        <td>${escHtml(mType)}</td>
+        <td>${escHtml(topic)}</td>
+        <td><strong>${escHtml(p.title)}</strong>${p.caption ? `<div style="color:#475569; margin-top:2px;">${escHtml(p.caption.slice(0, 140))}${p.caption.length > 140 ? '…' : ''}</div>` : ''}</td>
+      </tr>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="pr-header">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="./abdm-logo.jpg" alt="ABDM" style="height:40px; width:40px; object-fit:contain;" onerror="this.style.display='none'">
+        <div>
+          <h2 style="margin:0; font-size:17px; color:#0f3c6e;">Ayushman Bharat Digital Mission — U.T. of DNH &amp; DD</h2>
+          <div style="font-size:12px; font-weight:700; color:#475569;">Official IEC &amp; Social Media Outreach Executive Summary</div>
+        </div>
+      </div>
+      <div style="text-align:right; font-size:11px; color:#475569;">
+        <div><strong>Generated:</strong> ${escHtml(formatDisplayDate(localTodayIso()))}</div>
+        <div><strong>Scope:</strong> ${escHtml(selectedPlatform)} &bull; ${escHtml(periodTxt)} &bull; ${escHtml(selectedMediaType)}</div>
+      </div>
+    </div>
+    <div class="pr-kpi-grid">
+      <div class="pr-kpi"><div style="font-size:10px; font-weight:700; color:#64748b;">TOTAL PLATFORM POSTS</div><div style="font-size:20px; font-weight:800; color:#0f3c6e;">${list.length}</div><div style="font-size:10px; color:#475569;">${groups.length} unique campaigns</div></div>
+      <div class="pr-kpi"><div style="font-size:10px; font-weight:700; color:#64748b;">VIDEOS &amp; REELS</div><div style="font-size:20px; font-weight:800; color:#be185d;">${vid}</div><div style="font-size:10px; color:#475569;">${list.length ? Math.round((vid / list.length) * 100) : 0}% share</div></div>
+      <div class="pr-kpi"><div style="font-size:10px; font-weight:700; color:#64748b;">POSTERS / PHOTOS</div><div style="font-size:20px; font-weight:800; color:#0369a1;">${pos}</div><div style="font-size:10px; color:#475569;">${list.length ? 100 - Math.round((vid / list.length) * 100) : 0}% share</div></div>
+      <div class="pr-kpi"><div style="font-size:10px; font-weight:700; color:#64748b;">TOP ACTIVE TOPIC</div><div style="font-size:15px; font-weight:800; color:#0f766e; margin-top:3px;">${escHtml(topTopic && topTopic[1] > 0 ? topTopic[0] : '--')}</div><div style="font-size:10px; color:#475569;">${topTopic ? topTopic[1] : 0} matching posts</div></div>
+    </div>
+    ${(img1 || img2 || img3) ? `<div class="pr-charts-row">${img1 ? `<img src="${img1}" alt="Platform vs Format">` : ''}${img2 ? `<img src="${img2}" alt="Topic Coverage">` : ''}${img3 ? `<img src="${img3}" alt="Monthly Trend">` : ''}</div>` : ''}
+    <h3 style="margin:8px 0 6px; font-size:13px; color:#0f3c6e;">IEC Campaign &amp; Post Register (${groups.length} items)</h3>
+    <table class="pr-table">
+      <thead><tr><th>#</th><th>Date</th><th>Channels</th><th>Format</th><th>Primary Topic</th><th>Title &amp; Summary</th></tr></thead>
+      <tbody>${logRows}</tbody>
+    </table>`;
+  if (typeof window.print === 'function') window.print();
+}
+
+function printQrFollowPoster() {
+  const container = document.getElementById('printReportContainer');
+  if (!container) return;
+
+  const order = ['Instagram', 'X', 'Facebook', 'LinkedIn'];
+  const cardsHtml = order.map(key => {
+    const info = channels[key] || { handle: key, profileUrl: '' };
+    const meta = platformStyleMeta(key);
+    let svgHtml = '<div style="padding:50px 10px; font-size:12px; color:#64748b;">URL not configured</div>';
+    if (info.profileUrl && typeof qrcode !== 'undefined') {
+      const qr = qrcode(0, 'M');
+      qr.addData(info.profileUrl);
+      qr.make();
+      svgHtml = qr.createSvgTag({ scalable: true, margin: 2 });
+    }
+    return `
+      <div class="pr-poster-card">
+        <div style="display:inline-flex; align-items:center; gap:7px; font-size:16px; font-weight:800; color:#0f3c6e;">
+          <i class="${meta.icon}"></i> <span>${escHtml(meta.label)}</span>
+        </div>
+        <div style="font-size:12.5px; font-weight:700; color:#475569; margin-top:2px;">${escHtml(info.handle || key)}</div>
+        <div class="pr-poster-qr">${svgHtml}</div>
+        <div style="font-size:13px; font-weight:800; color:#0f3c6e;">Scan QR to Follow</div>
+        <div style="font-size:9.5px; color:#64748b; margin-top:3px; word-break:break-all;">${escHtml(info.profileUrl || '')}</div>
+      </div>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div style="text-align:center; border-bottom:3px solid #0f3c6e; padding-bottom:12px; margin-bottom:10px;">
+      <img src="./abdm-logo.jpg" alt="ABDM Logo" style="height:52px; width:52px; object-fit:contain; margin-bottom:6px;" onerror="this.style.display='none'">
+      <h1 style="margin:0; font-size:21px; color:#0f3c6e;">Ayushman Bharat Digital Mission</h1>
+      <div style="font-size:13px; font-weight:700; color:#475569; margin-top:2px;">U.T. of Dadra and Nagar Haveli and Daman and Diu</div>
+      <div style="display:inline-block; margin-top:8px; padding:4px 14px; border-radius:999px; background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; font-size:12.5px; font-weight:800;">
+        Follow Official Social Media Channels for Digital Health Updates &amp; IEC
+      </div>
+    </div>
+    <div class="pr-poster-grid">${cardsHtml}</div>
+    <div style="margin-top:18px; text-align:center; font-size:11px; font-weight:700; color:#475569; border-top:1px solid #cbd5e1; padding-top:10px;">
+      Scan any QR code above with your mobile camera to view &amp; follow ABHA, Scan &amp; Share, HPR, HFR &amp; HMIS updates.
+    </div>`;
+  if (typeof window.print === 'function') window.print();
 }
 
 function toggleAdminPanel() {
