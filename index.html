@@ -1790,8 +1790,8 @@
           <i class="fa-solid fa-magnifying-glass"></i>
           <input id="searchInput" type="search" placeholder="Search title, caption, campaign or URL..." oninput="resetAndRenderFeed()">
         </div>
-        <select id="topicFilter" class="select-input" onchange="resetAndRenderFeed()">
-          <option value="All">All Topics (Auto)</option>
+        <select id="topicFilter" class="select-input" onchange="onTopicDropdownChange()">
+          <option value="All">All Topics &amp; Campaigns</option>
           <option value="ABHA">ABHA / Health ID</option>
           <option value="HPR">HPR (Healthcare Professionals)</option>
           <option value="HFR">HFR (Health Facility Registry)</option>
@@ -1801,9 +1801,6 @@
           <option value="Aarogya Setu">Aarogya Setu</option>
           <option value="Health Records / PHR">Health Records / PHR</option>
           <option value="General ABDM / Other">General ABDM / Other</option>
-        </select>
-        <select id="campaignFilter" class="select-input" onchange="resetAndRenderFeed()">
-          <option value="All">All Campaigns</option>
         </select>
         <select id="sortFilter" class="select-input" onchange="resetAndRenderFeed()">
           <option value="newest">Newest First</option>
@@ -2954,18 +2951,18 @@ function openChannelQrModal(key) {
   document.getElementById('previewModal').classList.remove('hidden');
 }
 
-function populateDropdownFilters() {
-  const cSel = document.getElementById('campaignFilter');
-  const prevC = cSel.value;
-  const camps = [...new Set(allPosts.map(p => p.campaign).filter(Boolean))].sort();
-  cSel.innerHTML = '<option value="All">All Campaigns</option>';
-  for (const c of camps) {
-    const opt = document.createElement('option');
-    opt.value = c;
-    opt.textContent = c;
-    cSel.appendChild(opt);
-  }
-  if ([...cSel.options].some(o => o.value === prevC)) cSel.value = prevC;
+const SERIES_TO_TOPIC = {
+  'abha': 'ABHA',
+  'scan-share': 'Scan & Share',
+  'aarogya-setu': 'Aarogya Setu'
+};
+
+function onTopicDropdownChange() {
+  const val = document.getElementById('topicFilter').value;
+  const reverse = { 'ABHA': 'abha', 'Scan & Share': 'scan-share', 'Aarogya Setu': 'aarogya-setu' };
+  selectedSeries = reverse[val] || '';
+  renderSpotlightSeries();
+  resetAndRenderFeed();
 }
 
 function selectPlatformFilter(plat) {
@@ -3009,6 +3006,8 @@ function toggleAnalyticsCharts() {
 
 function selectSeriesSpotlight(key) {
   selectedSeries = (selectedSeries === key) ? '' : (key || '');
+  const tEl = document.getElementById('topicFilter');
+  if (tEl) tEl.value = SERIES_TO_TOPIC[selectedSeries] || 'All';
   renderSpotlightSeries();
   resetAndRenderFeed();
 }
@@ -3104,14 +3103,12 @@ function selectAdminHygieneFilter(mode) {
 function getFilteredPosts(opts = {}) {
   const qEl = document.getElementById('searchInput');
   const tEl = document.getElementById('topicFilter');
-  const cEl = document.getElementById('campaignFilter');
   const sEl = document.getElementById('sortFilter');
   const startEl = document.getElementById('inpStartDate');
   const endEl = document.getElementById('inpEndDate');
 
   const q = (qEl ? qEl.value : '').trim().toLowerCase();
   const topicSel = tEl ? tEl.value : 'All';
-  const camp = cEl ? cEl.value : 'All';
   const sortMode = sEl ? sEl.value : 'newest';
   const startDate = startEl ? startEl.value : '';
   const endDate = endEl ? endEl.value : '';
@@ -3150,7 +3147,6 @@ function getFilteredPosts(opts = {}) {
       if (selectedAdminHygiene === 'general' && inferPrimaryTopic(p) !== 'General ABDM / Other') return false;
     }
 
-    if (camp !== 'All' && p.campaign !== camp) return false;
     if (q) {
       const hay = `${p.title} ${p.caption} ${p.campaign} ${p.platform} ${p.postUrl}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -3559,7 +3555,6 @@ function renderFeed() {
 function refreshAllUI() {
   renderChannelsAndCounts();
   renderSpotlightSeries();
-  populateDropdownFilters();
   renderPublicAnalytics();
   renderAdminLastPostStats();
   renderAdminHygieneStats();
