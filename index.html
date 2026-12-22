@@ -1390,7 +1390,7 @@
           <i class="fa-solid fa-circle-question" style="color:var(--sky);"></i>
           <span class="hide-xs">User Guide</span>
         </button>
-        <button type="button" onclick="printExecutiveReport()" class="btn btn-outline btn-sm" title="Print / Save A4 Executive IEC Summary Report">
+        <button id="executiveReportBtn" type="button" onclick="printExecutiveReport()" class="btn btn-outline btn-sm hidden" title="Print / Save A4 Executive IEC Summary Report">
           <i class="fa-solid fa-file-pdf" style="color:#dc2626;"></i>
           <span class="hide-xs">Executive Report</span>
         </button>
@@ -4586,6 +4586,8 @@ function updateAdminUI(openPanel) {
   document.getElementById('adminLoginBtn').classList.toggle('hidden', isAdminLoggedIn);
   document.getElementById('adminLogoutBtn').classList.toggle('hidden', !isAdminLoggedIn);
   document.getElementById('toggleAdminPanelBtn').classList.toggle('hidden', !isAdminLoggedIn);
+  const execBtn = document.getElementById('executiveReportBtn');
+  if (execBtn) execBtn.classList.toggle('hidden', !isAdminLoggedIn);
   const panel = document.getElementById('adminPanel');
   if (!isAdminLoggedIn) panel.classList.add('hidden');
   else if (openPanel) panel.classList.remove('hidden');
@@ -4594,6 +4596,10 @@ function updateAdminUI(openPanel) {
 }
 
 function printExecutiveReport() {
+  if (!isAdminLoggedIn) {
+    openAdminModal('login');
+    return;
+  }
   const container = document.getElementById('printReportContainer');
   if (!container) return;
 
