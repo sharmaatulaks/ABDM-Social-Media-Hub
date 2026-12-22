@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Study — ABDM Social Media Hub | NHA Inter-State Knowledge Sharing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:ital,wght@1,800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #0f3c6e;
+      --blue: #1d4ed8;
+      --sky: #0284c7;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --soft: #f8fafc;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 13.5px;
+    }
+
+    /* Sticky Action Toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 60, 110, 0.96);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.22);
+    }
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .edit-pill {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.6);
+      color: #a7f3d0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tb-btn {
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .tb-btn:hover { background: rgba(255,255,255,0.24); }
+    .tb-btn-primary { background: #10b981; border-color: #10b981; }
+    .tb-btn-primary:hover { background: #059669; }
+    .tb-btn-pdf { background: #ef4444; border-color: #ef4444; }
+    .tb-btn-pdf:hover { background: #dc2626; }
+
+    /* A4 Document Sheet */
+    .doc-shell {
+      max-width: 960px;
+      margin: 22px auto 40px;
+      background: var(--surface);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.12);
+      border: 1px solid #dbe2ea;
+    }
+
+    .tricolor {
+      height: 5px;
+      background: linear-gradient(90deg, #ff9933 0% 33.33%, #ffffff 33.33% 66.66%, #138808 66.66% 100%);
+    }
+
+    /* Hero Cover Header */
+    .cover {
+      background: linear-gradient(135deg, #0b2c52 0%, #0f3c6e 48%, #0284c7 100%);
+      color: #fff;
+      padding: 28px 34px 26px;
+      position: relative;
+    }
+    .cover-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.18);
+      padding-bottom: 14px;
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 10px;
+      padding: 3px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .brand-org { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #bae6fd; }
+    .brand-ut { font-size: 13.5px; font-weight: 700; color: #fff; }
+    .badge-nha {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.38);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .cover h1 {
+      margin: 0 0 6px;
+      font-size: 27px;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .cover-sub {
+      margin: 0;
+      font-size: 14px;
+      color: #dbeafe;
+      max-width: 780px;
+    }
+    .cover-meta {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      font-size: 11.5px;
+      color: #e0f2fe;
+    }
+    .cover-meta i { color: #7dd3fc; margin-right: 4px; }
+
+    /* Body Padding */
+    .doc-body { padding: 26px 34px 20px; }
+
+    [contenteditable="true"]:hover {
+      outline: 1.5px dashed #93c5fd;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    [contenteditable="true"]:focus {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+      background: #eff6ff;
+      border-radius: 4px;
+    }
+
+    /* Section Headings */
+    .sec { margin-bottom: 24px; break-inside: avoid; }
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin: 0 0 12px;
+    }
+    .sec-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 4px 0 20px;
+    }
+    .kpi-card {
+      background: var(--soft);
+      border: 1px solid #dbe2ea;
+      border-top: 4px solid var(--navy);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .kpi-card.blue { border-top-color: var(--blue); }
+    .kpi-card.green { border-top-color: var(--green); }
+    .kpi-card.amber { border-top-color: var(--amber); }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+    .kpi-card.blue .kpi-val { color: var(--blue); }
+    .kpi-card.green .kpi-val { color: var(--green); }
+    .kpi-card.amber .kpi-val { color: var(--amber); }
+    .kpi-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 4px;
+    }
+
+    /* Two-column cards */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .info-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fff;
+    }
+    .info-box.before { border-left: 4px solid var(--red); background: #fef2f2; }
+    .info-box.after { border-left: 4px solid var(--green); background: #ecfdf5; }
+    .info-box h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .info-box.before h4 { color: #991b1b; }
+    .info-box.after h4 { color: #065f46; }
+    .info-box ul { margin: 0; padding-left: 18px; font-size: 12.5px; }
+    .info-box li { margin-bottom: 5px; }
+
+    /* Charts Row */
+    .chart-grid-3 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .chart-card {
+      border: 1px solid #dbe2ea;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fff;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .chart-card h4 {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      text-align: center;
+    }
+    .chart-wrap { position: relative; height: 210px; width: 100%; max-width: 100%; overflow: hidden; }
+    .chart-wrap canvas { max-width: 100% !important; }
+
+    /* Architecture SVG box */
+    .arch-box {
+      border: 1px solid #dbe2ea;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .arch-box svg { width: 100%; height: auto; display: block; }
+
+    /* Screenshot Upload Slots */
+    .shot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .shot-slot {
+      border: 2px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .shot-slot:hover { border-color: var(--blue); background: #eff6ff; }
+    .shot-slot.has-img { border-style: solid; border-color: #cbd5e1; background: #fff; }
+    .shot-placeholder {
+      padding: 26px 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .shot-placeholder i { font-size: 26px; color: #64748b; margin-bottom: 8px; display: block; }
+    .shot-slot img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: 6px;
+      display: none;
+    }
+    .shot-slot.has-img img { display: block; }
+    .shot-slot.has-img .shot-placeholder { display: none; }
+    .shot-caption {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-top: 7px;
+      padding: 2px 4px;
+    }
+    .shot-clear {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 10px;
+      padding: 3px 7px;
+      cursor: pointer;
+      display: none;
+    }
+    .shot-slot.has-img .shot-clear { display: inline-block; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 6px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    /* Sign-off */
+    .sign-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 12px;
+    }
+    .sign-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 14px 10px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #fff;
+    }
+    .sign-role { font-size: 11px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.04em; }
+    .sign-line { border-top: 1px dashed #64748b; padding-top: 5px; font-size: 11px; color: var(--muted); }
+
+    /* Footer */
+    .doc-footer {
+      border-top: 2px solid #e2e8f0;
+      background: #f8fafc;
+      padding: 12px 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+    }
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .footer-brand img { width: 22px; height: 22px; object-fit: contain; border-radius: 4px; }
+    .aks-creator-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 10px 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0f3c6e 0%, #1d4ed8 100%);
+      border: 1.5px solid rgba(255,255,255,0.95);
+      box-shadow: 0 2px 6px rgba(15, 60, 110, 0.28);
+      color: #fff;
+      font-family: 'Montserrat', 'Inter', sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: 0.08em;
+      cursor: default;
+      position: relative;
+    }
+    .aks-creator-badge::before {
+      content: attr(data-tooltip);
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 8px);
+      background: #0f172a;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      font-style: normal;
+      padding: 5px 10px;
+      border-radius: 7px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+    }
+    .aks-creator-badge:hover::before { opacity: 1; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #065f46;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      display: none;
+      z-index: 999;
+    }
+
+    @page { size: A4 portrait; margin: 8mm; }
+    @media print {
+      body { background: #fff; font-size: 11.2px; line-height: 1.42; }
+      .no-print, .toolbar, .shot-clear, .aks-creator-badge::before { display: none !important; }
+      .doc-shell { margin: 0; max-width: 100%; width: 100%; border: none; box-shadow: none; border-radius: 0; }
+      .cover { padding: 14px 20px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .cover-top { margin-bottom: 10px; padding-bottom: 10px; }
+      .cover h1 { font-size: 22px; }
+      .cover-sub { font-size: 12px; }
+      .cover-meta { margin-top: 8px; }
+      .doc-body { padding: 12px 18px 8px; }
+      .doc-footer { padding: 8px 18px; }
+      .kpi-grid { margin: 2px 0 12px; gap: 8px; }
+      .kpi-card { padding: 8px 10px; }
+      .kpi-val { font-size: 20px; }
+      .sec { margin-bottom: 13px; break-inside: avoid; page-break-inside: avoid; }
+      .sec-title { font-size: 14px; margin: 0 0 8px; padding-bottom: 4px; }
+      .info-box { padding: 9px 12px; }
+      .chart-grid-3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) !important; gap: 10px; }
+      .chart-card { padding: 8px 10px; min-width: 0; overflow: hidden; }
+      .chart-wrap { height: 175px !important; width: 100% !important; }
+      .chart-wrap canvas { width: 100% !important; height: 100% !important; max-width: 100% !important; }
+      .shot-slot { border-style: solid; border-color: #cbd5e1; padding: 6px; }
+      .shot-slot img { max-height: 185px !important; }
+      .sign-box { min-height: 70px; }
+      [contenteditable="true"]:hover, [contenteditable="true"]:focus { outline: none !important; background: transparent !important; }
+      .kpi-card, .info-box, th, .sec-num, .aks-creator-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .two-col, .chart-grid-3, .shot-grid, .sign-grid { grid-template-columns: 1fr; }
+      .cover-top { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Editable Document Toolbar -->
+  <div class="toolbar no-print">
+    <div class="toolbar-left">
+      <i class="fa-solid fa-share-nodes"></i>
+      <span>Editable NHA Case Study &mdash; ABDM Social Media Hub</span>
+      <span class="edit-pill"><i class="fa-solid fa-pen"></i> Click any text to edit</span>
+    </div>
+    <div class="toolbar-actions">
+      <button class="tb-btn tb-btn-primary" type="button" onclick="saveDoc()">
+        <i class="fa-solid fa-floppy-disk"></i> Save Edits
+      </button>
+      <button class="tb-btn" type="button" onclick="resetDoc()">
+        <i class="fa-solid fa-rotate-left"></i> Reset
+      </button>
+      <button class="tb-btn tb-btn-pdf" type="button" onclick="window.print()">
+        <i class="fa-solid fa-file-pdf"></i> Print / Save PDF
+      </button>
+    </div>
+  </div>
+
+  <div class="doc-shell" id="docRoot">
+    <div class="tricolor"></div>
+
+    <!-- Cover Header -->
+    <header class="cover">
+      <div class="cover-top">
+        <div class="brand-row">
+          <img src="abdm-logo.jpg" alt="ABDM Logo" class="brand-logo" onerror="this.style.display='none'" />
+          <div>
+            <div class="brand-org" contenteditable="true">Ayushman Bharat Digital Mission (ABDM)</div>
+            <div class="brand-ut" contenteditable="true">U.T. of Dadra and Nagar Haveli and Daman &amp; Diu</div>
+          </div>
+        </div>
+        <div class="badge-nha" contenteditable="true">
+          NHA Inter-State<br />Knowledge Sharing Case Study
+        </div>
+      </div>
+
+      <h1 contenteditable="true">ABDM Social Media Hub</h1>
+      <p class="cover-sub" contenteditable="true">
+        A Unified, Zero-Cost Digital Outreach Archive &amp; Analytics Portal Consolidating Multi-Platform Citizen Awareness Campaigns with QR-Driven Engagement &amp; Executive Reporting
+      </p>
+
+      <div class="cover-meta">
+        <span contenteditable="true"><i class="fa-solid fa-globe"></i> Live Portal: https://sharmaatulaks.github.io/ABDM-Social-Media-Hub/</span>
+        <span contenteditable="true"><i class="fa-solid fa-location-dot"></i> Submitted by: PMU, ABDM &ndash; DNH &amp; DD</span>
+        <span contenteditable="true"><i class="fa-solid fa-calendar"></i> Archive Span: May 2024 &ndash; Nov 2026</span>
+      </div>
+    </header>
+
+    <div class="doc-body">
+
+      <!-- KPI Strip -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val" contenteditable="true">157</div>
+          <div class="kpi-lbl" contenteditable="true">Archived IEC Posts</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-val" contenteditable="true">4</div>
+          <div class="kpi-lbl" contenteditable="true">Platforms Unified</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-val" contenteditable="true">58</div>
+          <div class="kpi-lbl" contenteditable="true">Videos &amp; Reels (37%)</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-val" contenteditable="true">&#8377;0</div>
+          <div class="kpi-lbl" contenteditable="true">Hosting / Tool Cost</div>
+        </div>
+      </div>
+
+      <!-- Section 1: Executive Summary -->
+      <section class="sec">
+        <h2 class="sec-title"><span class="sec-num">1</span> <span contenteditable="true">Executive Summary</span></h2>
+        <p contenteditable="true" style="margin:0;">
+          Government health missions publish valuable citizen-awareness posts across Facebook, Instagram, LinkedIn, and X — yet these posts quickly disappear down algorithmic feeds, making it hard for leadership, district teams, or citizens to track campaigns, verify posting cadence, or reuse past IEC creatives. The <strong>ABDM Social Media Hub</strong> built by PMU DNH &amp; DD solves this by consolidating <strong>157 historical and ongoing posts (May 2024 – Nov 2026)</strong> into a single searchable, analytics-enabled portal hosted free on <strong>GitHub Pages</strong>, complete with <strong>Scan QR to Follow</strong> cards, cross-post grouping, topic-level coverage charts, and an Admin-only <strong>Executive Summary Report</strong>.
+        </p>
+      </section>
+
+      <!-- Section 2: Before vs After -->
+      <section class="sec">
+        <h2 class="sec-title"><span class="sec-num">2</span> <span contenteditable="true">Challenge (&ldquo;Before&rdquo;) vs. Solution (&ldquo;After&rdquo;)</span></h2>
+        <div class="two-col">
+          <div class="info-box before">
+            <h4><i class="fa-solid fa-circle-xmark"></i> <span contenteditable="true">Before: Scattered Feeds &amp; No Tracking</span></h4>
+            <ul contenteditable="true">
+              <li>Hard to maintain a clean list of posts done by the PMU team as posts get mixed up across platforms over time.</li>
+              <li>Whenever a summary has to be submitted to Higher Authorities, individual posts must be manually searched and compiled again.</li>
+              <li>No clear visibility into topic balance (<strong>ABHA</strong>, <strong>HFR</strong>, <strong>HPR</strong>, <strong>Scan &amp; Share</strong>, <strong>HMIS</strong>, <strong>IEC</strong>) to guide focused outreach.</li>
+              <li>Citizens visiting facilities had no quick scannable QR card to follow official ABDM handles.</li>
+            </ul>
+          </div>
+          <div class="info-box after">
+            <h4><i class="fa-solid fa-circle-check"></i> <span contenteditable="true">After: Unified Hub &amp; Live Analytics</span></h4>
+            <ul contenteditable="true">
+              <li>Keeps track of all <strong>157 posts at one single place</strong> — organized <strong>Handle-wise</strong>, <strong>Topic-wise</strong>, and <strong>Type-wise</strong> (Poster vs. Video/Reel).</li>
+              <li>Enables the PMU team to monitor topic coverage and plan <strong>extensive, targeted IEC campaigns within a defined time frame</strong>.</li>
+              <li><strong>Cross-Post Grouping</strong> prevents duplicate counting when the same creative appears on multiple platforms.</li>
+              <li>Built-in <strong>Scan QR to Follow</strong> cards, printable <strong>4-QR A4 Poster</strong>, and Admin-only <strong>Executive Report (PDF)</strong> for Higher Authorities.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Architecture Diagram -->
+      <section class="sec">
+        <h2 class="sec-title"><span class="sec-num">3</span> <span contenteditable="true">Data Pipeline &amp; Architecture</span></h2>
+        <div class="arch-box">
+          <svg viewBox="0 0 880 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ABDM Social Media Hub Architecture">
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+              </marker>
+            </defs>
+            <rect x="16" y="34" width="180" height="106" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+            <text x="106" y="64" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="800" fill="#0f3c6e">1. Social Platforms</text>
+            <text x="106" y="86" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#334155">Facebook (88) &bull; Instagram (56)</text>
+            <text x="106" y="103" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#334155">X / Twitter (7) &bull; LinkedIn (6)</text>
+            <text x="106" y="121" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#1d4ed8">Exports &amp; Post Links</text>
+
+            <line x1="196" y1="87" x2="244" y2="87" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr2)" />
+
+            <rect x="249" y="34" width="180" height="106" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+            <text x="339" y="64" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="800" fill="#065f46">2. Excel Repository</text>
+            <text x="339" y="86" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#334155">data/social_posts.xlsx</text>
+            <text x="339" y="103" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#334155">Date, Platform, Caption, URL</text>
+            <text x="339" y="121" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#059669">Simple &amp; Auditable</text>
+
+            <line x1="429" y1="87" x2="477" y2="87" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr2)" />
+
+            <rect x="482" y="34" width="180" height="106" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="2" />
+            <text x="572" y="64" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="800" fill="#075985">3. Smart Hub Engine</text>
+            <text x="572" y="86" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#334155">Auto Topic Classification</text>
+            <text x="572" y="103" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#334155">Cross-Post Deduplication</text>
+            <text x="572" y="121" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#0284c7">Chart.js + QR Generator</text>
+
+            <line x1="662" y1="87" x2="710" y2="87" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr2)" />
+
+            <rect x="715" y="34" width="149" height="106" rx="12" fill="#fefce8" stroke="#d97706" stroke-width="2" />
+            <text x="789" y="64" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="800" fill="#92400e">4. Outputs</text>
+            <text x="789" y="86" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#334155">Public Archive Portal</text>
+            <text x="789" y="103" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#334155">4-QR Follow Poster (A4)</text>
+            <text x="789" y="121" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#b45309">Admin Executive PDF</text>
+
+            <text x="440" y="168" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#64748b">Single-File Web App (HTML/CSS/JS) &bull; Zero Backend Servers &bull; Hosted Free on GitHub Pages</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Section 4: Data & Analytics -->
+      <section class="sec">
+        <h2 class="sec-title"><span class="sec-num">4</span> <span contenteditable="true">Outreach Analytics &amp; Verified Metrics (n = 157 Posts)</span></h2>
+        <div class="chart-grid-3">
+          <div class="chart-card">
+            <h4 contenteditable="true">Platform Distribution (n = 157)</h4>
+            <div class="chart-wrap"><canvas id="smPlatChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h4 contenteditable="true">Campaign / Topic Coverage</h4>
+            <div class="chart-wrap"><canvas id="smTopicChart"></canvas></div>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="chart-card">
+            <h4 contenteditable="true">Format Breakdown: Static Posters vs. Videos/Reels</h4>
+            <div class="chart-wrap" style="height:125px;"><canvas id="smFormatChart"></canvas></div>
+          </div>
+        </div>
+        <p contenteditable="true" style="font-size:12px; color:var(--muted); margin:10px 0 0;">
+          <strong>Key Observation:</strong> Between <strong>May 2024 and Nov 2026</strong>, Facebook (<strong>56.1%</strong>) and Instagram (<strong>35.7%</strong>) accounted for <strong>91.7%</strong> of total posts. General IEC (77), ABHA (38), ABDM (18), and Scan &amp; Share (12) lead thematic coverage, while targeted gaps in HFR (3), HPR (1), and Aarogya Setu (1) are immediately visible to guide future content planning.
+        </p>
+      </section>
+
+      <!-- Section 5: Screenshots Showcase -->
+      <section class="sec">
+        <h2 class="sec-title"><span class="sec-num">5</span> <span contenteditable="true">Platform Screenshots (Click Box to Insert / Replace)</span></h2>
+        <div class="shot-grid">
+          <div class="shot-slot has-img" onclick="triggerUpload(this)">
+            <input type="file" accept="image/*" hidden onchange="loadScreenshot(this)" />
+            <button type="button" class="shot-clear no-print" onclick="clearScreenshot(event, this)">Remove</button>
+            <div class="shot-placeholder">
+              <i class="fa-solid fa-chart-pie"></i>
+              <strong>Click to upload Screenshot 1</strong><br />Public Hub KPIs, Charts &amp; QR Cards
+            </div>
+            <img src="case_study_assets/sm_home.jpg" alt="Social Media Hub Overview Screenshot" />
+            <div class="shot-caption" contenteditable="true" onclick="event.stopPropagation()">Fig 1: Unified Social Media Hub — KPI Cards, QR Codes &amp; Charts</div>
+          </div>
+          <div class="shot-slot has-img" onclick="triggerUpload(this)">
+            <input type="file" accept="image/*" hidden onchange="loadScreenshot(this)" />
+            <button type="button" class="shot-clear no-print" onclick="clearScreenshot(event, this)">Remove</button>
+            <div class="shot-placeholder">
+              <i class="fa-solid fa-qrcode"></i>
+              <strong>Click to upload Screenshot 2</strong><br />4-QR Follow Poster / Admin Executive Report
+            </div>
+            <img src="case_study_assets/sm_qr_exec_collage.jpg" alt="4-QR Poster and Executive Summary Collage" />
+            <div class="shot-caption" contenteditable="true" onclick="event.stopPropagation()">Fig 2: Printable 4-QR Follow Poster &amp; Admin Executive Summary Report</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Key Learnings & Future Roadmap -->
+      <section class="sec">
+        <h2 class="sec-title"><span class="sec-num">6</span> <span contenteditable="true">Key Learnings &amp; Future Roadmap</span></h2>
+        <div class="two-col">
+          <div class="info-box">
+            <h4 style="color:var(--navy);"><i class="fa-solid fa-lightbulb" style="color:var(--amber);"></i> <span contenteditable="true">Key Learnings</span></h4>
+            <ul contenteditable="true">
+              <li>Visual topic-coverage charts immediately expose under-communicated modules (e.g., HFR, HPR) so PMUs can plan balanced campaigns.</li>
+              <li>Keeping <strong>Executive Report</strong> and <strong>Last Posting Date</strong> inside Admin Login supports internal monitoring without external pressure.</li>
+              <li>Excel-backed storage makes ongoing updates effortless for non-developer PMU teams.</li>
+            </ul>
+          </div>
+          <div class="info-box">
+            <h4 style="color:var(--navy);"><i class="fa-solid fa-road" style="color:var(--blue);"></i> <span contenteditable="true">Planned Enhancements</span></h4>
+            <ul contenteditable="true">
+              <li>Engagement metrics import (reach, likes, shares) alongside post count tracking.</li>
+              <li>One-click monthly comparison deck export for State Steering Committee reviews.</li>
+              <li>Direct integration link with the <strong>ABDM IEC Display Board</strong> for offline-to-online synergy.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7: Sign-off -->
+      <section class="sec" style="margin-bottom:8px;">
+        <h2 class="sec-title"><span class="sec-num">7</span> <span contenteditable="true">Submission &amp; Sign-Off</span></h2>
+        <div class="sign-grid">
+          <div class="sign-box">
+            <div class="sign-role" contenteditable="true">Prepared &amp; Presented By</div>
+            <div class="sign-line" contenteditable="true">Name &amp; Designation</div>
+          </div>
+          <div class="sign-box">
+            <div class="sign-role" contenteditable="true">Reviewed By</div>
+            <div class="sign-line" contenteditable="true">Name &amp; Designation</div>
+          </div>
+          <div class="sign-box">
+            <div class="sign-role" contenteditable="true">Submitted To</div>
+            <div class="sign-line" contenteditable="true">National Health Authority (NHA)</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="doc-footer">
+      <div class="footer-brand">
+        <img src="abdm-logo.jpg" alt="ABDM Logo" onerror="this.style.display='none'" />
+        <span contenteditable="true">Developed by: PMU ABDM, DNH and DD</span>
+      </div>
+      <span class="aks-creator-badge no-print" data-tooltip="Designed &amp; Built by Atul Kumar Sharma" title="Designed &amp; Built by Atul Kumar Sharma">AKS</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">Edits saved in browser!</div>
+
+  <script>
+    const STORE_KEY = 'abdm_sm_hub_case_study_v5';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => { t.style.display = 'none'; }, 2400);
+    }
+
+    function renderCharts() {
+      const commonOpt = {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 11 }, boxWidth: 12 } }
+        }
+      };
+
+      const c1 = document.getElementById('smPlatChart');
+      if (c1 && window.Chart) {
+        new Chart(c1, {
+          type: 'doughnut',
+          data: {
+            labels: ['Facebook (88)', 'Instagram (56)', 'X (7)', 'LinkedIn (6)'],
+            datasets: [{
+              data: [88, 56, 7, 6],
+              backgroundColor: ['#1d4ed8', '#e11d48', '#0f172a', '#0284c7'],
+              borderColor: '#ffffff',
+              borderWidth: 2
+            }]
+          },
+          options: { ...commonOpt, cutout: '56%' }
+        });
+      }
+
+      const c2 = document.getElementById('smTopicChart');
+      if (c2 && window.Chart) {
+        new Chart(c2, {
+          type: 'bar',
+          data: {
+            labels: ['IEC', 'ABHA', 'ABDM', 'Scan & Share', 'HMIS', 'HFR', 'HPR', 'Aarogya Setu'],
+            datasets: [{
+              label: 'Posts',
+              data: [77, 38, 18, 12, 7, 3, 1, 1],
+              backgroundColor: ['#0f3c6e', '#1d4ed8', '#0284c7', '#059669', '#d97706', '#7c3aed', '#0891b2', '#64748b'],
+              borderRadius: 5
+            }]
+          },
+          options: {
+            ...commonOpt,
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, ticks: { font: { size: 10.5 } }, grid: { color: '#e2e8f0' } },
+              y: { ticks: { font: { size: 10.5, weight: '600' } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      const c3 = document.getElementById('smFormatChart');
+      if (c3 && window.Chart) {
+        new Chart(c3, {
+          type: 'bar',
+          data: {
+            labels: ['Posters / Photos (63%)', 'Videos & Reels (37%)'],
+            datasets: [{
+              label: 'Posts',
+              data: [99, 58],
+              backgroundColor: ['#0f3c6e', '#059669'],
+              borderRadius: 6,
+              barThickness: 26
+            }]
+          },
+          options: {
+            ...commonOpt,
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, max: 150, ticks: { font: { size: 11 } }, grid: { color: '#e2e8f0' } },
+              y: { ticks: { font: { size: 11, weight: '700' } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    function triggerUpload(slot) {
+      const inp = slot.querySelector('input[type="file"]');
+      if (inp) inp.click();
+    }
+
+    function loadScreenshot(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const slot = input.closest('.shot-slot');
+        slot.querySelector('img').src = e.target.result;
+        slot.classList.add('has-img');
+        showToast('Screenshot embedded! Click "Save Edits" to keep it.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearScreenshot(ev, btn) {
+      ev.stopPropagation();
+      const slot = btn.closest('.shot-slot');
+      slot.querySelector('img').src = '';
+      slot.querySelector('input[type="file"]').value = '';
+      slot.classList.remove('has-img');
+    }
+
+    function addRow(tableId) {
+      const tbody = document.querySelector(`#${tableId} tbody`);
+      if (!tbody) return;
+      const n = tbody.querySelectorAll('tr').length + 1;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><strong>Step ${n}</strong></td><td>New Activity</td><td>Describe requirements or action for States/UTs.</td><td>5 min</td>`;
+      tbody.appendChild(tr);
+      showToast('Added new step row!');
+    }
+
+    function saveDoc() {
+      const clone = document.getElementById('docRoot').cloneNode(true);
+      clone.querySelectorAll('canvas').forEach(cv => { cv.outerHTML = `<canvas id="${cv.id}"></canvas>`; });
+      try {
+        localStorage.setItem(STORE_KEY, clone.innerHTML);
+        showToast('All edits & screenshots saved in browser!');
+      } catch (e) {
+        showToast('Edits too large for browser storage (use Print → Save PDF).');
+      }
+    }
+
+    function resetDoc() {
+      if (!confirm('Reset this case study back to the original template?')) return;
+      localStorage.removeItem(STORE_KEY);
+      location.reload();
+    }
+
+    (function init() {
+      try {
+        const saved = localStorage.getItem(STORE_KEY);
+        if (saved) document.getElementById('docRoot').innerHTML = saved;
+      } catch (_) {}
+      renderCharts();
+    })();
+    window.addEventListener('beforeprint', () => {
+      if (window.Chart && Chart.instances) {
+        Object.values(Chart.instances).forEach(ch => ch.resize());
+      }
+    });
+  </script>
+</body>
+</html>
