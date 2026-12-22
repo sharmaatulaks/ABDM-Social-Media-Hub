@@ -1394,6 +1394,10 @@
           <i class="fa-solid fa-file-pdf" style="color:#dc2626;"></i>
           <span class="hide-xs">Executive Report</span>
         </button>
+        <a id="caseStudyBtn" href="ABDM_Social_Media_Hub_Case_Study.html" target="_blank" rel="noopener" class="btn btn-outline btn-sm hidden" style="text-decoration:none;" title="Open Editable NHA Case Study">
+          <i class="fa-solid fa-book-open" style="color:#1d4ed8;"></i>
+          <span class="hide-xs">Case Study</span>
+        </a>
         <button type="button" onclick="printQrFollowPoster()" class="btn btn-outline btn-sm" title="Print 4-in-1 Official Follow-Us QR Poster (A4)">
           <i class="fa-solid fa-qrcode" style="color:var(--navy);"></i>
           <span class="hide-xs">4-QR Poster</span>
@@ -4588,6 +4592,8 @@ function updateAdminUI(openPanel) {
   document.getElementById('toggleAdminPanelBtn').classList.toggle('hidden', !isAdminLoggedIn);
   const execBtn = document.getElementById('executiveReportBtn');
   if (execBtn) execBtn.classList.toggle('hidden', !isAdminLoggedIn);
+  const caseBtn = document.getElementById('caseStudyBtn');
+  if (caseBtn) caseBtn.classList.toggle('hidden', !isAdminLoggedIn);
   const panel = document.getElementById('adminPanel');
   if (!isAdminLoggedIn) panel.classList.add('hidden');
   else if (openPanel) panel.classList.remove('hidden');
