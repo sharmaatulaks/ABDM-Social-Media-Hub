@@ -8,7 +8,7 @@
  *   - Same-origin app shell (index.html, icons, manifest, data/social_posts.xlsx): Network-First,
  *     fall back to cached copy instantly if offline.
  */
-const CACHE_NAME = 'abdm-social-hub-v6';
+const CACHE_NAME = 'abdm-social-hub-v7';
 const APP_SHELL = [
   './',
   './index.html',

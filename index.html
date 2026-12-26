@@ -5928,34 +5928,93 @@ function downloadSocialHandlesA4(format = 'png') {
 }
 
 function downloadHubQrPng() {
-  if (!activeHubQrSvg) return;
   const st = document.getElementById('qrViewStatus');
-  const img = new Image();
-  const svgBlob = new Blob([activeHubQrSvg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="520" ')], { type: 'image/svg+xml;charset=utf-8' });
-  const blobUrl = URL.createObjectURL(svgBlob);
-  img.onload = () => {
-    const c = document.createElement('canvas');
-    c.width = 620; c.height = 740;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
-    ctx.strokeStyle = '#0f3c6e'; ctx.lineWidth = 10; ctx.strokeRect(16, 16, c.width - 32, c.height - 32);
-    ctx.fillStyle = '#0f3c6e'; ctx.font = 'bold 26px system-ui, Segoe UI, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('ABDM Social Media Hub', 310, 72);
-    ctx.fillStyle = '#475569'; ctx.font = '600 17px system-ui, Segoe UI, sans-serif';
-    ctx.fillText('U.T. of Dadra & Nagar Haveli and Daman & Diu', 310, 104);
-    ctx.drawImage(img, 70, 130, 480, 480);
-    ctx.fillStyle = '#0f3c6e'; ctx.font = 'bold 21px system-ui, Segoe UI, sans-serif';
-    ctx.fillText('Scan to Open & Save to Home Screen', 310, 652);
-    ctx.fillStyle = '#64748b'; ctx.font = '14px system-ui, Segoe UI, sans-serif';
-    ctx.fillText(WA_HUB_URL.slice(0, 68), 310, 688);
-    URL.revokeObjectURL(blobUrl);
+  if (typeof qrcode === 'undefined') {
+    if (st) st.textContent = 'QR library unavailable — check internet connection.';
+    return;
+  }
+  const url = activeQrCopyUrl || WA_HUB_URL;
+  const W = 1000, H = 1220;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+
+  const renderCard = (logoImg) => {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    // Tricolor top bar
+    const g = ctx.createLinearGradient(0, 0, W, 0);
+    g.addColorStop(0, '#f97316');
+    g.addColorStop(0.5, '#0284c7');
+    g.addColorStop(1, '#059669');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, 16);
+
+    // Crisp outer border
+    drawRoundRect_(ctx, 26, 36, W - 52, H - 62, 34);
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = '#0f3c6e';
+    ctx.stroke();
+
+    let y = 78;
+    if (logoImg) {
+      const ls = 104;
+      ctx.drawImage(logoImg, (W - ls) / 2, y, ls, ls);
+      y += ls + 26;
+    } else {
+      y += 16;
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f3c6e';
+    ctx.font = 'bold 42px system-ui, Segoe UI, Arial, sans-serif';
+    ctx.fillText('ABDM Social Media Hub', W / 2, y + 32);
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '600 24px system-ui, Segoe UI, Arial, sans-serif';
+    ctx.fillText('U.T. of Dadra & Nagar Haveli and Daman & Diu', W / 2, y + 70);
+
+    // Sharp QR matrix directly on canvas (zero SVG-to-blob failures!)
+    const qrSize = 560;
+    const qx = (W - qrSize) / 2;
+    const qy = y + 114;
+    drawRoundRect_(ctx, qx - 22, qy - 22, qrSize + 44, qrSize + 44, 24);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.stroke();
+    drawQrModules_(ctx, url, qx, qy, qrSize);
+
+    ctx.fillStyle = '#0f3c6e';
+    ctx.font = 'bold 34px system-ui, Segoe UI, Arial, sans-serif';
+    ctx.fillText('Scan Once to Open & Save App', W / 2, qy + qrSize + 86);
+
+    ctx.fillStyle = '#334155';
+    ctx.font = '600 24px system-ui, Segoe UI, Arial, sans-serif';
+    ctx.fillText('Instagram  •  Facebook  •  X  •  LinkedIn', W / 2, qy + qrSize + 130);
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '500 20px system-ui, Segoe UI, Arial, sans-serif';
+    ctx.fillText(url.replace(/^https?:\/\//, ''), W / 2, qy + qrSize + 174);
+
     const a = document.createElement('a');
     a.download = 'ABDM_Social_Media_Hub_QR.png';
     a.href = c.toDataURL('image/png');
+    document.body.appendChild(a);
     a.click();
-    if (st) st.textContent = 'QR PNG downloaded!';
+    a.remove();
+    if (st) st.textContent = 'Hub QR PNG downloaded! ✅';
   };
-  img.src = blobUrl;
+
+  const logo = new Image();
+  let done = false;
+  const finish = img => { if (done) return; done = true; try { renderCard(img); } catch (e) { renderCard(null); } };
+  logo.onload = () => finish(logo);
+  logo.onerror = () => finish(null);
+  setTimeout(() => finish(null), 1200);
+  logo.src = './abdm-logo.jpg';
 }
 
 function printQrFollowPoster() {
