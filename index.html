@@ -1466,6 +1466,9 @@
           <button type="button" onclick="exportPostsExcel()" class="btn btn-success btn-sm">
             <i class="fa-solid fa-download"></i> Download Excel for GitHub
           </button>
+          <button type="button" onclick="openWhatsAppShareForLatestDate()" class="btn btn-sm" style="background:#16a34a; color:#fff; border:1px solid #15803d;" title="Bundle all posts from today / latest date into one WhatsApp message">
+            <i class="fa-brands fa-whatsapp"></i> Share Latest Date
+          </button>
           <button type="button" onclick="openAdminModal('reset')" class="btn btn-outline btn-sm">
             <i class="fa-solid fa-key"></i> Password
           </button>
@@ -2084,6 +2087,63 @@
   </div>
 </div>
 
+<!-- ══════════════════════════════════════════════════════ WHATSAPP MULTI-PLATFORM SHARE MODAL (ADMIN) -->
+<div id="waShareModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeWaShareModal()">
+  <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="waShareModalTitle">
+    <div class="modal-head">
+      <h3 id="waShareModalTitle" class="modal-title">
+        <i class="fa-brands fa-whatsapp" style="color:#16a34a; font-size:19px;"></i>
+        <span>Share on WhatsApp (Multi-Platform Message)</span>
+      </h3>
+      <button type="button" onclick="closeWaShareModal()" class="btn btn-outline btn-sm" style="min-height:30px; padding:4px 9px;">✕</button>
+    </div>
+    <div class="modal-body" style="font-size:12.5px; color:#334155;">
+      <div id="waShareSummary" style="margin-bottom:8px; font-weight:700; color:var(--navy);"></div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; background:#f0fdf4; border:1px solid #86efac; border-radius:10px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="font-weight:800; color:#166534;">Caption:</span>
+          <select id="waCaptionMode" class="select-input" style="min-height:30px; padding:3px 8px; font-size:12px;" onchange="rebuildWhatsAppMessage()">
+            <option value="full" selected>Full Caption (Instagram first)</option>
+            <option value="short">Short Summary (3 lines)</option>
+            <option value="none">No Caption (Links only)</option>
+          </select>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+          <label style="display:inline-flex; align-items:center; gap:5px; font-weight:700; cursor:pointer;">
+            <input id="waCleanUrlsChk" type="checkbox" checked onchange="rebuildWhatsAppMessage()"> Clean URLs
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:5px; font-weight:700; cursor:pointer;">
+            <input id="waIncludeHubChk" type="checkbox" checked onchange="rebuildWhatsAppMessage()"> Include Hub link
+          </label>
+        </div>
+      </div>
+      <label class="field-label" for="waMessageText">Editable WhatsApp Message <span style="font-weight:500; color:#64748b;">(Edit anything below before copying or sending)</span></label>
+      <textarea id="waMessageText" class="textarea-input" style="min-height:240px; font-family:inherit; font-size:12.5px; line-height:1.5; white-space:pre-wrap;" spellcheck="false"></textarea>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:12px;">
+        <span id="waCopyStatus" style="font-size:12px; font-weight:800; color:#16a34a;"></span>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" onclick="closeWaShareModal()" class="btn btn-outline btn-sm">Close</button>
+          <button type="button" id="waCopyBtn" onclick="copyWhatsAppMessage()" class="btn btn-primary btn-sm">
+            <i class="fa-regular fa-copy"></i> Copy Message
+          </button>
+          <button type="button" onclick="openInWhatsApp()" class="btn btn-sm" style="background:#16a34a; color:#fff; border:1px solid #15803d;">
+            <i class="fa-brands fa-whatsapp"></i> Open in WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Admin Multi-Select WhatsApp Bar -->
+<div id="waSelectBar" class="hidden" style="position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:900; background:#0b3558; color:#fff; padding:10px 16px; border-radius:999px; box-shadow:0 10px 28px rgba(15,23,42,0.32); display:flex; align-items:center; gap:12px; font-size:13px; font-weight:700;">
+  <span><i class="fa-brands fa-whatsapp" style="color:#4ade80;"></i> <span id="waSelCount">0</span> post(s) selected</span>
+  <button type="button" onclick="openWhatsAppShareForSelected()" class="btn btn-sm" style="background:#16a34a; color:#fff; border:1px solid #15803d; border-radius:999px;">
+    <i class="fa-brands fa-whatsapp"></i> Bundle &amp; Share
+  </button>
+  <button type="button" onclick="clearWaSelection()" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3); border-radius:999px;">Clear</button>
+</div>
+
 <!-- ══════════════════════════════════════════════════════ EDIT POST MODAL (ADMIN) -->
 <div id="editPostModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEditPostModal()">
   <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="editPostModalTitle">
@@ -2222,6 +2282,9 @@ const SHEET_SYNC_KEY_SESSION  = 'abdm_social_sheet_sync_key_v1';
 const SHEET_AUTO_SYNC_KEY     = 'abdm_social_sheet_auto_sync_v1';
 let sheetAutoPushTimer        = null;
 let sheetIsConnected          = false;
+let lastRenderedGroups        = [];
+let selectedWaUrls            = new Set();
+let activeWaShareGroups       = [];
 
 const DEFAULT_FALLBACK_POSTS = [
   {
@@ -3139,6 +3202,235 @@ function closeSheetGuideModal() {
   document.getElementById('sheetGuideModal').classList.add('hidden');
 }
 
+// =====================================================================
+// ADMIN WHATSAPP MULTI-PLATFORM SHARE BUILDER
+// =====================================================================
+const WA_HUB_URL = 'https://sharmaatulaks.github.io/ABDM-Social-Media-Hub/';
+const WA_PLATFORM_ORDER = { Instagram: 1, Facebook: 2, X: 3, LinkedIn: 4 };
+const WA_PLATFORM_LABEL = {
+  Instagram: '📸 Instagram',
+  Facebook:  '📘 Facebook',
+  X:         '𝕏 X (Twitter)',
+  LinkedIn:  '💼 LinkedIn'
+};
+
+function cleanUrlForWhatsApp(rawUrl, shouldClean) {
+  const s = String(rawUrl || '').trim();
+  if (!shouldClean || !s) return s;
+  try {
+    const u = new URL(s);
+    const keepParams = new Set(['id', 'v', 'story_fbid']);
+    const next = new URLSearchParams();
+    u.searchParams.forEach((val, key) => {
+      if (keepParams.has(key.toLowerCase())) next.append(key, val);
+    });
+    u.search = next.toString() ? '?' + next.toString() : '';
+    return u.toString();
+  } catch (e) {
+    return s;
+  }
+}
+
+function cleanCaptionForWhatsApp(rawCap, mode) {
+  if (mode === 'none') return '';
+  let txt = String(rawCap || '')
+    .replace(/_x000d_/gi, '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    // Remove common Facebook copy-paste footer noise
+    .replace(/\n?\s*See less\s*\nComments\s*\nNo comments yet\s*\nBe the first to comment\.?\s*$/i, '')
+    .replace(/\s*See less\s*$/i, '')
+    // Convert Markdown **bold** into WhatsApp *bold*
+    .replace(/\*\*([^*\n]+)\*\*/g, '*$1*')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  if (!txt) return '';
+  if (mode === 'short') {
+    const lines = txt.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 3);
+    let summary = lines.join('\n');
+    if (summary.length > 260) summary = summary.slice(0, 257).trimEnd() + '…';
+    else if (txt.split('\n').filter(l => l.trim()).length > 3) summary += '…';
+    return summary;
+  }
+  return txt;
+}
+
+function pickPreferredCaptionItem(items) {
+  // Prioritize Instagram first (as posted first with the full caption!), then FB, LI, X, else longest
+  const withCap = items.filter(it => String(it.caption || '').trim().length > 0);
+  if (!withCap.length) return items[0];
+  const ig = withCap.find(it => it.platform === 'Instagram');
+  if (ig) return ig;
+  const fb = withCap.find(it => it.platform === 'Facebook');
+  if (fb) return fb;
+  const li = withCap.find(it => it.platform === 'LinkedIn');
+  if (li) return li;
+  return withCap.slice().sort((a, b) => String(b.caption || '').length - String(a.caption || '').length)[0];
+}
+
+function buildWhatsAppGroupBlock(grp, capMode, cleanUrls) {
+  const sortedItems = grp.items.slice().sort((a, b) =>
+    (WA_PLATFORM_ORDER[a.platform] || 9) - (WA_PLATFORM_ORDER[b.platform] || 9)
+  );
+  const capSource = pickPreferredCaptionItem(sortedItems);
+  const titleSource = sortedItems.find(it => it.platform === 'Instagram' && it.title) || grp.lead;
+  const rawTitle = String(titleSource.title || grp.lead.title || 'ABDM Update')
+    .replace(/\*\*([^*\n]+)\*\*/g, '*$1*')
+    .replace(/_x000d_/gi, '')
+    .trim();
+  const camp = String(grp.lead.campaign || '').trim();
+  const dt = grp.lead.dateIso ? formatDisplayDate(grp.lead.dateIso) : '';
+  const metaParts = [camp, dt].filter(Boolean);
+
+  const lines = [`*${rawTitle}*`];
+  if (metaParts.length) lines.push(`_${metaParts.join(' • ')}_`);
+
+  const capTxt = cleanCaptionForWhatsApp(capSource ? capSource.caption : '', capMode);
+  if (capTxt) {
+    lines.push('');
+    lines.push(capTxt);
+  }
+
+  lines.push('');
+  lines.push(sortedItems.length > 1 ? '*Watch / View on your preferred platform:*' : '*View post:*');
+  const seenUrls = new Set();
+  sortedItems.forEach(it => {
+    const cleanU = cleanUrlForWhatsApp(it.postUrl, cleanUrls);
+    if (!cleanU || seenUrls.has(cleanU)) return;
+    seenUrls.add(cleanU);
+    lines.push(`${WA_PLATFORM_LABEL[it.platform] || it.platform}: ${cleanU}`);
+  });
+  return lines.join('\n');
+}
+
+function openWhatsAppShareModal(groups, summaryLabel) {
+  if (!isAdminLoggedIn || !groups || !groups.length) return;
+  activeWaShareGroups = groups;
+  const sumEl = document.getElementById('waShareSummary');
+  const totalPosts = groups.reduce((s, g) => s + g.items.length, 0);
+  if (sumEl) sumEl.textContent = summaryLabel || `${groups.length} topic(s) • ${totalPosts} platform link(s) ready to share`;
+  document.getElementById('waCopyStatus').textContent = '';
+  document.getElementById('waShareModal').classList.remove('hidden');
+  rebuildWhatsAppMessage();
+}
+
+function rebuildWhatsAppMessage() {
+  const capMode   = document.getElementById('waCaptionMode')?.value || 'full';
+  const cleanUrls = Boolean(document.getElementById('waCleanUrlsChk')?.checked);
+  const incHub    = Boolean(document.getElementById('waIncludeHubChk')?.checked);
+
+  const blocks = activeWaShareGroups.map(grp => buildWhatsAppGroupBlock(grp, capMode, cleanUrls));
+  let msg = blocks.join('\n\n━━━━━━━━━━━━━━━\n\n');
+  const footer = [];
+  if (incHub) footer.push(`🌐 View all updates: ${WA_HUB_URL}`);
+  footer.push('— *ABDM | U.T. of Dadra & Nagar Haveli and Daman & Diu*');
+  msg += '\n\n' + footer.join('\n');
+
+  document.getElementById('waMessageText').value = msg;
+  document.getElementById('waCopyStatus').textContent = '';
+}
+
+function closeWaShareModal() {
+  const el = document.getElementById('waShareModal');
+  if (el) el.classList.add('hidden');
+}
+
+function openWhatsAppShareByIndex(grpIdx) {
+  if (!isAdminLoggedIn) return;
+  const grp = lastRenderedGroups[grpIdx];
+  if (!grp) return;
+  // If single view only showed 1 post, also auto-include matching cross-posted platforms!
+  let items = grp.items.slice();
+  if (items.length === 1) {
+    const matches = findMatchingCrossPosts(items[0]);
+    if (matches.length) {
+      const seen = new Set(items.map(x => x.postUrl));
+      matches.forEach(m => { if (!seen.has(m.postUrl)) { seen.add(m.postUrl); items.push(m); } });
+    }
+  }
+  const hasIg = items.some(it => it.platform === 'Instagram' && String(it.caption || '').trim());
+  openWhatsAppShareModal(
+    [{ lead: grp.lead, items }],
+    `Bundled ${items.length} platform link(s)${hasIg ? ' • Full caption pulled from Instagram ✅' : ''}`
+  );
+}
+
+function openWhatsAppShareForLatestDate() {
+  if (!isAdminLoggedIn) return;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  let targetDate = allPosts.some(p => p.dateIso === todayIso) ? todayIso : '';
+  if (!targetDate) {
+    const dates = allPosts.map(p => p.dateIso).filter(Boolean).sort().reverse();
+    targetDate = dates[0] || '';
+  }
+  if (!targetDate) return;
+  const posts = allPosts.filter(p => p.dateIso === targetDate);
+  const groups = groupCrossPostedPosts(posts);
+  openWhatsAppShareModal(groups, `All posts from ${formatDisplayDate(targetDate)} (${posts.length} platform links in ${groups.length} topic(s))`);
+}
+
+function updateWaSelectBar() {
+  const bar = document.getElementById('waSelectBar');
+  const cnt = document.getElementById('waSelCount');
+  if (!bar || !cnt) return;
+  if (!isAdminLoggedIn || selectedWaUrls.size === 0) {
+    bar.classList.add('hidden');
+  } else {
+    cnt.textContent = selectedWaUrls.size;
+    bar.classList.remove('hidden');
+  }
+}
+
+function toggleWaSelect(encodedUrl, checked) {
+  const url = decodeURIComponent(encodedUrl);
+  if (checked) selectedWaUrls.add(url);
+  else selectedWaUrls.delete(url);
+  updateWaSelectBar();
+}
+
+function clearWaSelection() {
+  selectedWaUrls.clear();
+  updateWaSelectBar();
+  renderFeed();
+}
+
+function openWhatsAppShareForSelected() {
+  if (!isAdminLoggedIn || selectedWaUrls.size === 0) return;
+  const chosen = [];
+  const seen = new Set();
+  allPosts.forEach(p => {
+    if (!selectedWaUrls.has(p.postUrl) || seen.has(p.postUrl)) return;
+    seen.add(p.postUrl);
+    chosen.push(p);
+    findMatchingCrossPosts(p).forEach(m => {
+      if (!seen.has(m.postUrl)) { seen.add(m.postUrl); chosen.push(m); }
+    });
+  });
+  const groups = groupCrossPostedPosts(chosen);
+  openWhatsAppShareModal(groups, `Selected bundle: ${groups.length} topic(s) • ${chosen.length} platform link(s)`);
+}
+
+async function copyWhatsAppMessage() {
+  const ta = document.getElementById('waMessageText');
+  const st = document.getElementById('waCopyStatus');
+  if (!ta) return;
+  try {
+    await navigator.clipboard.writeText(ta.value);
+  } catch (e) {
+    ta.select();
+    document.execCommand('copy');
+  }
+  if (st) st.textContent = 'Copied! Paste into WhatsApp Web or any group ✅';
+  setTimeout(() => { if (st) st.textContent = ''; }, 4000);
+}
+
+function openInWhatsApp() {
+  const ta = document.getElementById('waMessageText');
+  if (!ta) return;
+  const url = `https://wa.me/?text=${encodeURIComponent(ta.value)}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 async function testAndSaveSheetSync() {
   const urlInp = document.getElementById('sheetSyncUrlInput');
   const keyInp = document.getElementById('sheetSyncKeyInput');
@@ -3763,7 +4055,7 @@ function loadMorePosts() {
   renderFeed();
 }
 
-function buildPostActionButtons(grp, compact = false) {
+function buildPostActionButtons(grp, compact = false, grpIdx = -1) {
   const lead = grp.lead;
   const openLinksHtml = grp.items.length > 1
     ? grp.items.map(it => {
@@ -3773,7 +4065,8 @@ function buildPostActionButtons(grp, compact = false) {
     : `<a href="${escHtml(lead.postUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${compact ? '↗' : 'Open ↗'}</a>`;
 
   const adminBtnsHtml = isAdminLoggedIn
-    ? `<button type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto;" title="Edit Title/Caption/Date" onclick="openEditPostModal('${encodeURIComponent(lead.postUrl)}')"><i class="fa-solid fa-pen"></i></button>
+    ? `<button type="button" class="btn btn-sm" style="flex:0 0 auto; background:#dcfce7; color:#166534; border:1px solid #86efac;" title="Share all platform links on WhatsApp" onclick="openWhatsAppShareByIndex(${grpIdx})"><i class="fa-brands fa-whatsapp"></i></button>
+       <button type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto;" title="Edit Title/Caption/Date" onclick="openEditPostModal('${encodeURIComponent(lead.postUrl)}')"><i class="fa-solid fa-pen"></i></button>
        <button type="button" class="btn btn-danger-soft btn-sm" style="flex:0 0 auto;" title="Delete Post" onclick="deletePostByUrl('${encodeURIComponent(lead.postUrl)}')"><i class="fa-solid fa-trash"></i></button>`
     : '';
 
@@ -3792,9 +4085,13 @@ function renderCompactTable(groups, slice, igLookup) {
       return `<span class="plat-badge badge-${pm.cls}" style="padding:2px 7px; font-size:10px;"><i class="${pm.icon}"></i> ${escHtml(pm.label)}</span>`;
     }).join(' ');
     const epTag = extractEpisodeTag(item);
+    const isChecked = selectedWaUrls.has(item.postUrl);
+    const waChkHtml = isAdminLoggedIn
+      ? `<input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleWaSelect('${encodeURIComponent(item.postUrl)}', this.checked)" title="Select for WhatsApp bundle" style="margin-right:5px; cursor:pointer; accent-color:#16a34a;">`
+      : '';
     return `
       <tr>
-        <td style="font-weight:700; color:#64748b; width:36px;">${idx + 1}</td>
+        <td style="font-weight:700; color:#64748b; white-space:nowrap; width:46px;">${waChkHtml}${idx + 1}</td>
         <td style="white-space:nowrap; font-weight:700; color:var(--navy);">${escHtml(formatDisplayDate(item.dateIso))}</td>
         <td><div style="display:flex; flex-wrap:wrap; gap:4px;">${platBadges}</div></td>
         <td style="white-space:nowrap;">${mType === 'Video' ? '<span class="type-badge is-video"><i class="fa-solid fa-film"></i> Video</span>' : '<span class="type-badge is-poster"><i class="fa-solid fa-image"></i> Poster</span>'}</td>
@@ -3803,7 +4100,7 @@ function renderCompactTable(groups, slice, igLookup) {
           <div style="font-weight:700; color:#0f172a; line-height:1.3;">${epTag ? `<span style="color:#0284c7;">[${escHtml(epTag)}]</span> ` : ''}${escHtml(item.title)}</div>
           ${item.caption ? `<div style="font-size:11px; color:#64748b; margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escHtml(item.caption)}</div>` : ''}
         </td>
-        <td><div style="display:flex; flex-wrap:wrap; gap:5px;">${buildPostActionButtons(grp, true)}</div></td>
+        <td><div style="display:flex; flex-wrap:wrap; gap:5px;">${buildPostActionButtons(grp, true, idx)}</div></td>
       </tr>`;
   }).join('');
 
@@ -3851,6 +4148,7 @@ function renderFeed() {
 
   emptyBox.classList.add('hidden');
   const slice = displayGroups.slice(0, visibleLimit);
+  lastRenderedGroups = slice;
   const igLookup = buildIgMediaLookup(allPosts);
 
   if (viewMode === 'table') {
@@ -3866,7 +4164,7 @@ function renderFeed() {
     grid.classList.remove('hidden');
     grid.innerHTML = '';
 
-    slice.forEach(grp => {
+    slice.forEach((grp, grpIdx) => {
       const item = grp.lead;
       const meta = platformStyleMeta(item.platform);
       const mType = resolvePostMediaType(item, igLookup);
@@ -3899,10 +4197,15 @@ function renderFeed() {
 
       const showCampPill = item.campaign && item.campaign.toLowerCase() !== primaryTopic.toLowerCase() && !/^(iec|abdm|training)$/i.test(item.campaign);
 
+      const isWaSelected = selectedWaUrls.has(item.postUrl);
+      const waCardChkHtml = isAdminLoggedIn
+        ? `<input type="checkbox" ${isWaSelected ? 'checked' : ''} onchange="toggleWaSelect('${encodeURIComponent(item.postUrl)}', this.checked)" title="Tick to bundle multiple posts into one WhatsApp message" style="width:15px; height:15px; cursor:pointer; accent-color:#16a34a; margin-right:2px;">`
+        : '';
+
       card.innerHTML = `
         <div class="post-strip strip-${meta.cls}"></div>
         <div class="post-card-head">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">${platBadgesHtml}</div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">${waCardChkHtml}${platBadgesHtml}</div>
           <div style="display:flex; align-items:center; gap:6px;">
             ${typeBadgeHtml}
             <span class="post-date">${escHtml(formatDisplayDate(item.dateIso))}</span>
@@ -3918,7 +4221,7 @@ function renderFeed() {
           <h3 class="post-title">${escHtml(item.title)}</h3>
           ${item.caption ? `<p class="post-caption">${escHtml(item.caption)}</p>` : ''}
         </div>
-        <div class="post-foot">${buildPostActionButtons(grp, false)}</div>`;
+        <div class="post-foot">${buildPostActionButtons(grp, false, grpIdx)}</div>`;
       grid.appendChild(card);
     });
   }
@@ -4862,6 +5165,7 @@ function restoreDefaultPassword() {
 
 function adminLogout() {
   isAdminLoggedIn = false;
+  clearWaSelection();
   selectedAdminHygiene = 'all';
   document.querySelectorAll('#adminHygieneChips .hygiene-chip').forEach(btn => {
     btn.classList.toggle('selected', btn.dataset.hygiene === 'all');
@@ -5030,6 +5334,7 @@ document.addEventListener('keydown', e => {
     closePreviewModal();
     closeGuideModal();
     closeSheetGuideModal();
+    closeWaShareModal();
     closeEditPostModal();
   }
 });
