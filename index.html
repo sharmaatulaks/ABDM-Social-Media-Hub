@@ -600,9 +600,38 @@
       background: #fafcff;
       display: flex;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
     }
-    .post-foot .btn { flex: 1 1 0; }
+    .post-foot .btn { flex: 0 0 auto; }
+    .post-foot-preview { margin-right: auto; }
+    .plat-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 16px;
+      text-decoration: none;
+      cursor: pointer;
+      flex: 0 0 auto;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .plat-icon-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.24);
+      filter: brightness(1.06);
+    }
+    .plat-icon-btn.is-compact { width: 30px; height: 30px; border-radius: 8px; font-size: 14px; }
+    .pib-ig { background: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 100%); }
+    .pib-fb { background: #1877f2; }
+    .pib-x  { background: #0f172a; }
+    .pib-li { background: #0a66c2; }
+    .pib-wa { background: #16a34a; }
 
     /* ─── ADMIN PANEL ─── */
     .admin-panel {
@@ -4057,20 +4086,23 @@ function loadMorePosts() {
 
 function buildPostActionButtons(grp, compact = false, grpIdx = -1) {
   const lead = grp.lead;
-  const openLinksHtml = grp.items.length > 1
-    ? grp.items.map(it => {
-        const shortLbl = it.platform === 'Instagram' ? 'IG' : it.platform === 'Facebook' ? 'FB' : it.platform === 'LinkedIn' ? 'LI' : 'X';
-        return `<a href="${escHtml(it.postUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" title="Open on ${escHtml(it.platform)}">${shortLbl} ↗</a>`;
-      }).join('')
-    : `<a href="${escHtml(lead.postUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${compact ? '↗' : 'Open ↗'}</a>`;
+  const order = { Instagram: 1, Facebook: 2, X: 3, LinkedIn: 4 };
+  const sorted = grp.items.slice().sort((a, b) => (order[a.platform] || 9) - (order[b.platform] || 9));
+  const clsSz = compact ? ' is-compact' : '';
+
+  const openLinksHtml = sorted.map(it => {
+    const pm = platformStyleMeta(it.platform);
+    const label = `Open on ${it.platform}`;
+    return `<a href="${escHtml(it.postUrl)}" target="_blank" rel="noopener noreferrer" class="plat-icon-btn pib-${pm.cls}${clsSz}" title="${escHtml(label)}" aria-label="${escHtml(label)}"><i class="${pm.icon}"></i></a>`;
+  }).join('');
 
   const adminBtnsHtml = isAdminLoggedIn
-    ? `<button type="button" class="btn btn-sm" style="flex:0 0 auto; background:#dcfce7; color:#166534; border:1px solid #86efac;" title="Share all platform links on WhatsApp" onclick="openWhatsAppShareByIndex(${grpIdx})"><i class="fa-brands fa-whatsapp"></i></button>
-       <button type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto;" title="Edit Title/Caption/Date" onclick="openEditPostModal('${encodeURIComponent(lead.postUrl)}')"><i class="fa-solid fa-pen"></i></button>
-       <button type="button" class="btn btn-danger-soft btn-sm" style="flex:0 0 auto;" title="Delete Post" onclick="deletePostByUrl('${encodeURIComponent(lead.postUrl)}')"><i class="fa-solid fa-trash"></i></button>`
+    ? `<button type="button" class="plat-icon-btn pib-wa${clsSz}" title="Share all platform links on WhatsApp" aria-label="Share on WhatsApp" onclick="openWhatsAppShareByIndex(${grpIdx})"><i class="fa-brands fa-whatsapp"></i></button>
+       <button type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto; padding:${compact ? '4px 7px' : '6px 9px'};" title="Edit Title/Caption/Date" onclick="openEditPostModal('${encodeURIComponent(lead.postUrl)}')"><i class="fa-solid fa-pen"></i></button>
+       <button type="button" class="btn btn-danger-soft btn-sm" style="flex:0 0 auto; padding:${compact ? '4px 7px' : '6px 9px'};" title="Delete Post" onclick="deletePostByUrl('${encodeURIComponent(lead.postUrl)}')"><i class="fa-solid fa-trash"></i></button>`
     : '';
 
-  return `<button type="button" class="btn btn-outline btn-sm" onclick="openPostPreview('${encodeURIComponent(lead.postUrl)}')" title="Preview"><i class="fa-regular fa-eye"></i>${compact ? '' : ' Preview'}</button>${openLinksHtml}${adminBtnsHtml}`;
+  return `<button type="button" class="btn btn-outline btn-sm${compact ? '' : ' post-foot-preview'}" onclick="openPostPreview('${encodeURIComponent(lead.postUrl)}')" title="Preview"><i class="fa-regular fa-eye"></i>${compact ? '' : ' Preview'}</button>${openLinksHtml}${adminBtnsHtml}`;
 }
 
 function renderCompactTable(groups, slice, igLookup) {
