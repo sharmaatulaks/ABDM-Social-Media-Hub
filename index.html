@@ -1477,9 +1477,9 @@
           <i class="fa-solid fa-book-open" style="color:#1d4ed8;"></i>
           <span class="hide-xs">Case Study</span><span class="show-xs-inline">Case</span>
         </a>
-        <button type="button" onclick="printQrFollowPoster()" class="btn btn-outline btn-sm" title="Print 4-in-1 Official Follow-Us QR Poster (A4)">
+        <button type="button" onclick="printQrFollowPoster()" class="btn btn-outline btn-sm" title="Print Official Social Media Handles QR Poster (A4)">
           <i class="fa-solid fa-qrcode" style="color:var(--navy);"></i>
-          <span class="hide-xs">4-QR Poster</span><span class="show-xs-inline">4-QR</span>
+          <span class="hide-xs">Social Media Handle QR</span><span class="show-xs-inline">Handle QR</span>
         </button>
         <button type="button" onclick="printHubQrSticker()" class="btn btn-outline btn-sm" title="Print a single QR code sticker for this entire Social Media Hub">
           <i class="fa-solid fa-qrcode" style="color:#0f766e;"></i>
@@ -1489,7 +1489,7 @@
           <i class="fa-solid fa-plus-circle" style="color:var(--blue);"></i>
           <span class="hide-xs">Manage Posts</span><span class="show-xs-inline">Manage</span>
         </button>
-        <button type="button" onclick="exportPostsExcel()" class="btn btn-success btn-sm">
+        <button id="exportExcelHeaderBtn" type="button" onclick="exportPostsExcel()" class="btn btn-success btn-sm hidden" title="Export posts as Excel (Admin only)">
           <i class="fa-solid fa-file-excel"></i>
           <span class="hide-xs">Export Excel</span><span class="show-xs-inline">Excel</span>
         </button>
@@ -5514,6 +5514,8 @@ function updateAdminUI(openPanel) {
   if (execBtn) execBtn.classList.toggle('hidden', !isAdminLoggedIn);
   const caseBtn = document.getElementById('caseStudyBtn');
   if (caseBtn) caseBtn.classList.toggle('hidden', !isAdminLoggedIn);
+  const excelBtn = document.getElementById('exportExcelHeaderBtn');
+  if (excelBtn) excelBtn.classList.toggle('hidden', !isAdminLoggedIn);
   const panel = document.getElementById('adminPanel');
   if (!isAdminLoggedIn) panel.classList.add('hidden');
   else {
