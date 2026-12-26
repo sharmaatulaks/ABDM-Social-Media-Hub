@@ -220,6 +220,21 @@
     .btn-danger-soft:hover { background: #fee2e2; }
     @media (max-width: 639px) {
       .hide-xs { display: none !important; }
+      .header-actions {
+        gap: 6px;
+        width: 100%;
+      }
+      .header-actions .btn {
+        min-height: 33px;
+        padding: 5px 9px;
+        font-size: 11.5px;
+        border-radius: 10px;
+        gap: 5px;
+      }
+    }
+    .show-xs-inline { display: none; }
+    @media (max-width: 639px) {
+      .show-xs-inline { display: inline; }
     }
 
     /* ─── LAYOUT ─── */
@@ -1452,43 +1467,43 @@
       <div class="header-actions">
         <button type="button" onclick="openGuideModal()" class="btn btn-outline btn-sm" title="How to use &amp; Bulk Upload Guide">
           <i class="fa-solid fa-circle-question" style="color:var(--sky);"></i>
-          <span class="hide-xs">User Guide</span>
+          <span class="hide-xs">User Guide</span><span class="show-xs-inline">Guide</span>
         </button>
         <button id="executiveReportBtn" type="button" onclick="printExecutiveReport()" class="btn btn-outline btn-sm hidden" title="Print / Save A4 Executive IEC Summary Report">
           <i class="fa-solid fa-file-pdf" style="color:#dc2626;"></i>
-          <span class="hide-xs">Executive Report</span>
+          <span class="hide-xs">Executive Report</span><span class="show-xs-inline">Report</span>
         </button>
         <a id="caseStudyBtn" href="ABDM_Social_Media_Hub_Case_Study.html" target="_blank" rel="noopener" class="btn btn-outline btn-sm hidden" style="text-decoration:none;" title="Open Editable NHA Case Study">
           <i class="fa-solid fa-book-open" style="color:#1d4ed8;"></i>
-          <span class="hide-xs">Case Study</span>
+          <span class="hide-xs">Case Study</span><span class="show-xs-inline">Case</span>
         </a>
         <button type="button" onclick="printQrFollowPoster()" class="btn btn-outline btn-sm" title="Print 4-in-1 Official Follow-Us QR Poster (A4)">
           <i class="fa-solid fa-qrcode" style="color:var(--navy);"></i>
-          <span class="hide-xs">4-QR Poster</span>
+          <span class="hide-xs">4-QR Poster</span><span class="show-xs-inline">4-QR</span>
         </button>
         <button type="button" onclick="printHubQrSticker()" class="btn btn-outline btn-sm" title="Print a single QR code sticker for this entire Social Media Hub">
           <i class="fa-solid fa-qrcode" style="color:#0f766e;"></i>
-          <span class="hide-xs">Hub QR</span>
+          <span>Hub QR</span>
         </button>
         <button id="toggleAdminPanelBtn" type="button" onclick="toggleAdminPanel()" class="btn btn-outline btn-sm hidden">
           <i class="fa-solid fa-plus-circle" style="color:var(--blue);"></i>
-          <span>Manage Posts</span>
+          <span class="hide-xs">Manage Posts</span><span class="show-xs-inline">Manage</span>
         </button>
         <button type="button" onclick="exportPostsExcel()" class="btn btn-success btn-sm">
           <i class="fa-solid fa-file-excel"></i>
-          <span class="hide-xs">Export Excel</span>
+          <span class="hide-xs">Export Excel</span><span class="show-xs-inline">Excel</span>
         </button>
         <button id="installAppBtn" type="button" onclick="triggerInstallApp()" class="btn btn-sm hidden" style="background:#0f3c6e; color:#fff; border:1px solid #0b2c52;" title="Save ABDM_DDD to your phone home screen">
           <i class="fa-solid fa-mobile-screen-button"></i>
-          <span>Install App</span>
+          <span class="hide-xs">Install App</span><span class="show-xs-inline">Install</span>
         </button>
         <button id="adminLoginBtn" type="button" onclick="openAdminModal()" class="btn btn-outline btn-sm">
           <i class="fa-solid fa-lock" style="color:var(--navy);"></i>
-          <span class="hide-xs">Admin Login</span>
+          <span class="hide-xs">Admin Login</span><span class="show-xs-inline">Admin</span>
         </button>
         <button id="adminLogoutBtn" type="button" onclick="adminLogout()" class="btn btn-danger-soft btn-sm hidden">
           <i class="fa-solid fa-right-from-bracket"></i>
-          <span class="hide-xs">Logout</span>
+          <span>Logout</span>
         </button>
       </div>
     </div>
@@ -5811,8 +5826,8 @@ function initPwaInstall() {
     btn.classList.add('hidden');
   });
 
-  // iPhone/iPad Safari doesn't fire beforeinstallprompt — show button with quick steps modal
-  if (isIosDevice()) {
+  // Show Install button on Android/iPhone mobile browsers right away (even before beforeinstallprompt fires!)
+  if (isIosDevice() || /Android|Mobile/i.test(navigator.userAgent || '')) {
     btn.classList.remove('hidden');
   }
 
