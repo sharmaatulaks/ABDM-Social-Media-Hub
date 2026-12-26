@@ -2398,6 +2398,35 @@
   <button type="button" onclick="clearWaSelection()" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3); border-radius:999px;">Clear</button>
 </div>
 
+<!-- ══════════════════════════════════════════════════════ QR VIEW / PRINT POPUP MODAL -->
+<div id="qrViewModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeQrViewModal()">
+  <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="qrViewModalTitle">
+    <div class="modal-head">
+      <h3 id="qrViewModalTitle" class="modal-title">
+        <i class="fa-solid fa-qrcode" style="color:var(--navy);"></i>
+        <span id="qrViewTitleTxt">QR Code</span>
+      </h3>
+      <button type="button" onclick="closeQrViewModal()" class="btn btn-outline btn-sm" style="min-height:30px; padding:4px 9px;">✕</button>
+    </div>
+    <div class="modal-body" style="text-align:center;">
+      <div id="qrViewContent"></div>
+      <div id="qrViewStatus" style="font-size:12px; font-weight:800; color:#059669; min-height:18px; margin-top:8px;"></div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:10px;">
+        <button type="button" id="qrViewCopyBtn" class="btn btn-outline btn-sm hidden" onclick="copyQrViewUrl()">
+          <i class="fa-regular fa-copy"></i> Copy Link
+        </button>
+        <button type="button" id="qrViewDlBtn" class="btn btn-success btn-sm hidden" onclick="downloadHubQrPng()">
+          <i class="fa-solid fa-download"></i> Download PNG
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="if(typeof window.print==='function') window.print()">
+          <i class="fa-solid fa-file-pdf"></i> Print / Save PDF
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeQrViewModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ══════════════════════════════════════════════════════ EDIT POST MODAL (ADMIN) -->
 <div id="editPostModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEditPostModal()">
   <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="editPostModalTitle">
@@ -5667,25 +5696,89 @@ function printExecutiveReport() {
   if (typeof window.print === 'function') window.print();
 }
 
+let activeQrCopyUrl = '';
+let activeHubQrSvg = '';
+
+function closeQrViewModal() {
+  document.getElementById('qrViewModal')?.classList.add('hidden');
+}
+
+function copyQrViewUrl() {
+  if (!activeQrCopyUrl) return;
+  const st = document.getElementById('qrViewStatus');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(activeQrCopyUrl).then(() => { if (st) st.textContent = 'Hub link copied!'; }).catch(() => {});
+  } else {
+    const t = document.createElement('textarea'); t.value = activeQrCopyUrl; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+    if (st) st.textContent = 'Hub link copied!';
+  }
+  setTimeout(() => { if (st) st.textContent = ''; }, 3000);
+}
+
+function downloadHubQrPng() {
+  if (!activeHubQrSvg) return;
+  const st = document.getElementById('qrViewStatus');
+  const img = new Image();
+  const svgBlob = new Blob([activeHubQrSvg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="520" ')], { type: 'image/svg+xml;charset=utf-8' });
+  const blobUrl = URL.createObjectURL(svgBlob);
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = 620; c.height = 740;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#0f3c6e'; ctx.lineWidth = 10; ctx.strokeRect(16, 16, c.width - 32, c.height - 32);
+    ctx.fillStyle = '#0f3c6e'; ctx.font = 'bold 26px system-ui, Segoe UI, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('ABDM Social Media Hub', 310, 72);
+    ctx.fillStyle = '#475569'; ctx.font = '600 17px system-ui, Segoe UI, sans-serif';
+    ctx.fillText('U.T. of Dadra & Nagar Haveli and Daman & Diu', 310, 104);
+    ctx.drawImage(img, 70, 130, 480, 480);
+    ctx.fillStyle = '#0f3c6e'; ctx.font = 'bold 21px system-ui, Segoe UI, sans-serif';
+    ctx.fillText('Scan to Open & Save to Home Screen', 310, 652);
+    ctx.fillStyle = '#64748b'; ctx.font = '14px system-ui, Segoe UI, sans-serif';
+    ctx.fillText(WA_HUB_URL.slice(0, 68), 310, 688);
+    URL.revokeObjectURL(blobUrl);
+    const a = document.createElement('a');
+    a.download = 'ABDM_Social_Media_Hub_QR.png';
+    a.href = c.toDataURL('image/png');
+    a.click();
+    if (st) st.textContent = 'QR PNG downloaded!';
+  };
+  img.src = blobUrl;
+}
+
 function printQrFollowPoster() {
   const container = document.getElementById('printReportContainer');
-  if (!container) return;
+  const view = document.getElementById('qrViewContent');
+  if (!container || !view) return;
 
-  const order = ['Instagram', 'X', 'Facebook', 'LinkedIn'];
-  const cardsHtml = order.map(key => {
+  const order = ['Instagram', 'Facebook', 'X', 'LinkedIn'];
+  const buildCards = (forPopup) => order.map(key => {
     const info = channels[key] || { handle: key, profileUrl: '' };
     const meta = platformStyleMeta(key);
-    let svgHtml = '<div style="padding:50px 10px; font-size:12px; color:#64748b;">URL not configured</div>';
+    let svgHtml = '<div style="padding:36px 8px; font-size:12px; color:#64748b;">URL not configured</div>';
     if (info.profileUrl && typeof qrcode !== 'undefined') {
       const qr = qrcode(0, 'M');
       qr.addData(info.profileUrl);
       qr.make();
       svgHtml = qr.createSvgTag({ scalable: true, margin: 2 });
     }
+    const brandSvg = PLATFORM_SVG_LOGOS[key] || '';
+    const iconBadge = `<span class="plat-icon-btn pib-${meta.cls} is-compact" style="width:26px; height:26px; border-radius:7px; pointer-events:none;">${brandSvg}</span>`;
+    if (forPopup) {
+      return `
+        <div style="border:1.5px solid #cbd5e1; border-radius:14px; padding:12px 10px; background:#fff; text-align:center;">
+          <div style="display:inline-flex; align-items:center; gap:7px; font-size:14px; font-weight:800; color:#0f3c6e;">
+            ${iconBadge}<span>${escHtml(meta.label)}</span>
+          </div>
+          <div style="font-size:11.5px; font-weight:700; color:#475569; margin:3px 0 8px;">${escHtml(info.handle || key)}</div>
+          <div style="width:148px; height:148px; margin:0 auto; padding:6px; border:1px solid #e2e8f0; border-radius:10px; background:#fff;">${svgHtml}</div>
+          ${info.profileUrl ? `<a href="${escHtml(info.profileUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block; margin-top:8px; font-size:11.5px; font-weight:800; color:#1d4ed8; text-decoration:none;">Open ${escHtml(meta.label)} ↗</a>` : ''}
+        </div>`;
+    }
     return `
       <div class="pr-poster-card">
         <div style="display:inline-flex; align-items:center; gap:7px; font-size:16px; font-weight:800; color:#0f3c6e;">
-          <i class="${meta.icon}"></i> <span>${escHtml(meta.label)}</span>
+          ${iconBadge} <span>${escHtml(meta.label)}</span>
         </div>
         <div style="font-size:12.5px; font-weight:700; color:#475569; margin-top:2px;">${escHtml(info.handle || key)}</div>
         <div class="pr-poster-qr">${svgHtml}</div>
@@ -5694,6 +5787,7 @@ function printQrFollowPoster() {
       </div>`;
   }).join('');
 
+  // Populate A4 print area cleanly (prints when user clicks Print / Save PDF)
   container.innerHTML = `
     <div style="text-align:center; border-bottom:3px solid #0f3c6e; padding-bottom:12px; margin-bottom:10px;">
       <img src="./abdm-logo.jpg" alt="ABDM Logo" style="height:52px; width:52px; object-fit:contain; margin-bottom:6px;" onerror="this.style.display='none'">
@@ -5703,11 +5797,23 @@ function printQrFollowPoster() {
         Follow Official Social Media Channels for Digital Health Updates &amp; IEC
       </div>
     </div>
-    <div class="pr-poster-grid">${cardsHtml}</div>
+    <div class="pr-poster-grid">${buildCards(false)}</div>
     <div style="margin-top:18px; text-align:center; font-size:11px; font-weight:700; color:#475569; border-top:1px solid #cbd5e1; padding-top:10px;">
       Scan any QR code above with your mobile camera to view &amp; follow ABHA, Scan &amp; Share, HPR, HFR &amp; HMIS updates.
     </div>`;
-  if (typeof window.print === 'function') window.print();
+
+  // Show instant scannable popup on screen!
+  activeQrCopyUrl = '';
+  activeHubQrSvg = '';
+  document.getElementById('qrViewTitleTxt').textContent = 'Social Media Handle QR Codes';
+  document.getElementById('qrViewCopyBtn').classList.add('hidden');
+  document.getElementById('qrViewDlBtn').classList.add('hidden');
+  document.getElementById('qrViewStatus').textContent = '';
+  view.innerHTML = `
+    <div style="font-size:12.5px; color:#475569; margin-bottom:10px;">Scan any QR directly from your screen with your phone camera, or click <strong>Print / Save PDF</strong>.</div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(185px, 1fr)); gap:12px;">${buildCards(true)}</div>`;
+  view.querySelectorAll('svg').forEach(sv => { sv.style.width = '100%'; sv.style.height = '100%'; });
+  document.getElementById('qrViewModal').classList.remove('hidden');
 }
 
 function toggleAdminPanel() {
@@ -5721,15 +5827,21 @@ function escHtml(s) {
 
 function printHubQrSticker() {
   const container = document.getElementById('printReportContainer');
-  if (!container) return;
+  const view = document.getElementById('qrViewContent');
+  if (!container || !view) return;
   const hubUrl = WA_HUB_URL;
   let svgHtml = '<div style="padding:50px 10px; font-size:12px; color:#64748b;">QR library unavailable</div>';
+  activeHubQrSvg = '';
   if (typeof qrcode !== 'undefined') {
     const qr = qrcode(0, 'M');
     qr.addData(hubUrl);
     qr.make();
     svgHtml = qr.createSvgTag({ scalable: true, margin: 2 });
+    activeHubQrSvg = svgHtml;
   }
+  activeQrCopyUrl = hubUrl;
+
+  // Populate A4 print area cleanly
   container.innerHTML = `
     <div style="text-align:center; border:4px solid #0f3c6e; border-radius:20px; padding:34px 28px; max-width:520px; margin:40px auto;">
       <img src="./abdm-logo.jpg" alt="ABDM Logo" style="height:68px; width:68px; object-fit:contain; margin-bottom:10px;" onerror="this.style.display='none'">
@@ -5743,7 +5855,25 @@ function printHubQrSticker() {
       <div style="font-size:13px; font-weight:600; color:#475569; margin-top:6px;">Instagram &bull; Facebook &bull; X (Twitter) &bull; LinkedIn</div>
       <div style="font-size:11px; color:#64748b; margin-top:10px; word-break:break-all;">${escHtml(hubUrl)}</div>
     </div>`;
-  if (typeof window.print === 'function') window.print();
+
+  // Show instant scannable popup on screen!
+  document.getElementById('qrViewTitleTxt').textContent = 'Hub QR Code (All Updates)';
+  document.getElementById('qrViewCopyBtn').classList.remove('hidden');
+  document.getElementById('qrViewDlBtn').classList.remove('hidden');
+  document.getElementById('qrViewStatus').textContent = '';
+  view.innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:6px;">
+      <img src="./icons/icon-192.png" alt="ABDM_DDD" style="width:42px; height:42px; border-radius:10px; border:1px solid #cbd5e1;">
+      <div style="text-align:left;">
+        <div style="font-weight:800; font-size:15px; color:#0f3c6e;">ABDM Social Media Hub</div>
+        <div style="font-size:12px; color:#64748b;">Scan once to open &amp; save to phone home screen</div>
+      </div>
+    </div>
+    <div style="width:230px; height:230px; margin:12px auto; padding:10px; border:2px solid #cbd5e1; border-radius:14px; background:#fff;">${svgHtml}</div>
+    <div style="font-size:12px; font-weight:700; color:#475569;">Instagram &bull; Facebook &bull; X (Twitter) &bull; LinkedIn</div>
+    <div style="font-size:11px; color:#64748b; margin-top:4px; word-break:break-all;">${escHtml(hubUrl)}</div>`;
+  view.querySelectorAll('svg').forEach(sv => { sv.style.width = '100%'; sv.style.height = '100%'; });
+  document.getElementById('qrViewModal').classList.remove('hidden');
 }
 
 // ═════════════════════════════════════════════════════════════════════
@@ -5942,6 +6072,7 @@ document.addEventListener('keydown', e => {
     closeSheetGuideModal();
     closeWaShareModal();
     closeInstallTipModal();
+    closeQrViewModal();
     closeEditPostModal();
   }
 });
