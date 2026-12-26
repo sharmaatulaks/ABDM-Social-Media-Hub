@@ -2418,6 +2418,12 @@
         <button type="button" id="qrViewDlBtn" class="btn btn-success btn-sm hidden" onclick="downloadHubQrPng()">
           <i class="fa-solid fa-download"></i> Download PNG
         </button>
+        <button type="button" id="qrViewHandlePngBtn" class="btn btn-success btn-sm hidden" onclick="downloadSocialHandlesA4('png')">
+          <i class="fa-solid fa-download"></i> A4 PNG
+        </button>
+        <button type="button" id="qrViewHandleJpgBtn" class="btn btn-outline btn-sm hidden" onclick="downloadSocialHandlesA4('jpeg')">
+          <i class="fa-solid fa-image"></i> A4 JPEG
+        </button>
         <button type="button" class="btn btn-primary btn-sm" onclick="if(typeof window.print==='function') window.print()">
           <i class="fa-solid fa-file-pdf"></i> Print / Save PDF
         </button>
@@ -5715,6 +5721,212 @@ function copyQrViewUrl() {
   setTimeout(() => { if (st) st.textContent = ''; }, 3000);
 }
 
+function drawRoundRect_(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawQrModules_(ctx, url, x, y, size) {
+  if (!url || typeof qrcode === 'undefined') return;
+  const qr = qrcode(0, 'M');
+  qr.addData(url);
+  qr.make();
+  const count = qr.getModuleCount();
+  const margin = 2;
+  const cell = size / (count + margin * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x, y, size, size);
+  ctx.fillStyle = '#0f172a';
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (qr.isDark(r, c)) {
+        const px = Math.floor(x + (c + margin) * cell);
+        const py = Math.floor(y + (r + margin) * cell);
+        const pw = Math.ceil(cell);
+        ctx.fillRect(px, py, pw, pw);
+      }
+    }
+  }
+}
+
+function downloadSocialHandlesA4(format = 'png') {
+  const st = document.getElementById('qrViewStatus');
+  if (typeof qrcode === 'undefined') {
+    if (st) st.textContent = 'QR library unavailable — check internet connection.';
+    return;
+  }
+  if (st) st.textContent = `Generating print-ready A4 ${format.toUpperCase()} (300 DPI)...`;
+
+  const W = 2480, H = 3508; // True A4 Portrait at 300 DPI
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+
+  // White background & crisp outer border
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  // Tricolor top accent bar
+  const barGrad = ctx.createLinearGradient(0, 0, W, 0);
+  barGrad.addColorStop(0, '#f97316');
+  barGrad.addColorStop(0.5, '#0284c7');
+  barGrad.addColorStop(1, '#059669');
+  ctx.fillStyle = barGrad;
+  ctx.fillRect(0, 0, W, 28);
+
+  const renderAfterLogo = (logoImg) => {
+    // Logo
+    let headerY = 120;
+    if (logoImg) {
+      const lSize = 210;
+      ctx.drawImage(logoImg, (W - lSize) / 2, headerY, lSize, lSize);
+      headerY += lSize + 44;
+    } else {
+      headerY += 40;
+    }
+
+    // Header Titles
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f3c6e';
+    ctx.font = 'bold 88px system-ui, Segoe UI, Arial, sans-serif';
+    ctx.fillText('Ayushman Bharat Digital Mission', W / 2, headerY + 56);
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '600 46px system-ui, Segoe UI, Arial, sans-serif';
+    ctx.fillText('U.T. of Dadra and Nagar Haveli and Daman and Diu', W / 2, headerY + 124);
+
+    // Blue pill banner
+    const pillW = 1860, pillH = 88;
+    const pillX = (W - pillW) / 2, pillY = headerY + 174;
+    drawRoundRect_(ctx, pillX, pillY, pillW, pillH, 44);
+    ctx.fillStyle = '#eff6ff';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#bfdbfe';
+    ctx.stroke();
+
+    ctx.fillStyle = '#1d4ed8';
+    ctx.font = 'bold 42px system-ui, Segoe UI, Arial, sans-serif';
+    ctx.fillText('Follow Official Social Media Channels for Digital Health Updates & IEC', W / 2, pillY + 58);
+
+    // Divider
+    const divY = pillY + pillH + 54;
+    ctx.fillStyle = '#0f3c6e';
+    ctx.fillRect(140, divY, W - 280, 10);
+
+    // 2x2 QR Cards Grid
+    const order = [
+      { key: 'Instagram', label: 'Instagram',   color: '#dd2a7b', bg: '#fdf2f8' },
+      { key: 'Facebook',  label: 'Facebook',    color: '#1877f2', bg: '#eff6ff' },
+      { key: 'X',         label: 'X (Twitter)', color: '#0f172a', bg: '#f1f5f9' },
+      { key: 'LinkedIn',  label: 'LinkedIn',    color: '#0a66c2', bg: '#f0f9ff' }
+    ];
+
+    const padX = 140, gapX = 90, gapY = 90;
+    const cardW = (W - padX * 2 - gapX) / 2;
+    const cardH = 1120;
+    const gridTop = divY + 86;
+
+    order.forEach((p, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const cx = padX + col * (cardW + gapX);
+      const cy = gridTop + row * (cardH + gapY);
+      const info = channels[p.key] || { handle: p.key, profileUrl: '' };
+
+      // Card container
+      drawRoundRect_(ctx, cx, cy, cardW, cardH, 42);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.stroke();
+
+      // Colored header strip inside card
+      ctx.save();
+      drawRoundRect_(ctx, cx, cy, cardW, cardH, 42);
+      ctx.clip();
+      ctx.fillStyle = p.color;
+      ctx.fillRect(cx, cy, cardW, 24);
+      ctx.restore();
+
+      // Platform name pill
+      drawRoundRect_(ctx, cx + 110, cy + 56, cardW - 220, 96, 48);
+      ctx.fillStyle = p.bg;
+      ctx.fill();
+      ctx.fillStyle = p.color;
+      ctx.font = 'bold 58px system-ui, Segoe UI, Arial, sans-serif';
+      ctx.fillText(p.label, cx + cardW / 2, cy + 122);
+
+      // Handle
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 42px system-ui, Segoe UI, Arial, sans-serif';
+      ctx.fillText(info.handle || p.key, cx + cardW / 2, cy + 206);
+
+      // Crisp QR frame
+      const qrSize = 640;
+      const qx = cx + (cardW - qrSize) / 2;
+      const qy = cy + 252;
+      drawRoundRect_(ctx, qx - 24, qy - 24, qrSize + 48, qrSize + 48, 28);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.stroke();
+
+      if (info.profileUrl) {
+        drawQrModules_(ctx, info.profileUrl, qx, qy, qrSize);
+      }
+
+      // CTA
+      ctx.fillStyle = '#0f3c6e';
+      ctx.font = 'bold 46px system-ui, Segoe UI, Arial, sans-serif';
+      ctx.fillText('Scan QR to Follow', cx + cardW / 2, qy + qrSize + 96);
+
+      // Clean URL text
+      const shortUrl = String(info.profileUrl || '').replace(/^https?:\/\//, '');
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 28px system-ui, Segoe UI, Arial, sans-serif';
+      ctx.fillText(shortUrl.length > 52 ? shortUrl.slice(0, 50) + '…' : shortUrl, cx + cardW / 2, qy + qrSize + 152);
+    });
+
+    // Footer bar
+    const footY = H - 200;
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(140, footY - 40, W - 280, 4);
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 36px system-ui, Segoe UI, Arial, sans-serif';
+    ctx.fillText('Scan any QR code above with your mobile camera to view & follow', W / 2, footY + 18);
+    ctx.fillStyle = '#0f3c6e';
+    ctx.font = '600 32px system-ui, Segoe UI, Arial, sans-serif';
+    ctx.fillText('ABHA  •  Scan & Share  •  HPR  •  HFR  •  HMIS  •  Aarogya Setu 2.0', W / 2, footY + 72);
+
+    // Export file
+    const isJpg = format === 'jpeg' || format === 'jpg';
+    const mime = isJpg ? 'image/jpeg' : 'image/png';
+    const ext  = isJpg ? 'jpg' : 'png';
+    const a = document.createElement('a');
+    a.download = `ABDM_Social_Media_Handles_A4.${ext}`;
+    a.href = c.toDataURL(mime, isJpg ? 0.94 : undefined);
+    a.click();
+    if (st) st.textContent = `A4 ${ext.toUpperCase()} poster downloaded! (2480×3508 px, print-ready)`;
+  };
+
+  // Load ABDM logo safely (never blocks if offline/tainted)
+  const logo = new Image();
+  let done = false;
+  const finish = img => { if (done) return; done = true; try { renderAfterLogo(img); } catch (e) { renderAfterLogo(null); } };
+  logo.onload = () => finish(logo);
+  logo.onerror = () => finish(null);
+  setTimeout(() => finish(null), 1500);
+  logo.src = './abdm-logo.jpg';
+}
+
 function downloadHubQrPng() {
   if (!activeHubQrSvg) return;
   const st = document.getElementById('qrViewStatus');
@@ -5808,6 +6020,8 @@ function printQrFollowPoster() {
   document.getElementById('qrViewTitleTxt').textContent = 'Social Media Handle QR Codes';
   document.getElementById('qrViewCopyBtn').classList.add('hidden');
   document.getElementById('qrViewDlBtn').classList.add('hidden');
+  document.getElementById('qrViewHandlePngBtn')?.classList.remove('hidden');
+  document.getElementById('qrViewHandleJpgBtn')?.classList.remove('hidden');
   document.getElementById('qrViewStatus').textContent = '';
   view.innerHTML = `
     <div style="font-size:12.5px; color:#475569; margin-bottom:10px;">Scan any QR directly from your screen with your phone camera, or click <strong>Print / Save PDF</strong>.</div>
@@ -5860,6 +6074,8 @@ function printHubQrSticker() {
   document.getElementById('qrViewTitleTxt').textContent = 'Hub QR Code (All Updates)';
   document.getElementById('qrViewCopyBtn').classList.remove('hidden');
   document.getElementById('qrViewDlBtn').classList.remove('hidden');
+  document.getElementById('qrViewHandlePngBtn')?.classList.add('hidden');
+  document.getElementById('qrViewHandleJpgBtn')?.classList.add('hidden');
   document.getElementById('qrViewStatus').textContent = '';
   view.innerHTML = `
     <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:6px;">
