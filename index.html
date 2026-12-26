@@ -1472,6 +1472,49 @@
         </div>
       </div>
 
+      <!-- Google Sheets Live Cloud Sync (Skip Manual Excel Uploads!) -->
+      <div id="sheetSyncCard" class="admin-subbox" style="background:linear-gradient(135deg,#f0fdf4,#eff6ff); border-color:#86efac;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:13px; color:#065f46; display:flex; align-items:center; gap:6px;">
+              <i class="fa-solid fa-cloud-arrow-up" style="color:#16a34a;"></i>
+              <span>Google Sheets Live Sync (Instant on All Browsers)</span>
+            </strong>
+            <span id="sheetSyncBadge" style="font-size:11px; font-weight:800; padding:2px 9px; border-radius:999px; background:#e2e8f0; color:#334155;">Not Configured</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:#1e3a5f; cursor:pointer;">
+              <input id="sheetAutoSyncChk" type="checkbox" checked onchange="saveSheetSyncPrefs()"> Auto-sync edits
+            </label>
+            <button type="button" onclick="openSheetGuideModal()" class="btn btn-outline btn-sm" style="min-height:28px; padding:3px 9px; font-size:11.5px;">
+              <i class="fa-solid fa-circle-info" style="color:var(--blue);"></i> 5-Min Setup Guide
+            </button>
+          </div>
+        </div>
+        <div class="admin-form-grid" style="grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);">
+          <div>
+            <label class="field-label" for="sheetSyncUrlInput">Apps Script Web App URL <span style="font-weight:500; color:#64748b;">(must end with <code>/exec</code>)</span></label>
+            <input id="sheetSyncUrlInput" class="text-input" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+          <div>
+            <label class="field-label" for="sheetSyncKeyInput">Admin Secret Key</label>
+            <input id="sheetSyncKeyInput" class="text-input" type="password" placeholder="Default: Admin@2026">
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px;">
+          <button type="button" onclick="testAndSaveSheetSync()" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-plug-circle-check"></i> Test &amp; Save
+          </button>
+          <button type="button" id="pushAllSheetBtn" onclick="pushAllPostsToSheet()" class="btn btn-success btn-sm">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Push All Posts to Sheet
+          </button>
+          <button type="button" onclick="pullFromSheetNow()" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-rotate"></i> Pull Latest
+          </button>
+          <span id="sheetSyncStatusMsg" style="font-size:11.5px; font-weight:700; color:#334155; margin-left:4px;"></span>
+        </div>
+      </div>
+
       <!-- Admin-Only Last Posting Date KPI Card -->
       <div id="adminLastPostPanel" class="admin-lastpost-card">
         <div class="admin-lastpost-main">
@@ -1562,7 +1605,7 @@
               <i class="fa-solid fa-rotate-left"></i> Reload Saved Data
             </button>
           </div>
-          <span style="font-size:11.5px; color:#475569; font-weight:600;">Changes save in browser draft until you Export Excel to GitHub.</span>
+          <span style="font-size:11.5px; color:#475569; font-weight:600;">Auto-syncs to Google Sheet when connected (or Export Excel as backup).</span>
         </div>
         <div id="adminPostMsg" class="ok-banner hidden"></div>
       </form>
@@ -2012,6 +2055,35 @@
   </div>
 </div>
 
+<!-- ══════════════════════════════════════════════════════ GOOGLE SHEET SYNC GUIDE MODAL -->
+<div id="sheetGuideModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSheetGuideModal()">
+  <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="sheetGuideModalTitle">
+    <div class="modal-head">
+      <h3 id="sheetGuideModalTitle" class="modal-title">
+        <i class="fa-solid fa-table" style="color:#16a34a;"></i>
+        <span>Google Sheets Live Sync — 5-Minute Setup</span>
+      </h3>
+      <button type="button" onclick="closeSheetGuideModal()" class="btn btn-outline btn-sm" style="min-height:30px; padding:4px 9px;">✕</button>
+    </div>
+    <div class="modal-body" style="font-size:13px; color:#334155; line-height:1.55;">
+      <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:10px 13px; margin-bottom:12px;">
+        Once connected, <strong>every post added, edited, or deleted in Admin Login</strong> saves directly to your Google Sheet and appears <strong>instantly in every browser &amp; phone</strong> — no Excel export or GitHub push needed!
+      </div>
+      <ol style="margin:0 0 12px 20px; padding:0;">
+        <li style="margin-bottom:6px;">Open <a href="https://sheets.new" target="_blank" rel="noopener" style="color:var(--blue); font-weight:700;">sheets.new</a> and name the sheet <strong>ABDM Social Media Posts</strong>.</li>
+        <li style="margin-bottom:6px;">Click <strong>Extensions → Apps Script</strong>, delete the starter code, paste the entire contents of <code>apps-script/Code.gs</code>, and press <strong>Ctrl + S</strong>.</li>
+        <li style="margin-bottom:6px;">Click <strong>Deploy → New deployment → Select type: Web app</strong>.<br>Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong> → click <strong>Deploy</strong> → authorize when prompted.</li>
+        <li style="margin-bottom:6px;">Copy the Web App URL — make sure it ends with <strong><code>/exec</code></strong> (not <code>/edit</code>).</li>
+        <li style="margin-bottom:6px;">Paste that URL and your Admin Secret Key (default: <code>Admin@2026</code>) inside <strong>Google Sheets Live Sync</strong>, click <strong>Test &amp; Save</strong>, then click <strong>Push All Posts to Sheet</strong> once!</li>
+        <li><em>Tip:</em> Send us your <code>/exec</code> URL so we embed it permanently on GitHub Pages for all public visitors automatically.</li>
+      </ol>
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" onclick="closeSheetGuideModal()" class="btn btn-primary btn-sm">Got It</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ══════════════════════════════════════════════════════ EDIT POST MODAL (ADMIN) -->
 <div id="editPostModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEditPostModal()">
   <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="editPostModalTitle">
@@ -2142,6 +2214,14 @@ const ADMIN_RECOVERY_HASH     = 'd9a548bf6f2123fafcfe0bf7b59a202c5e064eae9c6413e
 const ADMIN_SESSION_KEY       = 'abdm_social_admin_session_v1';
 const ADMIN_PASS_STORE_KEY    = 'abdm_social_admin_pass_v1';
 const DRAFT_STORE_KEY         = 'abdm_social_draft_data_v1';
+
+// Google Sheets Live Cloud Sync (paste deployed Apps Script /exec URL here to enable globally for all visitors)
+const DEFAULT_SHEET_SYNC_URL  = '';
+const SHEET_SYNC_URL_KEY      = 'abdm_social_sheet_sync_url_v1';
+const SHEET_SYNC_KEY_SESSION  = 'abdm_social_sheet_sync_key_v1';
+const SHEET_AUTO_SYNC_KEY     = 'abdm_social_sheet_auto_sync_v1';
+let sheetAutoPushTimer        = null;
+let sheetIsConnected          = false;
 
 const DEFAULT_FALLBACK_POSTS = [
   {
@@ -2919,8 +2999,46 @@ function parseWorkbookData(arrayBuffer) {
 }
 
 async function initData() {
-  // 1. Only load browser draft when signed in as Admin (public visitors always load latest data/social_posts.xlsx)
-  if (isAdminLoggedIn) {
+  // 1. Live Google Sheet Sync (single source of truth across ALL browsers & devices when configured!)
+  const sheetUrl = getSheetSyncUrl();
+  if (sheetUrl) {
+    try {
+      setSheetStatusUI('syncing', 'Loading live posts from Google Sheet...');
+      const resp = await fetch(appendQueryParam(sheetUrl, 'action', 'data'), { cache: 'no-store' });
+      if (resp.ok) {
+        const payload = await resp.json();
+        if (payload && payload.ok && Array.isArray(payload.posts) && payload.posts.length > 0) {
+          allPosts = payload.posts.map(p => ({
+            dateIso: p.dateIso || '',
+            platform: p.platform || '',
+            postUrl: p.postUrl || '',
+            title: p.title || '',
+            campaign: p.campaign || '',
+            mediaType: normalizeMediaTypeValue(p.mediaType || ''),
+            caption: String(p.caption || '').replace(/_x000d_/gi, '').trim(),
+            imageUrl: p.imageUrl || '',
+            embedUrl: p.embedUrl || '',
+            dateSource: p.dateSource || 'Google Sheet'
+          }));
+          channels = { ...JSON.parse(JSON.stringify(DEFAULT_CHANNELS)), ...(payload.channels || {}) };
+          sheetIsConnected = true;
+          setSheetStatusUI('ok', `Live • ${allPosts.length} posts synced from Google Sheet`);
+          refreshAllUI();
+          return;
+        }
+        if (payload && payload.ok && Array.isArray(payload.posts) && payload.posts.length === 0) {
+          sheetIsConnected = true;
+          setSheetStatusUI('warn', 'Connected (Sheet is empty — click "Push All Posts to Sheet"!)');
+        }
+      }
+    } catch (e) {
+      sheetIsConnected = false;
+      setSheetStatusUI('error', 'Google Sheet offline — using backup Excel file');
+    }
+  }
+
+  // 2. Only load browser draft when signed in as Admin AND Google Sheet isn't live
+  if (isAdminLoggedIn && !sheetIsConnected) {
     try {
       const rawDraft = localStorage.getItem(DRAFT_STORE_KEY);
       if (rawDraft) {
@@ -2935,7 +3053,7 @@ async function initData() {
     } catch (e) {}
   }
 
-  // 2. Try loading ./data/social_posts.xlsx (works on GitHub Pages & local server)
+  // 3. Try loading ./data/social_posts.xlsx (works on GitHub Pages & local server)
   if (window.location.protocol.startsWith('http')) {
     try {
       const resp = await fetch('./data/social_posts.xlsx', { cache: 'no-store' });
@@ -2952,10 +3070,174 @@ async function initData() {
     } catch (e) {}
   }
 
-  // 3. Fallback built-in posts (e.g., direct file:// open)
+  // 4. Fallback built-in posts (e.g., direct file:// open)
   allPosts = JSON.parse(JSON.stringify(DEFAULT_FALLBACK_POSTS));
   channels = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
   refreshAllUI();
+}
+
+// =====================================================================
+// GOOGLE SHEETS LIVE CLOUD SYNC
+// =====================================================================
+function getSheetSyncUrl() {
+  return (localStorage.getItem(SHEET_SYNC_URL_KEY) || DEFAULT_SHEET_SYNC_URL || '').trim();
+}
+
+function getSheetSyncKey() {
+  return (sessionStorage.getItem(SHEET_SYNC_KEY_SESSION) || '').trim();
+}
+
+function isSheetAutoSyncEnabled() {
+  const raw = localStorage.getItem(SHEET_AUTO_SYNC_KEY);
+  return raw === null ? true : raw === '1';
+}
+
+function appendQueryParam(url, k, v) {
+  const sep = url.includes('?') ? '&' : '?';
+  return `${url}${sep}${encodeURIComponent(k)}=${encodeURIComponent(v)}&_=${Date.now()}`;
+}
+
+function setSheetStatusUI(kind, text) {
+  const badge = document.getElementById('sheetSyncBadge');
+  const msg = document.getElementById('sheetSyncStatusMsg');
+  if (badge) {
+    const styles = {
+      idle:    { bg: '#e2e8f0', fg: '#334155', label: 'Not Configured' },
+      syncing: { bg: '#dbeafe', fg: '#1e40af', label: 'Syncing...' },
+      ok:      { bg: '#dcfce7', fg: '#166534', label: 'Connected • Live' },
+      warn:    { bg: '#fef3c7', fg: '#92400e', label: 'Empty Sheet' },
+      error:   { bg: '#fee2e2', fg: '#991b1b', label: 'Sync Error' }
+    };
+    const st = styles[kind] || styles.idle;
+    badge.style.background = st.bg;
+    badge.style.color = st.fg;
+    badge.textContent = st.label;
+  }
+  if (msg && text !== undefined) msg.textContent = text;
+}
+
+function populateSheetSyncForm() {
+  const urlInp = document.getElementById('sheetSyncUrlInput');
+  const keyInp = document.getElementById('sheetSyncKeyInput');
+  const chk    = document.getElementById('sheetAutoSyncChk');
+  if (urlInp) urlInp.value = getSheetSyncUrl();
+  if (keyInp) keyInp.value = getSheetSyncKey();
+  if (chk) chk.checked = isSheetAutoSyncEnabled();
+  if (!getSheetSyncUrl()) setSheetStatusUI('idle', 'Paste your Apps Script /exec URL to enable instant cloud sync.');
+}
+
+function saveSheetSyncPrefs() {
+  const chk = document.getElementById('sheetAutoSyncChk');
+  if (chk) localStorage.setItem(SHEET_AUTO_SYNC_KEY, chk.checked ? '1' : '0');
+}
+
+function openSheetGuideModal() {
+  document.getElementById('sheetGuideModal').classList.remove('hidden');
+}
+
+function closeSheetGuideModal() {
+  document.getElementById('sheetGuideModal').classList.add('hidden');
+}
+
+async function testAndSaveSheetSync() {
+  const urlInp = document.getElementById('sheetSyncUrlInput');
+  const keyInp = document.getElementById('sheetSyncKeyInput');
+  const url = (urlInp?.value || '').trim();
+  const key = (keyInp?.value || '').trim();
+
+  if (!url || !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(url)) {
+    setSheetStatusUI('error', 'URL must be a Google Apps Script Web App URL ending in /exec');
+    return;
+  }
+  setSheetStatusUI('syncing', 'Testing connection...');
+  try {
+    const resp = await fetch(appendQueryParam(url, 'action', 'ping'), { cache: 'no-store' });
+    const data = await resp.json();
+    if (!data || !data.ok) {
+      setSheetStatusUI('error', data?.error || 'Could not reach Apps Script Web App.');
+      return;
+    }
+    localStorage.setItem(SHEET_SYNC_URL_KEY, url);
+    if (key) sessionStorage.setItem(SHEET_SYNC_KEY_SESSION, key);
+    saveSheetSyncPrefs();
+    sheetIsConnected = true;
+    if (Number(data.count) === 0) {
+      setSheetStatusUI('warn', 'Connected! Sheet is empty — click "Push All Posts to Sheet" to seed it.');
+    } else {
+      setSheetStatusUI('ok', `Connected! Sheet currently has ${data.count} posts.`);
+    }
+  } catch (e) {
+    setSheetStatusUI('error', 'Connection failed. Check Deploy -> Who has access: Anyone.');
+  }
+}
+
+async function pushAllPostsToSheet(isAuto = false) {
+  const url = (document.getElementById('sheetSyncUrlInput')?.value || getSheetSyncUrl()).trim();
+  const key = (document.getElementById('sheetSyncKeyInput')?.value || getSheetSyncKey()).trim();
+  if (!url) {
+    if (!isAuto) setSheetStatusUI('error', 'Paste your /exec URL first and click Test & Save.');
+    return false;
+  }
+  if (!key) {
+    if (!isAuto) setSheetStatusUI('warn', 'Enter your Admin Secret Key (default: Admin@2026) to push changes.');
+    return false;
+  }
+  localStorage.setItem(SHEET_SYNC_URL_KEY, url);
+  sessionStorage.setItem(SHEET_SYNC_KEY_SESSION, key);
+
+  const btn = document.getElementById('pushAllSheetBtn');
+  if (btn && !isAuto) btn.disabled = true;
+  setSheetStatusUI('syncing', isAuto ? 'Auto-syncing to Google Sheet...' : `Pushing ${allPosts.length} posts to Google Sheet...`);
+
+  try {
+    // Use text/plain to avoid CORS preflight failures on Google Apps Script
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'sync_all',
+        adminKey: key,
+        posts: allPosts,
+        channels: channels
+      })
+    });
+    const res = await resp.json();
+    if (!res || !res.ok) {
+      setSheetStatusUI('error', res?.error || 'Push failed.');
+      return false;
+    }
+    sheetIsConnected = true;
+    localStorage.removeItem(DRAFT_STORE_KEY); // Sheet is now up-to-date!
+    const t = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    setSheetStatusUI('ok', `Synced ${res.count} posts to Google Sheet at ${t} — live on all browsers!`);
+    return true;
+  } catch (e) {
+    setSheetStatusUI('error', 'Push failed — check network or Apps Script deployment.');
+    return false;
+  } finally {
+    if (btn && !isAuto) btn.disabled = false;
+  }
+}
+
+async function pullFromSheetNow() {
+  const url = (document.getElementById('sheetSyncUrlInput')?.value || getSheetSyncUrl()).trim();
+  if (!url) {
+    setSheetStatusUI('error', 'Paste your /exec URL first.');
+    return;
+  }
+  localStorage.setItem(SHEET_SYNC_URL_KEY, url);
+  localStorage.removeItem(DRAFT_STORE_KEY);
+  await initData();
+}
+
+function scheduleSheetAutoPush() {
+  if (!isAdminLoggedIn || !isSheetAutoSyncEnabled()) return;
+  if (!getSheetSyncUrl() || !getSheetSyncKey()) return;
+  if (sheetAutoPushTimer) clearTimeout(sheetAutoPushTimer);
+  sheetAutoPushTimer = setTimeout(() => {
+    sheetAutoPushTimer = null;
+    pushAllPostsToSheet(true);
+  }, 500);
 }
 
 // =====================================================================
@@ -3902,6 +4184,7 @@ async function verifyAllExistingPostDates() {
 
 function saveDraftToBrowser() {
   localStorage.setItem(DRAFT_STORE_KEY, JSON.stringify({ posts: allPosts, channels }));
+  scheduleSheetAutoPush();
 }
 
 function handleAddPost(e) {
@@ -3934,7 +4217,9 @@ function handleAddPost(e) {
   document.getElementById('addDateVerifyBadge').textContent = '';
 
   const msg = document.getElementById('adminPostMsg');
-  msg.textContent = 'Post added! Click "Download Excel for GitHub" when ready to publish permanently.';
+  msg.textContent = (getSheetSyncUrl() && getSheetSyncKey() && isSheetAutoSyncEnabled())
+    ? 'Post added! Auto-syncing live to Google Sheet for all browsers...'
+    : 'Post added! Click "Push All Posts to Sheet" (or "Download Excel for GitHub") to publish.';
   msg.classList.remove('hidden');
   setTimeout(() => msg.classList.add('hidden'), 4000);
 }
@@ -4596,7 +4881,10 @@ function updateAdminUI(openPanel) {
   if (caseBtn) caseBtn.classList.toggle('hidden', !isAdminLoggedIn);
   const panel = document.getElementById('adminPanel');
   if (!isAdminLoggedIn) panel.classList.add('hidden');
-  else if (openPanel) panel.classList.remove('hidden');
+  else {
+    if (openPanel) panel.classList.remove('hidden');
+    populateSheetSyncForm();
+  }
   renderAdminLastPostStats();
   renderAdminHygieneStats();
 }
@@ -4741,6 +5029,7 @@ document.addEventListener('keydown', e => {
     closeAdminModal();
     closePreviewModal();
     closeGuideModal();
+    closeSheetGuideModal();
     closeEditPostModal();
   }
 });
