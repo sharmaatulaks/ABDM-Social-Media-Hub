@@ -8,7 +8,24 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- Icons rendered via built-in inline SVG engine (no external CDN needed!) -->
+<style id="inlineFaStyle">
+  svg.inline-fa {
+    width: 1em;
+    height: 1em;
+    display: inline-block;
+    vertical-align: -0.14em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  svg.inline-fa.is-fill { fill: currentColor; stroke: none; }
+  svg.inline-fa.is-spin { animation: inlineFaSpin 1s linear infinite; }
+  @keyframes inlineFaSpin { to { transform: rotate(360deg); } }
+</style>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:ital,wght@1,800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -1440,6 +1457,10 @@
           <i class="fa-solid fa-qrcode" style="color:var(--navy);"></i>
           <span class="hide-xs">4-QR Poster</span>
         </button>
+        <button type="button" onclick="printHubQrSticker()" class="btn btn-outline btn-sm" title="Print a single QR code sticker for this entire Social Media Hub">
+          <i class="fa-solid fa-qrcode" style="color:#0f766e;"></i>
+          <span class="hide-xs">Hub QR</span>
+        </button>
         <button id="toggleAdminPanelBtn" type="button" onclick="toggleAdminPanel()" class="btn btn-outline btn-sm hidden">
           <i class="fa-solid fa-plus-circle" style="color:var(--blue);"></i>
           <span>Manage Posts</span>
@@ -1540,6 +1561,9 @@
           <div>
             <label class="field-label" for="sheetSyncKeyInput">Admin Secret Key</label>
             <input id="sheetSyncKeyInput" class="text-input" type="password" placeholder="Default: Admin@2026">
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; color:#334155; margin-top:4px; cursor:pointer;">
+              <input id="sheetRememberKeyChk" type="checkbox" onchange="saveSheetSyncPrefs()"> Remember key on this PC
+            </label>
           </div>
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px;">
@@ -1586,6 +1610,70 @@
           <button type="button" class="hygiene-chip" data-hygiene="general" onclick="selectAdminHygieneFilter('general')">General / Other (<span id="hygGeneralCnt">0</span>)</button>
         </div>
       </div>
+
+      <!-- One-Form Cross-Post Adder: Post Once to All 4 Platforms! -->
+      <form id="crossPostForm" class="admin-subbox" style="background:linear-gradient(135deg,#eff6ff,#fdf2f8); border-color:#93c5fd;" onsubmit="handleCrossPostAdd(event)">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
+          <h4 style="margin:0; font-size:13.5px; font-weight:800; color:var(--navy); display:flex; align-items:center; gap:7px;">
+            <i class="fa-solid fa-share-nodes" style="color:var(--blue);"></i>
+            <span>Post to All 4 Platforms in 1 Click (Recommended)</span>
+          </h4>
+          <span id="cpDateVerifyBadge" style="font-size:11.5px; font-weight:800; color:#0f766e;"></span>
+        </div>
+        <div class="admin-form-grid">
+          <div style="grid-column: span 2;">
+            <label class="field-label" for="cpTitle">Post Title / Short Heading *</label>
+            <input id="cpTitle" class="text-input" type="text" placeholder="e.g. 💙 आरोग्य सेतु 2.0" required>
+          </div>
+          <div>
+            <label class="field-label" for="cpCampaign">Campaign / Topic</label>
+            <input id="cpCampaign" class="text-input" type="text" placeholder="e.g. Aarogya Setu 2.0, ABHA, HMIS">
+          </div>
+          <div>
+            <label class="field-label" for="cpDate">Post Date *</label>
+            <input id="cpDate" class="text-input" type="date" required>
+          </div>
+          <div style="grid-column: span 2;">
+            <label class="field-label" for="cpCaption">Full Caption (Instagram Caption — used across all platforms &amp; WhatsApp!)</label>
+            <textarea id="cpCaption" class="textarea-input" style="min-height:82px;" placeholder="Paste your full Instagram caption here once..."></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="cpMediaType">Post Format</label>
+            <select id="cpMediaType" class="select-input" style="width:100%;">
+              <option value="">Auto-detect from URLs</option>
+              <option value="Video">Video / Reel</option>
+              <option value="Poster">Poster / Photo</option>
+            </select>
+            <label class="field-label" for="cpImageUrl" style="margin-top:8px;">Thumbnail Image URL (Optional)</label>
+            <input id="cpImageUrl" class="text-input" type="text" placeholder="Optional thumbnail URL">
+          </div>
+        </div>
+        <div class="admin-form-grid" style="margin-top:10px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
+          <div>
+            <label class="field-label" for="cpUrlIG" style="color:#be185d;"><i class="fa-brands fa-instagram"></i> Instagram Link</label>
+            <input id="cpUrlIG" class="text-input" type="url" placeholder="https://www.instagram.com/reel/..." oninput="autoVerifyCrossPostDate()">
+          </div>
+          <div>
+            <label class="field-label" for="cpUrlFB" style="color:#1d4ed8;"><i class="fa-brands fa-facebook-f"></i> Facebook Link</label>
+            <input id="cpUrlFB" class="text-input" type="url" placeholder="https://www.facebook.com/reel/...">
+          </div>
+          <div>
+            <label class="field-label" for="cpUrlX" style="color:#0f172a;"><i class="fa-brands fa-x-twitter"></i> X (Twitter) Link</label>
+            <input id="cpUrlX" class="text-input" type="url" placeholder="https://x.com/abdm_dnhdd/status/..." oninput="autoVerifyCrossPostDate()">
+          </div>
+          <div>
+            <label class="field-label" for="cpUrlLI" style="color:#0369a1;"><i class="fa-brands fa-linkedin-in"></i> LinkedIn Link</label>
+            <input id="cpUrlLI" class="text-input" type="url" placeholder="https://lnkd.in/... or linkedin.com/..." oninput="autoVerifyCrossPostDate()">
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:10px;">
+          <button type="submit" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Add All Filled Links &amp; Sync to Sheet
+          </button>
+          <span style="font-size:11.5px; color:#475569; font-weight:600;">Fill any 1–4 links — saves all at once &amp; syncs live!</span>
+        </div>
+        <div id="cpResultMsg" class="ok-banner hidden" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;"></div>
+      </form>
 
       <!-- Quick Add Post Form -->
       <form id="addPostForm" class="admin-subbox" onsubmit="handleAddPost(event)">
@@ -1962,6 +2050,20 @@
         </div>
       </div>
 
+      <div class="period-row" style="padding-top:2px;">
+        <span class="filter-row-label"><i class="fa-solid fa-tags"></i> Topics:</span>
+        <div id="quickTopicChips" class="chip-group">
+          <button type="button" class="slicer-chip selected" data-topic="All" onclick="selectQuickTopic('All')">All</button>
+          <button type="button" class="slicer-chip" data-topic="ABHA" onclick="selectQuickTopic('ABHA')">ABHA</button>
+          <button type="button" class="slicer-chip" data-topic="Aarogya Setu" onclick="selectQuickTopic('Aarogya Setu')">Aarogya Setu 2.0</button>
+          <button type="button" class="slicer-chip" data-topic="Scan & Share" onclick="selectQuickTopic('Scan & Share')">Scan &amp; Share</button>
+          <button type="button" class="slicer-chip" data-topic="HMIS" onclick="selectQuickTopic('HMIS')">HMIS</button>
+          <button type="button" class="slicer-chip" data-topic="HFR" onclick="selectQuickTopic('HFR')">HFR</button>
+          <button type="button" class="slicer-chip" data-topic="HPR" onclick="selectQuickTopic('HPR')">HPR</button>
+          <button type="button" class="slicer-chip" data-topic="Training & IEC" onclick="selectQuickTopic('Training & IEC')">Training &amp; IEC</button>
+        </div>
+      </div>
+
       <div class="filter-controls">
         <div class="search-box">
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -2317,6 +2419,8 @@ const DRAFT_STORE_KEY         = 'abdm_social_draft_data_v1';
 const DEFAULT_SHEET_SYNC_URL  = 'https://script.google.com/macros/s/AKfycbzpB-ZYiTv316zNAwYtDcU3p21Qbrr6f334FtPhvSspQRuCF5wcKxWv4lqm9KViLek54A/exec';
 const SHEET_SYNC_URL_KEY      = 'abdm_social_sheet_sync_url_v1';
 const SHEET_SYNC_KEY_SESSION  = 'abdm_social_sheet_sync_key_v1';
+const SHEET_SYNC_KEY_LOCAL    = 'abdm_social_sheet_sync_key_local_v1';
+const SHEET_REMEMBER_KEY_PREF = 'abdm_social_sheet_rem_key_v1';
 const SHEET_AUTO_SYNC_KEY     = 'abdm_social_sheet_auto_sync_v1';
 let sheetAutoPushTimer        = null;
 let sheetIsConnected          = false;
@@ -3185,7 +3289,16 @@ function getSheetSyncUrl() {
 }
 
 function getSheetSyncKey() {
-  return (sessionStorage.getItem(SHEET_SYNC_KEY_SESSION) || '').trim();
+  return (sessionStorage.getItem(SHEET_SYNC_KEY_SESSION) || localStorage.getItem(SHEET_SYNC_KEY_LOCAL) || '').trim();
+}
+
+function storeSheetSyncKey(key) {
+  const k = String(key || '').trim();
+  const rem = Boolean(document.getElementById('sheetRememberKeyChk')?.checked ?? (localStorage.getItem(SHEET_REMEMBER_KEY_PREF) === '1'));
+  if (!k) return;
+  sessionStorage.setItem(SHEET_SYNC_KEY_SESSION, k);
+  if (rem) localStorage.setItem(SHEET_SYNC_KEY_LOCAL, k);
+  else localStorage.removeItem(SHEET_SYNC_KEY_LOCAL);
 }
 
 function isSheetAutoSyncEnabled() {
@@ -3221,15 +3334,24 @@ function populateSheetSyncForm() {
   const urlInp = document.getElementById('sheetSyncUrlInput');
   const keyInp = document.getElementById('sheetSyncKeyInput');
   const chk    = document.getElementById('sheetAutoSyncChk');
+  const remChk = document.getElementById('sheetRememberKeyChk');
   if (urlInp) urlInp.value = getSheetSyncUrl();
   if (keyInp) keyInp.value = getSheetSyncKey();
   if (chk) chk.checked = isSheetAutoSyncEnabled();
+  if (remChk) remChk.checked = localStorage.getItem(SHEET_REMEMBER_KEY_PREF) === '1';
   if (!getSheetSyncUrl()) setSheetStatusUI('idle', 'Paste your Apps Script /exec URL to enable instant cloud sync.');
 }
 
 function saveSheetSyncPrefs() {
   const chk = document.getElementById('sheetAutoSyncChk');
   if (chk) localStorage.setItem(SHEET_AUTO_SYNC_KEY, chk.checked ? '1' : '0');
+  const remChk = document.getElementById('sheetRememberKeyChk');
+  if (remChk) {
+    localStorage.setItem(SHEET_REMEMBER_KEY_PREF, remChk.checked ? '1' : '0');
+    const currentKey = (document.getElementById('sheetSyncKeyInput')?.value || getSheetSyncKey()).trim();
+    if (remChk.checked && currentKey) localStorage.setItem(SHEET_SYNC_KEY_LOCAL, currentKey);
+    else if (!remChk.checked) localStorage.removeItem(SHEET_SYNC_KEY_LOCAL);
+  }
 }
 
 function openSheetGuideModal() {
@@ -3488,7 +3610,7 @@ async function testAndSaveSheetSync() {
       return;
     }
     localStorage.setItem(SHEET_SYNC_URL_KEY, url);
-    if (key) sessionStorage.setItem(SHEET_SYNC_KEY_SESSION, key);
+    if (key) storeSheetSyncKey(key);
     saveSheetSyncPrefs();
     sheetIsConnected = true;
     if (Number(data.count) === 0) {
@@ -3513,7 +3635,7 @@ async function pushAllPostsToSheet(isAuto = false) {
     return false;
   }
   localStorage.setItem(SHEET_SYNC_URL_KEY, url);
-  sessionStorage.setItem(SHEET_SYNC_KEY_SESSION, key);
+  storeSheetSyncKey(key);
 
   const btn = document.getElementById('pushAllSheetBtn');
   if (btn && !isAuto) btn.disabled = true;
@@ -3667,8 +3789,116 @@ function onTopicDropdownChange() {
   const val = document.getElementById('topicFilter').value;
   const reverse = { 'ABHA': 'abha', 'Scan & Share': 'scan-share', 'Aarogya Setu': 'aarogya-setu' };
   selectedSeries = reverse[val] || '';
+  document.querySelectorAll('#quickTopicChips .slicer-chip').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.topic === val);
+  });
   renderSpotlightSeries();
   resetAndRenderFeed();
+}
+
+function selectQuickTopic(topic) {
+  const sel = document.getElementById('topicFilter');
+  if (sel) sel.value = topic;
+  onTopicDropdownChange();
+}
+
+// ── ONE-FORM CROSS-POST ADDER (ALL 4 PLATFORMS AT ONCE!) ──
+let lastCrossPostGroup = null;
+
+function autoVerifyCrossPostDate() {
+  const checks = [
+    ['Instagram', document.getElementById('cpUrlIG')?.value.trim()],
+    ['X',         document.getElementById('cpUrlX')?.value.trim()],
+    ['LinkedIn',  document.getElementById('cpUrlLI')?.value.trim()]
+  ];
+  const badge = document.getElementById('cpDateVerifyBadge');
+  const dateInp = document.getElementById('cpDate');
+  for (const [plat, url] of checks) {
+    if (!url) continue;
+    const res = extractVerifiedDateFromUrl(plat, url, '');
+    if (res && res.verified && res.dateIso) {
+      if (dateInp) dateInp.value = res.dateIso;
+      if (badge) badge.textContent = `✓ Date verified from ${plat}: ${formatDisplayDate(res.dateIso)}`;
+      return;
+    }
+  }
+  if (badge) badge.textContent = '';
+}
+
+function handleCrossPostAdd(e) {
+  e.preventDefault();
+  if (!isAdminLoggedIn) return;
+  const title    = document.getElementById('cpTitle').value.trim();
+  const campaign = document.getElementById('cpCampaign').value.trim();
+  const dateIso  = document.getElementById('cpDate').value || new Date().toISOString().slice(0, 10);
+  const caption  = document.getElementById('cpCaption').value.trim();
+  const mType    = normalizeMediaTypeValue(document.getElementById('cpMediaType').value);
+  const imgUrl   = document.getElementById('cpImageUrl').value.trim();
+
+  const entries = [
+    ['Instagram', document.getElementById('cpUrlIG').value.trim()],
+    ['Facebook',  document.getElementById('cpUrlFB').value.trim()],
+    ['X',         document.getElementById('cpUrlX').value.trim()],
+    ['LinkedIn',  document.getElementById('cpUrlLI').value.trim()]
+  ].filter(([, url]) => Boolean(url));
+
+  const msg = document.getElementById('cpResultMsg');
+  if (!title || !entries.length) {
+    if (msg) {
+      msg.textContent = 'Please enter a Title and at least 1 social media link.';
+      msg.classList.remove('hidden');
+    }
+    return;
+  }
+
+  const addedItems = [];
+  const existingUrls = new Set(allPosts.map(p => p.postUrl.trim()));
+  let skippedDup = 0;
+
+  // Insert in reverse order so Instagram ends up as lead item on top
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const [platform, postUrl] = entries[i];
+    if (existingUrls.has(postUrl)) { skippedDup++; continue; }
+    const chk = extractVerifiedDateFromUrl(platform, postUrl, '');
+    const postObj = {
+      dateIso: (chk && chk.verified && chk.dateIso) ? chk.dateIso : dateIso,
+      platform,
+      postUrl,
+      title,
+      campaign,
+      mediaType: mType,
+      caption,
+      imageUrl: imgUrl,
+      embedUrl: '',
+      dateSource: (chk && chk.verified) ? chk.source : 'Manual'
+    };
+    allPosts.unshift(postObj);
+    existingUrls.add(postUrl);
+    addedItems.unshift(postObj);
+  }
+
+  if (!addedItems.length) {
+    if (msg) {
+      msg.textContent = 'All entered links already exist in the feed.';
+      msg.classList.remove('hidden');
+    }
+    return;
+  }
+
+  saveDraftToBrowser();
+  refreshAllUI();
+  lastCrossPostGroup = { lead: addedItems[0], items: addedItems };
+
+  ['cpTitle','cpCaption','cpImageUrl','cpUrlIG','cpUrlFB','cpUrlX','cpUrlLI'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  document.getElementById('cpMediaType').value = '';
+  document.getElementById('cpDateVerifyBadge').textContent = '';
+
+  const syncing = getSheetSyncUrl() && getSheetSyncKey() && isSheetAutoSyncEnabled();
+  msg.innerHTML = `<span>✅ Added <strong>${addedItems.length} platform post(s)</strong>${skippedDup ? ` (${skippedDup} duplicate skipped)` : ''}${syncing ? ' — auto-syncing live to Google Sheet!' : '!'}</span>
+    <button type="button" onclick="openWhatsAppShareModal([lastCrossPostGroup], 'Just added ${addedItems.length} platform link(s) — ready for WhatsApp!')" class="btn btn-sm" style="background:#16a34a; color:#fff; border:1px solid #15803d;">Share on WhatsApp Now</button>`;
+  msg.classList.remove('hidden');
 }
 
 function selectPlatformFilter(plat) {
@@ -5373,10 +5603,155 @@ function escHtml(s) {
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+function printHubQrSticker() {
+  const container = document.getElementById('printReportContainer');
+  if (!container) return;
+  const hubUrl = WA_HUB_URL;
+  let svgHtml = '<div style="padding:50px 10px; font-size:12px; color:#64748b;">QR library unavailable</div>';
+  if (typeof qrcode !== 'undefined') {
+    const qr = qrcode(0, 'M');
+    qr.addData(hubUrl);
+    qr.make();
+    svgHtml = qr.createSvgTag({ scalable: true, margin: 2 });
+  }
+  container.innerHTML = `
+    <div style="text-align:center; border:4px solid #0f3c6e; border-radius:20px; padding:34px 28px; max-width:520px; margin:40px auto;">
+      <img src="./abdm-logo.jpg" alt="ABDM Logo" style="height:68px; width:68px; object-fit:contain; margin-bottom:10px;" onerror="this.style.display='none'">
+      <h1 style="margin:0; font-size:24px; color:#0f3c6e;">Ayushman Bharat Digital Mission</h1>
+      <div style="font-size:14px; font-weight:700; color:#475569; margin-top:4px;">U.T. of Dadra and Nagar Haveli and Daman and Diu</div>
+      <div style="display:inline-block; margin-top:14px; padding:6px 18px; border-radius:999px; background:#eff6ff; border:1.5px solid #bfdbfe; color:#1d4ed8; font-size:14px; font-weight:800;">
+        Official Social Media &amp; IEC Post Hub
+      </div>
+      <div style="width:280px; height:280px; margin:24px auto; padding:12px; border:2px solid #cbd5e1; border-radius:16px; background:#fff;">${svgHtml}</div>
+      <div style="font-size:18px; font-weight:800; color:#0f3c6e;">Scan Once to View All Updates</div>
+      <div style="font-size:13px; font-weight:600; color:#475569; margin-top:6px;">Instagram &bull; Facebook &bull; X (Twitter) &bull; LinkedIn</div>
+      <div style="font-size:11px; color:#64748b; margin-top:10px; word-break:break-all;">${escHtml(hubUrl)}</div>
+    </div>`;
+  if (typeof window.print === 'function') window.print();
+}
+
+// ═════════════════════════════════════════════════════════════════════
+// BUILT-IN INLINE SVG ICON ENGINE (Replaces Font Awesome CDN — 0豆腐/blank boxes!)
+// ═════════════════════════════════════════════════════════════════════
+const FA_INLINE_SVG = {
+  // Brand icons (filled)
+  'fa-instagram':  ['fill', '<path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.2.4-1.3.1-1.6.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1.1-.4-2.2-.1-1.3-.1-1.6-.1-4.8s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.2-.4 1.3-.1 1.6-.1 4.9-.1zm0 1.8c-3.1 0-3.5 0-4.7.1-.9 0-1.4.2-1.7.3-.4.2-.7.4-1 .7-.3.3-.5.6-.7 1-.1.3-.3.8-.3 1.7-.1 1.2-.1 1.6-.1 4.7s0 3.5.1 4.7c0 .9.2 1.4.3 1.7.2.4.4.7.7 1 .3.3.6.5 1 .7.3.1.8.3 1.7.3 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c.9 0 1.4-.2 1.7-.3.4-.2.7-.4 1-.7.3-.3.5-.6.7-1 .1-.3.3-.8.3-1.7.1-1.2.1-1.6.1-4.7s0-3.5-.1-4.7c0-.9-.2-1.4-.3-1.7-.2-.4-.4-.7-.7-1-.3-.3-.6-.5-1-.7-.3-.1-.8-.3-1.7-.3-1.2-.1-1.6-.1-4.7-.1zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8zm0 1.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2zm6.2-2.1a1.15 1.15 0 1 1-2.3 0 1.15 1.15 0 0 1 2.3 0z"/>'],
+  'fa-facebook-f': ['fill', '<path d="M14.5 22v-8.8h2.9l.5-3.4h-3.4V7.6c0-1 .3-1.7 1.7-1.7H18V2.8c-.3 0-1.4-.1-2.7-.1-2.6 0-4.4 1.6-4.4 4.5v2.6H8v3.4h2.9V22h3.6z"/>'],
+  'fa-x-twitter':  ['fill', '<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>'],
+  'fa-linkedin-in':['fill', '<path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5A1.97 1.97 0 0 0 3.25 5.47 1.97 1.97 0 0 0 5.25 7.45 1.97 1.97 0 0 0 7.25 5.47 1.97 1.97 0 0 0 5.25 3.5ZM20.44 13.02c0-3.3-1.76-4.84-4.11-4.84-1.89 0-2.74 1.04-3.21 1.77V8.5H9.74c.04.96 0 11 0 11h3.38v-6.14c0-.33.02-.66.12-.89.26-.66.86-1.34 1.86-1.34 1.31 0 1.84 1 1.84 2.47V19.5H20.3l.14-6.48Z"/>'],
+  'fa-whatsapp':   ['fill', '<path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.79 14.02c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.81-4.21-4.96-4.4-.14-.19-1.18-1.57-1.18-2.99s.75-2.12 1.01-2.41c.27-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.5.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.3-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.65-.15.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.12.07.7-.17 1.38z"/>'],
+
+  // UI icons (crisp stroke icons)
+  'fa-chevron-up':   ['s', '<path d="m18 15-6-6-6 6"/>'],
+  'fa-chevron-down': ['s', '<path d="m6 9 6 6 6-6"/>'],
+  'fa-angles-down':  ['s', '<path d="m7 6 5 5 5-5M7 13l5 5 5-5"/>'],
+  'fa-film':         ['s', '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 12h18M3 7.5h4M3 16.5h4M17 7.5h4M17 16.5h4"/>'],
+  'fa-video':        ['s', '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-4v12l-6-4z"/>'],
+  'fa-clapperboard': ['s', '<path d="M4 11h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 11l16-4-1-3-16 4z"/>'],
+  'fa-image':        ['s', '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>'],
+  'fa-qrcode':       ['s', '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 20h1M20 14h1"/>'],
+  'fa-share-nodes':  ['s', '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'],
+  'fa-book-open':    ['s', '<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>'],
+  'fa-shield-halved':['s', '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 2v20" opacity="0.5"/>'],
+  'fa-file-arrow-down':['s', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9.5 15.5 12 18l2.5-2.5"/>'],
+  'fa-file-pdf':     ['s', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 16h2a1.5 1.5 0 0 0 0-3H8v5M14 13v5M14 13h2"/>'],
+  'fa-file-excel':   ['s', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13l6 6M15 13l-6 6"/>'],
+  'fa-file-import':  ['s', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6M9.5 14.5 12 12l2.5 2.5"/>'],
+  'fa-file-medical': ['s', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/>'],
+  'fa-key':          ['s', '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2"/>'],
+  'fa-cloud-arrow-up':['s', '<path d="M17.5 19H9a5 5 0 1 1 1.4-9.8A6 6 0 0 1 21 12a4 4 0 0 1-3.5 7z"/><path d="M12 12v7M9.5 14.5 12 12l2.5 2.5"/>'],
+  'fa-circle-info':  ['s', '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'],
+  'fa-circle-question':['s', '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'],
+  'fa-plus':         ['s', '<path d="M12 5v14M5 12h14"/>'],
+  'fa-plus-circle':  ['s', '<circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/>'],
+  'fa-magnifying-glass':['s', '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'],
+  'fa-floppy-disk':  ['s', '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>'],
+  'fa-layer-group':  ['s', '<path d="m12 2 10 5-10 5L2 7l10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/>'],
+  'fa-id-card-clip': ['s', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16a3 3 0 0 1 5 0M14 10h4M14 14h3"/>'],
+  'fa-mobile-screen-button':['s', '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/>'],
+  'fa-spinner':      ['s', '<path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/>'],
+  'fa-lock':         ['s', '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'],
+  'fa-right-from-bracket':['s', '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'],
+  'fa-right-to-bracket':['s', '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>'],
+  'fa-upload':       ['s', '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>'],
+  'fa-download':     ['s', '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>'],
+  'fa-wand-magic-sparkles':['s', '<path d="m15 4-1 2 2 1-2 1 1 2-2-1-1 2-1-2-2 1 1-2-2-1 2-1-1-2 2 1 1-2 1 2zM4 20l10-10"/>'],
+  'fa-plug-circle-check':['s', '<path d="M12 22v-5M9 7V2M15 7V2M6 7h12v3a6 6 0 0 1-12 0z"/>'],
+  'fa-rotate':       ['s', '<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>'],
+  'fa-rotate-left':  ['s', '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>'],
+  'fa-calendar-check':['s', '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>'],
+  'fa-calendar':     ['s', '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'],
+  'fa-broom':        ['s', '<path d="m19 5-7 7M9 10l5 5-6 6-5-5 6-6z"/>'],
+  'fa-list-check':   ['s', '<path d="m3 7 2 2 4-4M13 7h8M3 17l2 2 4-4M13 17h8"/>'],
+  'fa-check-double': ['s', '<path d="m2 12 4 4 8-8M9 12l4 4 9-9"/>'],
+  'fa-link':         ['s', '<path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11 4.9M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 0 0 7.1 7.1L13 19.1"/>'],
+  'fa-star':         ['s', '<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>'],
+  'fa-bullseye':     ['s', '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'],
+  'fa-chart-column': ['s', '<path d="M3 3v18h18M8 17v-5M13 17V7M18 17v-8"/>'],
+  'fa-chart-line':   ['s', '<path d="M3 3v18h18M7 15l4-4 4 4 5-6"/>'],
+  'fa-tags':         ['s', '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8zM7 7h.01"/>'],
+  'fa-grip':         ['s', '<circle cx="6" cy="6" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="18" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/><circle cx="6" cy="18" r="1.5"/><circle cx="12" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/>'],
+  'fa-table-list':   ['s', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>'],
+  'fa-table':        ['s', '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M12 3v18"/>'],
+  'fa-arrow-up-right-from-square':['s', '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>'],
+  'fa-copy':         ['s', '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'],
+  'fa-pen-to-square':['s', '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>'],
+  'fa-pen':          ['s', '<path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>'],
+  'fa-trash':        ['s', '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'],
+  'fa-eye':          ['s', '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>'],
+  'fa-user-doctor':  ['s', '<circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0M12 13v4M10 15h4"/>'],
+  'fa-hospital':     ['s', '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 7v6M9 10h6M9 21v-4h6v4"/>'],
+  'fa-laptop-medical':['s', '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M12 8v4M10 10h4"/>'],
+  'fa-chalkboard-user':['s', '<rect x="2" y="4" width="20" height="12" rx="2"/><path d="M8 21l4-5 4 5M12 8v3"/>'],
+  'fa-heart-pulse':  ['s', '<path d="M19.5 12.6 12 20l-7.5-7.4a5 5 0 1 1 7.5-6.6 5 5 0 1 1 7.5 6.6z"/><path d="M3 12h4l2-3 3 6 2-3h3"/>'],
+  'fa-mug-hot':      ['s', '<path d="M4 9h12v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9zM16 11h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M12 3v3"/>'],
+  'fa-network-wired':['s', '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/>']
+};
+
+function hydrateInlineIcons(root = document) {
+  const icons = root.querySelectorAll ? root.querySelectorAll('i[class*="fa-"]') : [];
+  icons.forEach(el => {
+    const classes = [...el.classList];
+    const key = classes.find(c => FA_INLINE_SVG[c]);
+    if (!key) return;
+    const [mode, inner] = FA_INLINE_SVG[key];
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('inline-fa');
+    if (mode === 'fill') svg.classList.add('is-fill');
+    if (classes.includes('fa-spin')) svg.classList.add('is-spin');
+    const st = el.getAttribute('style');
+    if (st) svg.setAttribute('style', st);
+    svg.innerHTML = inner;
+    el.replaceWith(svg);
+  });
+}
+
+let _faObserver = null;
+function startInlineIconEngine() {
+  hydrateInlineIcons(document);
+  if (typeof MutationObserver !== 'undefined' && !_faObserver) {
+    _faObserver = new MutationObserver(muts => {
+      for (const m of muts) {
+        m.addedNodes.forEach(n => {
+          if (n.nodeType === 1) {
+            if (n.matches && n.matches('i[class*="fa-"]')) hydrateInlineIcons(n.parentNode || document);
+            else hydrateInlineIcons(n);
+          }
+        });
+      }
+    });
+    _faObserver.observe(document.body, { childList: true, subtree: true });
+  }
+}
+
 // =====================================================================
 // INIT
 // =====================================================================
 document.getElementById('addDate').value = new Date().toISOString().slice(0, 10);
+if (document.getElementById('cpDate')) document.getElementById('cpDate').value = new Date().toISOString().slice(0, 10);
+startInlineIconEngine();
 updateAdminUI(false);
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
