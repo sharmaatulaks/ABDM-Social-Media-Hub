@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ABDM – Social Media Post Hub | DNH &amp; DD</title>
+  <!-- PWA / Add to Home Screen (Android & iPhone) -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#0f3c6e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ABDM_DDD">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
@@ -1469,6 +1478,10 @@
           <i class="fa-solid fa-file-excel"></i>
           <span class="hide-xs">Export Excel</span>
         </button>
+        <button id="installAppBtn" type="button" onclick="triggerInstallApp()" class="btn btn-sm hidden" style="background:#0f3c6e; color:#fff; border:1px solid #0b2c52;" title="Save ABDM_DDD to your phone home screen">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span>Install App</span>
+        </button>
         <button id="adminLoginBtn" type="button" onclick="openAdminModal()" class="btn btn-outline btn-sm">
           <i class="fa-solid fa-lock" style="color:var(--navy);"></i>
           <span class="hide-xs">Admin Login</span>
@@ -2222,6 +2235,29 @@
       </ol>
       <div style="display:flex; justify-content:flex-end;">
         <button type="button" onclick="closeSheetGuideModal()" class="btn btn-primary btn-sm">Got It</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ INSTALL APP (HOME SCREEN) TIP MODAL -->
+<div id="installTipModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeInstallTipModal()">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="installTipTitle">
+    <div class="modal-head">
+      <h3 id="installTipTitle" class="modal-title">
+        <i class="fa-solid fa-mobile-screen-button" style="color:#0f3c6e;"></i>
+        <span>Add <strong>ABDM_DDD</strong> to Home Screen</span>
+      </h3>
+      <button type="button" onclick="closeInstallTipModal()" class="btn btn-outline btn-sm" style="min-height:30px; padding:4px 9px;">✕</button>
+    </div>
+    <div class="modal-body" style="font-size:13.5px; color:#334155; line-height:1.55;">
+      <div style="text-align:center; margin-bottom:12px;">
+        <img src="./icons/icon-192.png" alt="ABDM_DDD" style="width:64px; height:64px; border-radius:16px; border:1px solid #cbd5e1; box-shadow:0 4px 12px rgba(15,23,42,0.12);">
+        <div style="font-weight:800; color:#0f3c6e; margin-top:6px;">ABDM_DDD</div>
+      </div>
+      <div id="installTipSteps" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; margin-bottom:12px;"></div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" onclick="closeInstallTipModal()" class="btn btn-primary btn-sm">Got It</button>
       </div>
     </div>
   </div>
@@ -5747,11 +5783,76 @@ function startInlineIconEngine() {
 }
 
 // =====================================================================
+// PWA / ADD TO HOME SCREEN (ABDM_DDD)
+// =====================================================================
+let deferredInstallPrompt = null;
+
+function isRunningStandalone() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+    || window.navigator.standalone === true;
+}
+
+function isIosDevice() {
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+}
+
+function initPwaInstall() {
+  const btn = document.getElementById('installAppBtn');
+  if (!btn || isRunningStandalone()) return;
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    btn.classList.remove('hidden');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    btn.classList.add('hidden');
+  });
+
+  // iPhone/iPad Safari doesn't fire beforeinstallprompt — show button with quick steps modal
+  if (isIosDevice()) {
+    btn.classList.remove('hidden');
+  }
+
+  // Register Service Worker on HTTPS / localhost
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  }
+}
+
+async function triggerInstallApp() {
+  const btn = document.getElementById('installAppBtn');
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    try {
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted' && btn) btn.classList.add('hidden');
+    } catch (_) {}
+    deferredInstallPrompt = null;
+    return;
+  }
+  const steps = document.getElementById('installTipSteps');
+  if (steps) {
+    steps.innerHTML = isIosDevice()
+      ? '<ol style="margin:0 0 0 18px; padding:0;"><li>Tap the <strong>Share</strong> button (square with arrow ↑) at the bottom of Safari.</li><li>Scroll down and tap <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong> — the <strong>ABDM_DDD</strong> app icon will appear on your home screen!</li></ol>'
+      : '<ol style="margin:0 0 0 18px; padding:0;"><li>Tap the browser menu (<strong>⋮</strong>) at the top-right corner of Chrome.</li><li>Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li><li>Tap <strong>Install / Add</strong> — the <strong>ABDM_DDD</strong> icon will appear on your phone home screen!</li></ol>';
+  }
+  document.getElementById('installTipModal')?.classList.remove('hidden');
+}
+
+function closeInstallTipModal() {
+  document.getElementById('installTipModal')?.classList.add('hidden');
+}
+
+// =====================================================================
 // INIT
 // =====================================================================
 document.getElementById('addDate').value = new Date().toISOString().slice(0, 10);
 if (document.getElementById('cpDate')) document.getElementById('cpDate').value = new Date().toISOString().slice(0, 10);
 startInlineIconEngine();
+initPwaInstall();
 updateAdminUI(false);
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
@@ -5760,6 +5861,7 @@ document.addEventListener('keydown', e => {
     closeGuideModal();
     closeSheetGuideModal();
     closeWaShareModal();
+    closeInstallTipModal();
     closeEditPostModal();
   }
 });
