@@ -1510,6 +1510,15 @@
     transform: translate(50%, 0) !important;
   }
 }
+/* Executive Report on-screen preview styles */
+.pr-screen .pr-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; border-bottom:3px solid #0f3c6e; padding-bottom:10px; margin-bottom:14px; }
+.pr-screen .pr-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:14px; }
+.pr-screen .pr-kpi { border:1px solid #cbd5e1; border-top:3px solid #0f3c6e; border-radius:8px; padding:8px 10px; background:#fff; }
+.pr-screen .pr-charts-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-bottom:14px; }
+.pr-screen .pr-charts-row img { width:100%; height:auto; border:1px solid #e2e8f0; border-radius:8px; padding:4px; background:#fff; }
+.pr-screen .pr-table { width:100%; border-collapse:collapse; font-size:11.5px; }
+.pr-screen .pr-table th { background:#0f3c6e; color:#fff; padding:7px 8px; text-align:left; position:sticky; top:0; }
+.pr-screen .pr-table td { border-bottom:1px solid #cbd5e1; padding:6px 8px; vertical-align:top; }
 </style>
 </head>
 <body>
@@ -2416,6 +2425,27 @@
     <i class="fa-brands fa-whatsapp"></i> Bundle &amp; Share
   </button>
   <button type="button" onclick="clearWaSelection()" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3); border-radius:999px;">Clear</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ EXECUTIVE REPORT PREVIEW MODAL (ADMIN) -->
+<div id="execReportPreviewModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeExecReportPreview()">
+  <div class="modal-box" style="max-width:980px; width:96vw; max-height:92vh; display:flex; flex-direction:column;" role="dialog" aria-modal="true" aria-labelledby="execReportPreviewTitle">
+    <div class="modal-head" style="flex-shrink:0;">
+      <h3 id="execReportPreviewTitle" class="modal-title">
+        <i class="fa-solid fa-file-pdf" style="color:#dc2626;"></i>
+        <span>Executive Report Preview — Proofread Before Saving PDF</span>
+      </h3>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="if(typeof window.print==='function') window.print()">
+          <i class="fa-solid fa-file-pdf"></i> Print / Save PDF
+        </button>
+        <button type="button" onclick="closeExecReportPreview()" class="btn btn-outline btn-sm" style="min-height:30px; padding:4px 9px;">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" style="overflow:auto; background:#f8fafc; padding:16px;">
+      <div id="execReportPreviewBody" style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:18px; box-shadow:0 4px 16px rgba(15,23,42,0.06);"></div>
+    </div>
+  </div>
 </div>
 
 <!-- ══════════════════════════════════════════════════════ QR VIEW / PRINT POPUP MODAL -->
@@ -5698,7 +5728,7 @@ function printExecutiveReport() {
       </tr>`;
   }).join('');
 
-  container.innerHTML = `
+  const reportHtml = `
     <div class="pr-header">
       <div style="display:flex; align-items:center; gap:10px;">
         <img src="./abdm-logo.jpg" alt="ABDM" style="height:40px; width:40px; object-fit:contain;" onerror="this.style.display='none'">
@@ -5724,7 +5754,21 @@ function printExecutiveReport() {
       <thead><tr><th>#</th><th>Date</th><th>Channels</th><th>Format</th><th>Primary Topic</th><th>Title &amp; Summary</th></tr></thead>
       <tbody>${logRows}</tbody>
     </table>`;
-  if (typeof window.print === 'function') window.print();
+
+  container.innerHTML = reportHtml;
+  const previewBody = document.getElementById('execReportPreviewBody');
+  const previewModal = document.getElementById('execReportPreviewModal');
+  if (previewBody && previewModal) {
+    previewBody.className = 'pr-screen';
+    previewBody.innerHTML = reportHtml;
+    previewModal.classList.remove('hidden');
+  } else if (typeof window.print === 'function') {
+    window.print();
+  }
+}
+
+function closeExecReportPreview() {
+  document.getElementById('execReportPreviewModal')?.classList.add('hidden');
 }
 
 let activeQrCopyUrl = '';
@@ -6387,6 +6431,7 @@ document.addEventListener('keydown', e => {
     closeWaShareModal();
     closeInstallTipModal();
     closeQrViewModal();
+    closeExecReportPreview();
     closeEditPostModal();
   }
 });
