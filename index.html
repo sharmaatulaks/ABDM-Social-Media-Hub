@@ -2033,8 +2033,8 @@
       <div id="spotlightGrid" class="spotlight-grid"></div>
     </section>
 
-    <!-- Public KPI Cards & Collapsible Analytics Dashboard -->
-    <section id="publicAnalyticsSection">
+    <!-- Admin-Only KPI Cards & Collapsible Analytics Dashboard (PMU Team) -->
+    <section id="publicAnalyticsSection" class="hidden">
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-top">
@@ -5614,11 +5614,16 @@ function updateAdminUI(openPanel) {
   if (caseBtn) caseBtn.classList.toggle('hidden', !isAdminLoggedIn);
   const excelBtn = document.getElementById('exportExcelHeaderBtn');
   if (excelBtn) excelBtn.classList.toggle('hidden', !isAdminLoggedIn);
+  const analyticsSec = document.getElementById('publicAnalyticsSection');
+  if (analyticsSec) analyticsSec.classList.toggle('hidden', !isAdminLoggedIn);
   const panel = document.getElementById('adminPanel');
   if (!isAdminLoggedIn) panel.classList.add('hidden');
   else {
     if (openPanel) panel.classList.remove('hidden');
     populateSheetSyncForm();
+    if (typeof renderPublicAnalytics === 'function' && allPosts.length) {
+      setTimeout(() => renderPublicAnalytics(), 30);
+    }
   }
   renderAdminLastPostStats();
   renderAdminHygieneStats();
