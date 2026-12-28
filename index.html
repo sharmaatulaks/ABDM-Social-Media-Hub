@@ -1703,14 +1703,18 @@
       </div>
 
       <!-- One-Form Cross-Post Adder: Post Once to All 4 Platforms! -->
-      <form id="crossPostForm" class="admin-subbox" style="background:linear-gradient(135deg,#eff6ff,#fdf2f8); border-color:#93c5fd;" onsubmit="handleCrossPostAdd(event)">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
+      <div class="admin-subbox" style="background:linear-gradient(135deg,#eff6ff,#fdf2f8); border-color:#93c5fd;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;" onclick="toggleAdminSection('secCrossPost')">
           <h4 style="margin:0; font-size:13.5px; font-weight:800; color:var(--navy); display:flex; align-items:center; gap:7px;">
             <i class="fa-solid fa-share-nodes" style="color:var(--blue);"></i>
             <span>Post to All 4 Platforms in 1 Click (Recommended)</span>
           </h4>
-          <span id="cpDateVerifyBadge" style="font-size:11.5px; font-weight:800; color:#0f766e;"></span>
+          <button type="button" id="btnToggle_secCrossPost" class="btn btn-outline btn-sm" style="min-height:28px; padding:3px 10px; font-size:11.5px;" onclick="event.stopPropagation(); toggleAdminSection('secCrossPost')">Expand &#9662;</button>
         </div>
+        <form id="crossPostForm" class="hidden" style="margin-top:10px;" onsubmit="handleCrossPostAdd(event)">
+          <div style="display:flex; justify-content:flex-end; margin-bottom:4px;">
+            <span id="cpDateVerifyBadge" style="font-size:11.5px; font-weight:800; color:#0f766e;"></span>
+          </div>
         <div class="admin-form-grid">
           <div style="grid-column: span 2;">
             <label class="field-label" for="cpTitle">Post Title / Short Heading *</label>
@@ -1764,13 +1768,18 @@
           <span style="font-size:11.5px; color:#475569; font-weight:600;">Fill any 1–4 links — saves all at once &amp; syncs live!</span>
         </div>
         <div id="cpResultMsg" class="ok-banner hidden" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;"></div>
-      </form>
+        </form>
+      </div>
 
       <!-- Quick Add Post Form -->
-      <form id="addPostForm" class="admin-subbox" onsubmit="handleAddPost(event)">
-        <h4 style="margin:0 0 10px; font-size:13px; font-weight:800; color:var(--navy);">
-          <i class="fa-solid fa-plus" style="color:var(--green);"></i> Quick Add Social Media Post
-        </h4>
+      <div class="admin-subbox">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;" onclick="toggleAdminSection('secQuickAdd')">
+          <h4 style="margin:0; font-size:13px; font-weight:800; color:var(--navy);">
+            <i class="fa-solid fa-plus" style="color:var(--green);"></i> Quick Add Social Media Post
+          </h4>
+          <button type="button" id="btnToggle_secQuickAdd" class="btn btn-outline btn-sm" style="min-height:28px; padding:3px 10px; font-size:11.5px;" onclick="event.stopPropagation(); toggleAdminSection('secQuickAdd')">Expand &#9662;</button>
+        </div>
+        <form id="addPostForm" class="hidden" style="margin-top:10px;" onsubmit="handleAddPost(event)">
         <div class="admin-form-grid">
           <div style="grid-column: span 2;">
             <label class="field-label" for="addPostUrl">Post Link / URL * <span style="font-weight:500; color:var(--muted);">(Auto-detects platform)</span></label>
@@ -1828,13 +1837,18 @@
           <span style="font-size:11.5px; color:#475569; font-weight:600;">Auto-syncs to Google Sheet when connected (or Export Excel as backup).</span>
         </div>
         <div id="adminPostMsg" class="ok-banner hidden"></div>
-      </form>
+        </form>
+      </div>
 
       <!-- Bulk Add Post Links (Auto-Verify Dates from URL) -->
       <div class="admin-subbox">
-        <h4 style="margin:0 0 6px; font-size:13px; font-weight:800; color:var(--navy);">
-          <i class="fa-solid fa-list-check" style="color:var(--blue);"></i> Bulk Add Post Links (Auto-Verify Date from Handle/URL)
-        </h4>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;" onclick="toggleAdminSection('secBulkAdd')">
+          <h4 style="margin:0; font-size:13px; font-weight:800; color:var(--navy);">
+            <i class="fa-solid fa-list-check" style="color:var(--blue);"></i> Bulk Add Post Links (Auto-Verify Date from Handle/URL)
+          </h4>
+          <button type="button" id="btnToggle_secBulkAdd" class="btn btn-outline btn-sm" style="min-height:28px; padding:3px 10px; font-size:11.5px;" onclick="event.stopPropagation(); toggleAdminSection('secBulkAdd')">Expand &#9662;</button>
+        </div>
+        <div id="secBulkAddBody" class="hidden" style="margin-top:10px;">
         <p style="margin:0 0 10px; font-size:11.5px; color:#475569; line-height:1.45;">
           Paste multiple links (one per line). Dates are <strong>automatically verified</strong> from <strong>Instagram</strong>, <strong>X</strong>, and <strong>LinkedIn</strong> post IDs; Facebook links let you pick the date manually (Meta blocks automated lookup).
         </p>
@@ -1877,18 +1891,23 @@
           </div>
         </div>
         <div id="bulkLinksMsg" class="ok-banner hidden"></div>
+        </div>
       </div>
 
       <!-- Official Channel URLs Editor -->
       <div class="admin-subbox">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;" onclick="toggleAdminSection('secChannelLinks')">
           <h4 style="margin:0; font-size:13px; font-weight:800; color:var(--navy);">
             <i class="fa-solid fa-link" style="color:var(--blue);"></i> Official Channel Page Links (Top Cards)
           </h4>
-          <button type="button" onclick="saveChannelLinks()" class="btn btn-navy btn-sm">
-            <i class="fa-solid fa-floppy-disk"></i> Save Channel Links
-          </button>
+          <button type="button" id="btnToggle_secChannelLinks" class="btn btn-outline btn-sm" style="min-height:28px; padding:3px 10px; font-size:11.5px;" onclick="event.stopPropagation(); toggleAdminSection('secChannelLinks')">Expand &#9662;</button>
         </div>
+        <div id="secChannelLinksBody" class="hidden" style="margin-top:10px;">
+          <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+            <button type="button" onclick="saveChannelLinks()" class="btn btn-navy btn-sm">
+              <i class="fa-solid fa-floppy-disk"></i> Save Channel Links
+            </button>
+          </div>
         <div class="admin-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
           <div>
             <label class="field-label" for="chUrlInstagram">Instagram Profile URL</label>
@@ -1908,6 +1927,7 @@
           </div>
         </div>
         <div id="adminChMsg" class="ok-banner hidden"></div>
+        </div>
       </div>
     </section>
 
@@ -5531,7 +5551,7 @@ function handleAdminLogin(e) {
     isAdminLoggedIn = true;
     sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
     closeAdminModal();
-    updateAdminUI(true);
+    updateAdminUI(false); // Keep Admin Post Manager collapsed by default — open via "Manage Posts" button!
     renderFeed();
   } else {
     const err = document.getElementById('adminLoginErr');
@@ -6097,6 +6117,20 @@ function printQrFollowPoster() {
 function toggleAdminPanel() {
   if (!isAdminLoggedIn) { openAdminModal('login'); return; }
   document.getElementById('adminPanel').classList.toggle('hidden');
+}
+
+function toggleAdminSection(key) {
+  const bodyMap = {
+    secCrossPost:    'crossPostForm',
+    secQuickAdd:     'addPostForm',
+    secBulkAdd:      'secBulkAddBody',
+    secChannelLinks: 'secChannelLinksBody'
+  };
+  const body = document.getElementById(bodyMap[key]);
+  const btn = document.getElementById('btnToggle_' + key);
+  if (!body) return;
+  const nowHidden = body.classList.toggle('hidden');
+  if (btn) btn.innerHTML = nowHidden ? 'Expand &#9662;' : 'Hide &#9652;';
 }
 
 function escHtml(s) {
