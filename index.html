@@ -2737,6 +2737,33 @@ function extractCoffeeEpisodeNum(text) {
   return m ? m[1] : '';
 }
 
+function normalizeCampaignForMatch(camp) {
+  return String(camp || '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}\s]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isGenericCampaignName(camp) {
+  const n = normalizeCampaignForMatch(camp);
+  if (!n || n.length < 3) return true;
+  const generic = new Set([
+    'iec', 'abdm', 'social media', 'general', 'other', 'post', 'update',
+    'awareness', 'info', 'campaign', 'health', 'digital health', 'dnhdd',
+    'dnh dd', 'news', 'announcement', 'event', 'training', 'misc'
+  ]);
+  return generic.has(n);
+}
+
+function normalizeTitleForMatch(title) {
+  return String(title || '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}\s]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function postsAreCrossPosted(a, b) {
   if (!a || !b || a.postUrl === b.postUrl) return false;
   if (a.platform === b.platform) return false;
@@ -2747,21 +2774,36 @@ function postsAreCrossPosted(a, b) {
   const epB = extractCoffeeEpisodeNum(`${b.title} ${b.caption}`);
   if (epA && epB && epA === epB) return true;
 
-  if (isGenericTitle(a) && hasMissingCaption(a)) return false;
-  if (isGenericTitle(b) && hasMissingCaption(b)) return false;
+  // Same-day exact non-generic Title match across platforms
+  if (dayGap <= 1 && !isGenericTitle(a) && !isGenericTitle(b)) {
+    const ntA = normalizeTitleForMatch(a.title);
+    const ntB = normalizeTitleForMatch(b.title);
+    if (ntA.length >= 5 && ntA === ntB) return true;
+  }
 
   const tokA = tokenizeForMatch(`${a.title || ''} ${a.caption || ''}`);
   const tokB = tokenizeForMatch(`${b.title || ''} ${b.caption || ''}`);
-  if (tokA.size < 3 || tokB.size < 3) return false;
-
   let shared = 0;
   for (const t of tokA) if (tokB.has(t)) shared++;
+
+  // Same-day (<=1 day) same specific Campaign (e.g. "Aarogya Setu 2.0") with at least 1 shared meaningful token
+  if (dayGap <= 1) {
+    const cA = normalizeCampaignForMatch(a.campaign);
+    const cB = normalizeCampaignForMatch(b.campaign);
+    if (cA && cB && cA === cB && !isGenericCampaignName(cA) && shared >= 1) {
+      return true;
+    }
+  }
+
+  if (isGenericTitle(a) && hasMissingCaption(a)) return false;
+  if (isGenericTitle(b) && hasMissingCaption(b)) return false;
+  if (tokA.size < 3 || tokB.size < 3) return false;
   if (shared < 3) return false;
 
   const union = tokA.size + tokB.size - shared;
   const jaccard = union > 0 ? shared / union : 0;
   const overlap = shared / Math.min(tokA.size, tokB.size);
-  return jaccard >= 0.48 || (shared >= 4 && overlap >= 0.72);
+  return jaccard >= 0.45 || (shared >= 4 && overlap >= 0.65);
 }
 
 function findMatchingCrossPosts(post) {
@@ -2770,22 +2812,28 @@ function findMatchingCrossPosts(post) {
 
 function groupCrossPostedPosts(list) {
   const platOrder = { Instagram: 1, Facebook: 2, X: 3, LinkedIn: 4 };
-  const groups = [];
-  for (const p of (list || [])) {
-    let target = null;
-    for (const grp of groups) {
-      if (grp.items.some(existing => existing.platform === p.platform)) continue;
-      if (grp.items.some(existing => postsAreCrossPosted(existing, p))) {
-        target = grp;
-        break;
+  const groups = (list || []).map(p => ({ items: [p] }));
+
+  // Transitive merge: if two groups have disjoint platforms and any cross-post match, merge them.
+  let merged = true;
+  while (merged) {
+    merged = false;
+    outer: for (let i = 0; i < groups.length; i++) {
+      for (let j = i + 1; j < groups.length; j++) {
+        const g1 = groups[i], g2 = groups[j];
+        const plats1 = new Set(g1.items.map(it => it.platform));
+        if (g2.items.some(it => plats1.has(it.platform))) continue;
+        const matches = g1.items.some(a => g2.items.some(b => postsAreCrossPosted(a, b)));
+        if (matches) {
+          g1.items.push(...g2.items);
+          groups.splice(j, 1);
+          merged = true;
+          break outer;
+        }
       }
     }
-    if (target) {
-      target.items.push(p);
-    } else {
-      groups.push({ items: [p] });
-    }
   }
+
   for (const grp of groups) {
     grp.items.sort((a, b) => (platOrder[a.platform] || 9) - (platOrder[b.platform] || 9));
     // Pick the richest lead item (longest caption, non-generic title)
@@ -2854,7 +2902,8 @@ function tokenizeForMatch(text) {
   const cleaned = String(text || '')
     .toLowerCase()
     .replace(/https?:\/\/\S+/g, ' ')
-    .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+    // Preserve Unicode combining marks (\p{M}) so Hindi/Devanagari matras stay attached!
+    .replace(/[^\p{L}\p{M}\p{N}\s]+/gu, ' ')
     .trim();
   const stop = new Set(['the', 'and', 'for', 'with', 'your', 'that', 'this', 'from', 'abdm', 'dnh', 'dnhdd', 'post', 'india', 'health', 'digital', 'mission']);
   const tokens = new Set();
@@ -2866,10 +2915,11 @@ function tokenizeForMatch(text) {
 
 function inferUrlMediaCue(url) {
   const u = String(url || '').toLowerCase();
-  if (/\/(reel|reels|tv)\//i.test(u) || /\/share\/v\//i.test(u) || /\/videos?\//i.test(u) || /youtube\.com\/watch|youtu\.be\//i.test(u)) {
+  if (/\/(reel|reels|tv)\//i.test(u) || /\/share\/[vr]\//i.test(u) || /\/videos?\//i.test(u) || /\/watch(?:\?|$)/i.test(u) || /youtube\.com\/watch|youtu\.be\//i.test(u)) {
     return 'Video';
   }
-  if (/\/p\//i.test(u) || /\/photo/i.test(u) || /\/photos\//i.test(u)) {
+  // Only treat /p/ as Poster on Instagram — NOT on lnkd.in/p/... (LinkedIn short URLs can be Videos OR Posters!)
+  if (/instagram\.com\/(?:[^\/]+\/)?p\//i.test(u) || /\/photo(?:\?|$|\/)/i.test(u) || /\/photos\//i.test(u)) {
     return 'Poster';
   }
   return '';
@@ -2878,12 +2928,20 @@ function inferUrlMediaCue(url) {
 function buildIgMediaLookup(posts) {
   const list = [];
   for (const p of (posts || [])) {
-    if (p.platform !== 'Instagram') continue;
     const explicit = normalizeMediaTypeValue(p.mediaType);
     const cue = inferUrlMediaCue(p.postUrl);
-    const mediaType = explicit || cue || (/\b(video|reel|episode)\b|वीडियो|एपिसोड/i.test(`${p.title} ${p.caption}`) ? 'Video' : 'Poster');
+    const strongType = explicit || cue;
+    if (!strongType && p.platform !== 'Instagram') continue;
+    const mediaType = strongType || (/\b(video|reel|reels|episode|watch)\b|वीडियो|एपिसोड|देखिए|देखें/i.test(`${p.title} ${p.caption}`) ? 'Video' : '');
+    if (!mediaType) continue;
     const tokens = tokenizeForMatch(`${p.title || ''} ${p.caption || ''}`);
-    list.push({ dateIso: p.dateIso || '', mediaType, tokens });
+    list.push({
+      post: p,
+      isIg: p.platform === 'Instagram',
+      dateIso: p.dateIso || '',
+      mediaType,
+      tokens
+    });
   }
   return list;
 }
@@ -2895,12 +2953,21 @@ function resolvePostMediaType(post, igLookup) {
   const cue = inferUrlMediaCue(post.postUrl);
   if (cue) return cue;
 
-  if (Array.isArray(igLookup) && igLookup.length && post.platform !== 'Instagram') {
+  if (Array.isArray(igLookup) && igLookup.length) {
+    // 1. Direct cross-post match (handles Hindi, same-day specific campaign, and same-title!)
+    const directIg = igLookup.find(ref => ref.isIg && ref.post && postsAreCrossPosted(post, ref.post));
+    if (directIg) return directIg.mediaType;
+    const directAny = igLookup.find(ref => ref.post && ref.mediaType === 'Video' && postsAreCrossPosted(post, ref.post))
+      || igLookup.find(ref => ref.post && postsAreCrossPosted(post, ref.post));
+    if (directAny) return directAny.mediaType;
+
+    // 2. Fallback token similarity lookup (keeps backward compatibility)
     const pTokens = tokenizeForMatch(`${post.title || ''} ${post.caption || ''}`);
     if (pTokens.size >= 3) {
       let bestScore = 0;
       let bestType = '';
       for (const ig of igLookup) {
+        if (ig.post && ig.post.platform === post.platform) continue;
         if (ig.tokens.size < 3) continue;
         let shared = 0;
         for (const t of pTokens) {
@@ -2912,7 +2979,7 @@ function resolvePostMediaType(post, igLookup) {
         const overlap = shared / Math.min(pTokens.size, ig.tokens.size);
         const dayGap = Math.abs(diffDaysBetweenIso(post.dateIso, ig.dateIso));
         const nearDate = dayGap <= 3;
-        const score = nearDate ? Math.max(jaccard, overlap * 0.85) : jaccard;
+        const score = (nearDate ? Math.max(jaccard, overlap * 0.85) : jaccard) + (ig.isIg ? 0.01 : 0);
         if (score >= 0.45 && score > bestScore) {
           bestScore = score;
           bestType = ig.mediaType;
@@ -2922,10 +2989,23 @@ function resolvePostMediaType(post, igLookup) {
     }
   }
 
-  if (/\b(video|reel|reels|episode|watch\s+now|short\s+film)\b|वीडियो|एपिसोड|देखिए/i.test(`${post.title || ''} ${post.caption || ''}`)) {
+  if (/\b(video|reel|reels|episode|watch\s+now|short\s+film)\b|वीडियो|एपिसोड|देखिए|देखें/i.test(`${post.title || ''} ${post.caption || ''}`)) {
     return 'Video';
   }
   return 'Poster';
+}
+
+function resolveGroupMediaType(grp, igLookup) {
+  if (!grp || !grp.items || !grp.items.length) return 'Poster';
+  // Prefer any explicit/URL-cued Video across the grouped platforms
+  for (const it of grp.items) {
+    const t = normalizeMediaTypeValue(it.mediaType) || inferUrlMediaCue(it.postUrl);
+    if (t === 'Video') return 'Video';
+  }
+  for (const it of grp.items) {
+    if (resolvePostMediaType(it, igLookup) === 'Video') return 'Video';
+  }
+  return resolvePostMediaType(grp.lead || grp.items[0], igLookup);
 }
 
 function inferPrimaryTopic(post) {
@@ -4558,7 +4638,7 @@ function renderCompactTable(groups, slice, igLookup) {
   const rowsHtml = slice.map((grp, idx) => {
     const item = grp.lead;
     const topic = inferPrimaryTopic(item);
-    const mType = resolvePostMediaType(item, igLookup);
+    const mType = resolveGroupMediaType(grp, igLookup);
     const platBadges = grp.items.map(it => {
       const pm = platformStyleMeta(it.platform);
       return `<span class="plat-badge badge-${pm.cls}" style="padding:2px 7px; font-size:10px;"><i class="${pm.icon}"></i> ${escHtml(pm.label)}</span>`;
@@ -4646,7 +4726,7 @@ function renderFeed() {
     slice.forEach((grp, grpIdx) => {
       const item = grp.lead;
       const meta = platformStyleMeta(item.platform);
-      const mType = resolvePostMediaType(item, igLookup);
+      const mType = resolveGroupMediaType(grp, igLookup);
       const primaryTopic = inferPrimaryTopic(item);
       const cover = getTopicCoverMeta(primaryTopic, item);
       const typeBadgeHtml = mType === 'Video'
