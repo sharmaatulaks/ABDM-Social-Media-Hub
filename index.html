@@ -3494,8 +3494,8 @@ async function initData() {
         if (payload && payload.ok && Array.isArray(payload.posts) && payload.posts.length > 0) {
           allPosts = payload.posts.map(p => ({
             dateIso: p.dateIso || '',
-            platform: p.platform || '',
-            postUrl: p.postUrl || '',
+            platform: normalizePlatform(p.platform, p.postUrl),
+            postUrl: String(p.postUrl || '').trim(),
             title: p.title || '',
             campaign: p.campaign || '',
             mediaType: normalizeMediaTypeValue(p.mediaType || ''),
@@ -3528,7 +3528,11 @@ async function initData() {
       if (rawDraft) {
         const parsed = JSON.parse(rawDraft);
         if (Array.isArray(parsed.posts) && parsed.posts.length) {
-          allPosts = parsed.posts;
+          allPosts = parsed.posts.map(p => ({
+            ...p,
+            platform: normalizePlatform(p.platform, p.postUrl),
+            mediaType: normalizeMediaTypeValue(p.mediaType || '')
+          }));
           channels = { ...JSON.parse(JSON.stringify(DEFAULT_CHANNELS)), ...(parsed.channels || {}) };
           refreshAllUI();
           return;
@@ -3974,13 +3978,14 @@ function scheduleSheetAutoPush() {
 // =====================================================================
 // RENDERING: CHANNELS, FILTERS, CARDS & MODAL
 // =====================================================================
-function platformStyleMeta(p) {
-  switch (p) {
+function platformStyleMeta(p, url) {
+  const key = normalizePlatform(p, url);
+  switch (key) {
     case 'Instagram': return { cls: 'ig', icon: 'fa-brands fa-instagram', label: 'Instagram' };
     case 'X':         return { cls: 'x',  icon: 'fa-brands fa-x-twitter', label: 'X' };
     case 'Facebook':  return { cls: 'fb', icon: 'fa-brands fa-facebook-f', label: 'Facebook' };
     case 'LinkedIn':  return { cls: 'li', icon: 'fa-brands fa-linkedin-in', label: 'LinkedIn' };
-    default:          return { cls: 'x',  icon: 'fa-solid fa-share-nodes', label: p };
+    default:          return { cls: 'x',  icon: 'fa-solid fa-share-nodes', label: key || p };
   }
 }
 
@@ -4617,9 +4622,10 @@ function buildPostActionButtons(grp, compact = false, grpIdx = -1) {
   const clsSz = compact ? ' is-compact' : '';
 
   const openLinksHtml = sorted.map(it => {
-    const pm = platformStyleMeta(it.platform);
-    const label = `Open on ${it.platform}`;
-    const svg = PLATFORM_SVG_LOGOS[it.platform] || `<i class="${pm.icon}"></i>`;
+    const normPlat = normalizePlatform(it.platform, it.postUrl);
+    const pm = platformStyleMeta(normPlat, it.postUrl);
+    const label = `Open on ${normPlat}`;
+    const svg = PLATFORM_SVG_LOGOS[normPlat] || `<i class="${pm.icon}"></i>`;
     return `<a href="${escHtml(it.postUrl)}" target="_blank" rel="noopener noreferrer" class="plat-icon-btn pib-${pm.cls}${clsSz}" title="${escHtml(label)}" aria-label="${escHtml(label)}">${svg}</a>`;
   }).join('');
 
